@@ -90,7 +90,7 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 			case self::TYPE_REPLACE_PAGE:
 			case self::TYPE_ADD_PAGE:
 				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-					VarInt::writeUnsignedInt($out, $this->pageNumber);
+					VarInt::writeSignedInt($out, $this->pageNumber);
 				}else{
 					Byte::writeUnsigned($out, $this->pageNumber);
 				}
