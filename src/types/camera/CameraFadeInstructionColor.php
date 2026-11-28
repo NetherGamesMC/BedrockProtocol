@@ -41,9 +41,9 @@ final class CameraFadeInstructionColor{
 	}
 
 	public static function fromNBT(CompoundTag $nbt) : self{
-		$red = $nbt->getFloat("red");
-		$green = $nbt->getFloat("green");
-		$blue = $nbt->getFloat("blue");
+		$red = $nbt->getFloat("r");
+		$green = $nbt->getFloat("g");
+		$blue = $nbt->getFloat("b");
 		return new self($red, $green, $blue);
 	}
 
