@@ -63,6 +63,8 @@ class InventorySlotPacket extends DataPacket implements ClientboundPacket{
 				}
 			}elseif($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
 				$this->containerName = new FullContainerName(0, VarInt::readUnsignedInt($in));
+			}else{
+				$this->containerName = null;
 			}
 			$this->item = CommonTypes::getItemStackWrapper($in, $protocolId);
 		}
@@ -76,19 +78,15 @@ class InventorySlotPacket extends DataPacket implements ClientboundPacket{
 			CommonTypes::writeOptional($out, $this->storage, fn(ByteBufferWriter $out, ItemStackWrapper $v) => CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $v));
 			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->item);
 		}else{
-			if($this->containerName === null){
-				throw new \InvalidArgumentException("ContainerName must be set for protocol $protocolId");
-			}
-
 			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_30){
-				$this->containerName->write($out, $protocolId);
+				($this->containerName ?? throw new \InvalidArgumentException("ContainerName must be set for protocol $protocolId"))->write($out, $protocolId);
 				if($protocolId >= ProtocolInfo::PROTOCOL_1_21_40){
 					CommonTypes::putItemStackWrapper($out, $protocolId, $this->storage ?? new ItemStackWrapper(0, ItemStack::null()));
 				}else{
 					VarInt::writeUnsignedInt($out, $this->dynamicContainerSize);
 				}
 			}elseif($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				VarInt::writeUnsignedInt($out, $this->containerName->getDynamicId() ?? 0);
+				VarInt::writeUnsignedInt($out, ($this->containerName ?? throw new \InvalidArgumentException("ContainerName must be set for protocol $protocolId"))->getDynamicId() ?? 0);
 			}
 			CommonTypes::putItemStackWrapper($out, $protocolId, $this->item);
 		}
