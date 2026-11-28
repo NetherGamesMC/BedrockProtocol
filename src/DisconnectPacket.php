@@ -55,6 +55,8 @@ class DisconnectPacket extends DataPacket implements ClientboundPacket, Serverbo
 		$this->message = $type === 0 ? CommonTypes::getString($in) : null;
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
 			$this->filteredMessage = $type === 0 ? CommonTypes::getString($in) : null;
+		}else{
+			$this->filteredMessage = null;
 		}
 	}
 
