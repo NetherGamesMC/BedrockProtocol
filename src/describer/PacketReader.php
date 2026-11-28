@@ -1,0 +1,194 @@
+<?php
+
+/*
+ * This file is part of BedrockProtocol.
+ * Copyright (C) 2014-2022 PocketMine Team <https://github.com/pmmp/BedrockProtocol>
+ *
+ * BedrockProtocol is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+declare(strict_types=1);
+
+namespace pocketmine\network\mcpe\protocol\describer;
+
+use pmmp\encoding\BE;
+use pmmp\encoding\Byte;
+use pmmp\encoding\ByteBufferReader;
+use pmmp\encoding\LE;
+use pmmp\encoding\VarInt;
+use pocketmine\color\Color;
+use pocketmine\math\Vector2;
+use pocketmine\math\Vector3;
+use pocketmine\nbt\NBT;
+use pocketmine\nbt\NbtDataException;
+use pocketmine\nbt\tag\Tag;
+use pocketmine\network\mcpe\protocol\layout\CommonLayouts;
+use pocketmine\network\mcpe\protocol\layout\TypeLayout;
+use pocketmine\network\mcpe\protocol\PacketDecodeException;
+use pocketmine\network\mcpe\protocol\serializer\BitSet;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\serializer\NetworkNbtSerializer;
+use pocketmine\network\mcpe\protocol\types\BlockPosition;
+use pocketmine\network\mcpe\protocol\types\CacheableNbt;
+use pocketmine\utils\Binary;
+use pocketmine\utils\BinaryDataException;
+use Ramsey\Uuid\Uuid;
+use Ramsey\Uuid\UuidInterface;
+use function array_key_exists;
+use function strrev;
+use const PHP_INT_MAX;
+
+final class PacketReader implements PacketDescriber{
+	use PacketDescriberTrait;
+
+	public function __construct(
+		private readonly CommonLayouts $layouts,
+		private readonly ByteBufferReader $in
+	){}
+
+	public function getLayouts() : CommonLayouts{ return $this->layouts; }
+
+	public function getBuffer() : ByteBufferReader{ return $this->in; }
+
+	/**
+	 * @throws PacketDecodeException
+	 */
+	public function string(?string $value, ?\Closure $length = null, int $max = PHP_INT_MAX) : string{
+		$size = $length === null ? VarInt::readUnsignedInt($this->in) : $length($this, null);
+		if($size < 0 || $size > $max || $size > $this->in->getUnreadLength()){
+			throw new PacketDecodeException("String length $size is out of range");
+		}
+		return $this->in->readByteArray($size);
+	}
+
+	/**
+	 * @throws PacketDecodeException
+	 */
+	public function list(?array $items, \Closure $describeItem, ?\Closure $count = null, int $max = PHP_INT_MAX, int $minItemSize = 1) : array{
+		$size = $count === null ? VarInt::readUnsignedInt($this->in) : $count($this, null);
+		if($size < 0 || $size > $max || $size * $minItemSize > $this->in->getUnreadLength()){
+			throw new PacketDecodeException("List count $size is out of range");
+		}
+		$result = [];
+		for($i = 0; $i < $size; ++$i){
+			$result[] = $describeItem($this, null);
+		}
+		return $result;
+	}
+
+	public function map(?array $items, \Closure $describeKey, \Closure $describeValue, ?\Closure $count = null, int $max = PHP_INT_MAX, int $minItemSize = 2) : array{
+		$size = $count === null ? VarInt::readUnsignedInt($this->in) : $count($this, null);
+		if($size < 0 || $size > $max || $size * $minItemSize > $this->in->getUnreadLength()){
+			throw new PacketDecodeException("Map count $size is out of range");
+		}
+		$result = [];
+		for($i = 0; $i < $size; ++$i){
+			$key = $describeKey($this, null);
+			if(array_key_exists($key, $result)){
+				throw new PacketDecodeException("Duplicate key $key");
+			}
+			$result[$key] = $describeValue($this, null);
+		}
+		return $result;
+	}
+
+	public function object(?object $value, TypeLayout $layout) : object{
+		return $layout->describe($this, $layout->blank());
+	}
+
+	public function unsignedByte(?int $value) : int{ return Byte::readUnsigned($this->in); }
+
+	public function signedByte(?int $value) : int{ return Byte::readSigned($this->in); }
+
+	public function unsignedShortLE(?int $value) : int{ return LE::readUnsignedShort($this->in); }
+
+	public function signedShortLE(?int $value) : int{ return LE::readSignedShort($this->in); }
+
+	public function unsignedIntLE(?int $value) : int{ return LE::readUnsignedInt($this->in); }
+
+	public function signedIntLE(?int $value) : int{ return LE::readSignedInt($this->in); }
+
+	public function unsignedVarInt(?int $value) : int{ return VarInt::readUnsignedInt($this->in); }
+
+	public function unsignedLongLE(?int $value) : int{ return LE::readUnsignedLong($this->in); }
+
+	public function signedLongLE(?int $value) : int{ return LE::readSignedLong($this->in); }
+
+	public function unsignedIntBE(?int $value) : int{ return BE::readUnsignedInt($this->in); }
+
+	public function signedVarInt(?int $value) : int{ return VarInt::readSignedInt($this->in); }
+
+	public function unsignedVarLong(?int $value) : int{ return VarInt::readUnsignedLong($this->in); }
+
+	public function signedVarLong(?int $value) : int{ return VarInt::readSignedLong($this->in); }
+
+	public function floatLE(?float $value) : float{ return LE::readFloat($this->in); }
+
+	public function doubleLE(?float $value) : float{ return LE::readDouble($this->in); }
+
+	public function bool(?bool $value) : bool{
+		return Byte::readUnsigned($this->in) !== 0;
+	}
+
+	public function byteArray(?string $value, int $length) : string{ return $this->in->readByteArray($length); }
+
+	public function dummyOptional() : void{
+		$dummy = Byte::readUnsigned($this->in);
+		if($dummy !== 1){
+			throw new PacketDecodeException("Dummy optional first byte should always be 1, got $dummy");
+		}
+	}
+
+	public function compoundNbt(?CacheableNbt $value) : CacheableNbt{
+		$start = $this->in->getOffset();
+		$root = CommonTypes::getNbtCompoundRoot($this->in);
+		return new CacheableNbt($root);
+	}
+
+	public function headlessNbt(?Tag $value) : Tag{
+		$offset = $this->in->getOffset();
+		try{
+			$tag = (new NetworkNbtSerializer())->readHeadless($this->in->getData(), NBT::TAG_Compound, $offset);
+		}catch(NbtDataException|BinaryDataException $e){
+			throw PacketDecodeException::wrap($e);
+		}
+		$this->in->setOffset($offset);
+		return $tag;
+	}
+
+	public function bitSet(?BitSet $value, int $length) : BitSet{ return BitSet::read($this->in, $length); }
+
+	public function color(?Color $value) : Color{ return Color::fromARGB(LE::readUnsignedInt($this->in)); }
+
+	public function colorRgbaBE(?Color $value) : Color{ return Color::fromRGBA(BE::readUnsignedInt($this->in)); }
+
+	public function colorRgbaFlippedVarInt(?Color $value) : Color{ return Color::fromRGBA(Binary::flipIntEndianness(VarInt::readUnsignedInt($this->in))); }
+
+	public function vector3(?Vector3 $value) : Vector3{
+		return new Vector3(LE::readFloat($this->in), LE::readFloat($this->in), LE::readFloat($this->in));
+	}
+
+	public function vector2(?Vector2 $value) : Vector2{
+		return new Vector2(LE::readFloat($this->in), LE::readFloat($this->in));
+	}
+
+	public function blockPosition(?BlockPosition $value, bool $signedY = true) : BlockPosition{
+		$x = VarInt::readSignedInt($this->in);
+		$y = $signedY ? VarInt::readSignedInt($this->in) : Binary::signInt(VarInt::readUnsignedInt($this->in));
+		return new BlockPosition($x, $y, VarInt::readSignedInt($this->in));
+	}
+
+	public function actorUniqueId(?int $value) : int{ return VarInt::readSignedLong($this->in); }
+
+	public function actorRuntimeId(?int $value) : int{ return VarInt::readUnsignedLong($this->in); }
+
+	public function uuid(?UuidInterface $value) : UuidInterface{
+		$first = strrev($this->in->readByteArray(8));
+		return Uuid::fromBytes($first . strrev($this->in->readByteArray(8)));
+	}
+
+	public function rotationByte(?float $value) : float{ return Byte::readUnsigned($this->in) * (360 / 256); }
+}

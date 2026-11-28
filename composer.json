@@ -33,6 +33,8 @@
         "sort-packages": true
     },
     "scripts": {
-        "update-create-methods": "@php tools/generate-create-static-methods.php"
+        "update-create-methods": "@php tools/generate-create-static-methods.php",
+        "generate-protocols": "@php tools/generate-protocols.php",
+        "check-protocols": "@php tools/generate-protocols.php --check"
     }
 }
