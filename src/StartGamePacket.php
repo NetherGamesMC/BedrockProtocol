@@ -171,6 +171,8 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		$this->pitch = LE::readFloat($in);
 		$this->yaw = LE::readFloat($in);
 
+		//filled by LevelSettings::read() (1.21.0 - 1.21.130) or read below (1.26.0+); older protocols do not send it
+		$this->serverTelemetryData = new ServerTelemetryData("", "", "", "");
 		$this->levelSettings = LevelSettings::read($in, $this->serverTelemetryData, $protocolId);
 
 		$this->levelId = CommonTypes::getString($in);
