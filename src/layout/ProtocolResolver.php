@@ -14,9 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\layout;
 
+use function array_merge;
+use function array_unique;
+use function array_values;
 use function count;
+use function preg_match;
+use function sort;
 use function str_starts_with;
 use function strlen;
+use function version_compare;
 
 final class ProtocolResolver{
 
@@ -26,20 +32,29 @@ final class ProtocolResolver{
 	private array $gameOf = [];
 	/** @var array<int, string> */
 	private array $aliases = [];
+	/** @var array<string, int> */
+	private array $numbers = [];
+	/** @var array<class-string<FrameLayout>, string> */
+	private array $newestByFrame = [];
 	private ?string $newest = null;
+	/** @var array<string, list<int>> */
+	private array $rakNetVersions = [];
 
 	/**
 	 * @param array[] $index
-	 * @phpstan-param list<array{string, int, string, int|null}> $index [key, network number, game version, legacy alias]
+	 * @phpstan-param list<array{string, int, string, int|null, class-string<FrameLayout>, list<int>}> $index [key, network number, game version, legacy alias, frame layout, RakNet versions]
 	 */
 	public function __construct(array $index){
-		foreach($index as [$key, $network, $game, $alias]){
+		foreach($index as [$key, $network, $game, $alias, $frame, $rakNetVersions]){
+			$this->rakNetVersions[$key] = $rakNetVersions;
+			$this->newestByFrame[$frame] = $key;
 			if($alias !== null){
 				$this->aliases[$alias] = $key;
 			}
 			$this->byNetwork[$network][] = $key;
 			$this->newest = $key;
 			$this->gameOf[$key] = $game;
+			$this->numbers[$key] = $alias ?? $network;
 		}
 	}
 
@@ -49,6 +64,34 @@ final class ProtocolResolver{
 		}
 		$candidates = $this->byNetwork[$number] ?? [];
 		return count($candidates) === 0 ? null : $candidates[count($candidates) - 1];
+	}
+
+	public function numberOf(string $key) : int{
+		return $this->numbers[$key] ?? throw new \InvalidArgumentException("There is no protocol $key");
+	}
+
+	/**
+	 * @return string[]
+	 * @phpstan-return array<class-string<FrameLayout>, string>
+	 */
+	public function getNewestByFrame() : array{ return $this->newestByFrame; }
+
+	/**
+	 * @return int[]
+	 * @phpstan-return list<int>
+	 */
+	public function getRakNetVersions() : array{
+		$versions = array_values(array_unique(array_merge(...array_values($this->rakNetVersions))));
+		sort($versions);
+		return $versions;
+	}
+
+	/**
+	 * @return int[]
+	 * @phpstan-return list<int>
+	 */
+	public function getRakNetVersionsOf(string $key) : array{
+		return $this->rakNetVersions[$key] ?? throw new \InvalidArgumentException("There is no protocol $key");
 	}
 
 	public function getNewest() : string{
@@ -87,6 +130,17 @@ final class ProtocolResolver{
 			}
 			if($best !== null){
 				return $best;
+			}
+			if(preg_match('/^\d+(\.\d+)+$/', $gameVersion) === 1){
+				foreach($candidates as $key){
+					$game = $this->gameOf[$key];
+					if(version_compare($gameVersion, $game, '>=') && ($best === null || version_compare($game, $this->gameOf[$best], '>'))){
+						$best = $key;
+					}
+				}
+				if($best !== null){
+					return $best;
+				}
 			}
 		}
 		throw new AmbiguousProtocolException($network, $candidates);

@@ -14,11 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\tools;
 
+use pocketmine\network\mcpe\protocol\layout\attribute\DeclaresConnection;
+use pocketmine\network\mcpe\protocol\layout\attribute\DeclaresRakNetVersions;
 use pocketmine\network\mcpe\protocol\layout\attribute\DescribesPacket;
 use pocketmine\network\mcpe\protocol\layout\attribute\OverridesLayout;
 use pocketmine\network\mcpe\protocol\layout\attribute\ProtocolVersion;
 use pocketmine\network\mcpe\protocol\layout\attribute\RemovesPacket;
 use pocketmine\network\mcpe\protocol\layout\attribute\Variants;
+use pocketmine\network\mcpe\protocol\layout\FrameLayout;
 use pocketmine\network\mcpe\protocol\layout\PacketLayout;
 use pocketmine\network\mcpe\protocol\layout\TypeLayout;
 use function array_key_exists;
@@ -116,6 +119,16 @@ final class Imports{
 	}
 }
 
+function connectionCode(DeclaresConnection $c, object $im) : string{
+	return sprintf('new %s(%s::%s, %s::%s, %s::%s, %s::%s)',
+		$im->ref(\pocketmine\network\mcpe\protocol\layout\connection\ConnectionFormat::class),
+		$im->ref($c->envelope::class), $c->envelope->name,
+		$im->ref($c->compression::class), $c->compression->name,
+		$im->ref($c->cipher::class), $c->cipher->name,
+		$im->ref($c->handshake::class), $c->handshake->name
+	);
+}
+
 $declarations = [];
 foreach(glob($scanDir . '/v*/V*.php') ?: [] as $file){
 	$class = classOf($file, $srcDir);
@@ -123,10 +136,17 @@ foreach(glob($scanDir . '/v*/V*.php') ?: [] as $file){
 	$version = $ref->getAttributes(ProtocolVersion::class)[0] ?? throw new \RuntimeException("$class has no #[ProtocolVersion]");
 	$v = $version->newInstance();
 	$folder = dirname($file);
-	$entry = ['class' => $class, 'version' => $v, 'removes' => array_map(fn(RemovesPacket $r) => $r->packetClass, attrs($ref, RemovesPacket::class)), 'packets' => [], 'commons' => []];
+	$entry = ['class' => $class, 'version' => $v, 'removes' => array_map(fn(RemovesPacket $r) => $r->packetClass, attrs($ref, RemovesPacket::class)), 'connection' => ($ref->getAttributes(DeclaresConnection::class)[0] ?? null)?->newInstance(), 'rakNet' => ($ref->getAttributes(DeclaresRakNetVersions::class)[0] ?? null)?->newInstance(), 'packets' => [], 'commons' => [], 'frame' => null];
 
 	foreach(glob($folder . '/layout/*.php') ?: [] as $layoutFile){
 		$c = new \ReflectionClass(classOf($layoutFile, $srcDir));
+		if(!$c->isAbstract() && $c->isSubclassOf(FrameLayout::class)){
+			if($entry['frame'] !== null){
+				throw new \RuntimeException("$class declares two frame layouts");
+			}
+			$entry['frame'] = $c->getName();
+			continue;
+		}
 		if($c->isAbstract() || !$c->isSubclassOf(PacketLayout::class)){
 			continue;
 		}
@@ -191,7 +211,13 @@ $protocols = [];
 foreach($declarations as $class => $entry){
 	$packets = [];
 	$commons = [];
+	$frame = null;
+	$connection = null;
+	$rakNet = null;
 	foreach(chain($declarations, $class) as $step){
+		$frame = $step['frame'] ?? $frame;
+		$connection = $step['connection'] ?? $connection;
+		$rakNet = $step['rakNet'] ?? $rakNet;
 		foreach($step['removes'] as $removed){
 			unset($packets[$removed]);
 		}
@@ -211,7 +237,7 @@ foreach($declarations as $class => $entry){
 	}
 	ksort($packets);
 	uasort($packets, fn(array $a, array $b) => $a['id'] <=> $b['id']);
-	$protocols[$entry['version']->key] = ['version' => $entry['version'], 'packets' => $packets, 'commons' => $commons];
+	$protocols[$entry['version']->key] = ['version' => $entry['version'], 'packets' => $packets, 'commons' => $commons, 'frame' => $frame ?? throw new \RuntimeException("$class has no frame layout"), 'connection' => $connection ?? throw new \RuntimeException("$class declares no connection format"), 'rakNet' => $rakNet ?? throw new \RuntimeException("$class declares no RakNet versions")];
 }
 uksort($protocols, fn(string $a, string $b) => strnatcmp($a, $b));
 
@@ -278,14 +304,14 @@ foreach($protocols as $key => $p){
 	foreach(array_keys($roots) as $name){
 		$named[] = "\t\t\t$name: \$$name,";
 	}
-	$body .= "\t\t], new $CommonLayouts(" . ($named === [] ? "" : "\n" . implode("\n", $named) . "\n\t\t") . "));\n\t},\n";
+	$body .= "\t\t], new $CommonLayouts(" . ($named === [] ? "" : "\n" . implode("\n", $named) . "\n\t\t") . "), new " . $im->ref($p['frame']) . "(), " . connectionCode($p['connection'], $im) . ", [" . implode(", ", $p['rakNet']->versions) . "]" . ");\n\t},\n";
 }
 $body .= "];\n";
 $out = "<?php\n\n" . LICENSE . $im->uses() . "\n\n" . $body;
 
-$index = "<?php\n\n" . LICENSE . "/** @var list<array{string, int, string, int|null}> [key, network number, game version, legacy alias], read by the ProtocolResolver */\nreturn [\n";
+$index = "<?php\n\n" . LICENSE . "/** @var list<array{string, int, string, int|null, class-string, list<int>}> [key, network number, game version, legacy alias, frame layout, RakNet versions], read by the ProtocolResolver */\nreturn [\n";
 foreach($protocols as $key => $p){
-	$index .= "\t['$key', {$p['version']->network}, '{$p['version']->game}', " . ($p['version']->legacyAlias ?? 'null') . "],\n";
+	$index .= "\t['$key', {$p['version']->network}, '{$p['version']->game}', " . ($p['version']->legacyAlias ?? 'null') . ", \\" . $p['frame'] . "::class, [" . implode(", ", $p['rakNet']->versions) . "]],\n";
 }
 $index .= "];\n";
 
