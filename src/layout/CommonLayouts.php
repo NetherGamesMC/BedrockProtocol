@@ -70,6 +70,8 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityDa
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
 use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
+use pocketmine\network\mcpe\protocol\types\command\raw\ChainedSubCommandRawData;
+use pocketmine\network\mcpe\protocol\types\command\raw\ChainedSubCommandValueRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandEnumConstraintRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandOverloadRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandParameterRawData;
@@ -172,6 +174,8 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
 	 * @phpstan-param TypeLayout<ByteMetadataProperty> $byteMetadataProperty
 	 * @phpstan-param TypeLayout<CameraAimAssistActorPriorityData> $cameraAimAssistActorPriorityData
+	 * @phpstan-param TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData
+	 * @phpstan-param TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData
 	 * @phpstan-param TypeLayout<ChunkCacheBlob> $chunkCacheBlob
 	 * @phpstan-param TypeLayout<ChunkPosition> $chunkPosition
 	 * @phpstan-param TypeLayout<ClientStoreEntrypointConfig> $clientStoreEntrypointConfig
@@ -317,6 +321,8 @@ final class CommonLayouts{
 		public readonly TypeLayout $blockPositionIntLE,
 		public readonly TypeLayout $byteMetadataProperty,
 		public readonly TypeLayout $cameraAimAssistActorPriorityData,
+		public readonly TypeLayout $chainedSubCommandRawData,
+		public readonly TypeLayout $chainedSubCommandValueRawData,
 		public readonly TypeLayout $chunkCacheBlob,
 		public readonly TypeLayout $chunkPosition,
 		public readonly TypeLayout $clientStoreEntrypointConfig,
