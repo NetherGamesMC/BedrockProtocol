@@ -18,6 +18,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\DataDecodeException;
 use pocketmine\network\mcpe\protocol\DataPacket;
+use pocketmine\network\mcpe\protocol\describer\DecodeBudget;
 use pocketmine\network\mcpe\protocol\describer\PacketReader;
 use pocketmine\network\mcpe\protocol\describer\PacketWriter;
 use pocketmine\network\mcpe\protocol\layout\connection\ConnectionFormat;
@@ -83,12 +84,12 @@ final class Protocol{
 	/**
 	 * @throws PacketDecodeException
 	 */
-	public function decodeFrame(Packet $packet, string $frame) : int{
+	public function decodeFrame(Packet $packet, string $frame, ?DecodeBudget $budget = null) : int{
 		$in = new ByteBufferReader($frame);
 		$header = $this->frame->readHeader($in);
 		$layout = $this->byClass[$packet::class] ?? throw new PacketDecodeException("Packet " . $packet::class . " does not exist in protocol $this->key");
 		try{
-			$layout->readInto(new PacketReader($this->common, $in), $packet);
+			$layout->readInto(new PacketReader($this->common, $in, $budget ?? new DecodeBudget()), $packet);
 		}catch(\InvalidArgumentException | DataDecodeException $e){
 			throw PacketDecodeException::wrap($e, "Invalid " . $layout->packetClass);
 		}
@@ -134,12 +135,12 @@ final class Protocol{
 	/**
 	 * @throws PacketDecodeException
 	 */
-	public function decode(string $payload, bool $exact = false) : Packet{
+	public function decode(string $payload, ?DecodeBudget $budget = null, bool $exact = false) : Packet{
 		$in = new ByteBufferReader($payload);
 		$header = $this->frame->readHeader($in);
 		$layout = $this->byId[$header->id] ?? throw new PacketDecodeException("Unknown packet $header->id");
 		try{
-			$packet = $layout->read(new PacketReader($this->common, $in));
+			$packet = $layout->read(new PacketReader($this->common, $in, $budget ?? new DecodeBudget()));
 		}catch(\InvalidArgumentException | DataDecodeException $e){
 			throw PacketDecodeException::wrap($e, "Invalid " . $layout->packetClass);
 		}
@@ -186,11 +187,12 @@ final class Protocol{
 	 * @phpstan-return \Generator<int, Packet, void, void>
 	 * @throws PacketDecodeException
 	 */
-	public function decodeBatch(ByteBufferReader $in) : \Generator{
+	public function decodeBatch(ByteBufferReader $in, ?DecodeBudget $budget = null) : \Generator{
+		$budget ??= new DecodeBudget();
 		$c = 0;
 		foreach($this->decodeFrames($in) as $buffer){
 			try{
-				yield $this->decode($buffer);
+				yield $this->decode($buffer, $budget);
 			}catch(PacketDecodeException $e){
 				throw new PacketDecodeException("Error decoding packet $c in batch: " . $e->getMessage(), 0, $e);
 			}

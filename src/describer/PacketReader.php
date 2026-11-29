@@ -46,7 +46,8 @@ final class PacketReader implements PacketDescriber{
 
 	public function __construct(
 		private readonly CommonLayouts $layouts,
-		private readonly ByteBufferReader $in
+		private readonly ByteBufferReader $in,
+		private readonly DecodeBudget $budget = new DecodeBudget()
 	){}
 
 	public function getLayouts() : CommonLayouts{ return $this->layouts; }
@@ -61,6 +62,7 @@ final class PacketReader implements PacketDescriber{
 		if($size < 0 || $size > $max || $size > $this->in->getUnreadLength()){
 			throw new PacketDecodeException("String length $size is out of range");
 		}
+		$this->budget->charge(1 + ($size >> 6));
 		return $this->in->readByteArray($size);
 	}
 
@@ -72,6 +74,7 @@ final class PacketReader implements PacketDescriber{
 		if($size < 0 || $size > $max || $size * $minItemSize > $this->in->getUnreadLength()){
 			throw new PacketDecodeException("List count $size is out of range");
 		}
+		$this->budget->charge($size);
 		$result = [];
 		for($i = 0; $i < $size; ++$i){
 			$result[] = $describeItem($this, null);
@@ -84,6 +87,7 @@ final class PacketReader implements PacketDescriber{
 		if($size < 0 || $size > $max || $size * $minItemSize > $this->in->getUnreadLength()){
 			throw new PacketDecodeException("Map count $size is out of range");
 		}
+		$this->budget->charge($size);
 		$result = [];
 		for($i = 0; $i < $size; ++$i){
 			$key = $describeKey($this, null);
@@ -145,6 +149,7 @@ final class PacketReader implements PacketDescriber{
 	public function compoundNbt(?CacheableNbt $value) : CacheableNbt{
 		$start = $this->in->getOffset();
 		$root = CommonTypes::getNbtCompoundRoot($this->in);
+		$this->budget->charge(1 + (($this->in->getOffset() - $start) >> 6));
 		return new CacheableNbt($root);
 	}
 
@@ -155,6 +160,7 @@ final class PacketReader implements PacketDescriber{
 		}catch(NbtDataException|BinaryDataException $e){
 			throw PacketDecodeException::wrap($e);
 		}
+		$this->budget->charge(1 + (($offset - $this->in->getOffset()) >> 6));
 		$this->in->setOffset($offset);
 		return $tag;
 	}

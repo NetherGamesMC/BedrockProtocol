@@ -16,6 +16,7 @@ namespace pocketmine\network\mcpe\protocol\layout;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\describer\DecodeBudget;
 use pocketmine\network\mcpe\protocol\Packet;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use function count;
@@ -28,12 +29,15 @@ final class ProtocolSession{
 	private int $network = 0;
 
 	public function __construct(
-		private readonly ProtocolRegistry $registry
+		private readonly ProtocolRegistry $registry,
+		private readonly DecodeBudget $budget = new DecodeBudget()
 	){
 		$this->protocol = $registry->getFactory()->get($registry->getResolver()->getNewest());
 	}
 
 	public function getProtocol() : Protocol{ return $this->protocol; }
+
+	public function getBudget() : DecodeBudget{ return $this->budget; }
 
 	public function isProvisional() : bool{ return count($this->candidates) > 1; }
 
@@ -68,7 +72,7 @@ final class ProtocolSession{
 	 * @throws PacketDecodeException
 	 */
 	public function decodeBatch(ByteBufferReader $in) : \Generator{
-		return $this->protocol->decodeBatch($in);
+		return $this->protocol->decodeBatch($in, $this->budget);
 	}
 
 	/**
