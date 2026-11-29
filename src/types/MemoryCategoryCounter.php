@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 final class MemoryCategoryCounter{
 
 	public function __construct(
@@ -29,19 +24,4 @@ final class MemoryCategoryCounter{
 	public function getCategory() : int{ return $this->category; }
 
 	public function getBytes() : int{ return $this->bytes; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$category = Byte::readUnsigned($in);
-		$bytes = LE::readUnsignedLong($in);
-
-		return new self(
-			$category,
-			$bytes
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		Byte::writeUnsigned($out, $this->category);
-		LE::writeUnsignedLong($out, $this->bytes);
-	}
 }

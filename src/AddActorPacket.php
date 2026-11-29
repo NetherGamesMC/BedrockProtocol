@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\entity\Attribute;
 use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
 use pocketmine\network\mcpe\protocol\types\entity\MetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\PropertySyncData;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
 
+#[DescribedFields]
 class AddActorPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ADD_ACTOR_PACKET;
 
 	public int $actorUniqueId;
@@ -97,61 +96,6 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 		$result->links = $links;
 		$result->passengerBlockData = $passengerBlockData;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->type = CommonTypes::getString($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->motion = CommonTypes::getVector3($in);
-		$this->pitch = LE::readFloat($in);
-		$this->yaw = LE::readFloat($in);
-		$this->headYaw = LE::readFloat($in);
-		$this->bodyYaw = LE::readFloat($in);
-
-		$this->attributes = CommonTypes::readList($in, static function(ByteBufferReader $in) : Attribute{
-			$id = CommonTypes::getString($in);
-			$min = LE::readFloat($in);
-			$current = LE::readFloat($in);
-			$max = LE::readFloat($in);
-			return new Attribute($id, $min, $max, $current);
-		});
-
-		$this->metadata = CommonTypes::getEntityMetadata($in, $protocolId);
-		$this->syncedProperties = PropertySyncData::read($in);
-
-		$this->links = CommonTypes::readList($in, fn(ByteBufferReader $in) : EntityLink => CommonTypes::getEntityLink($in, $protocolId));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->passengerBlockData = CommonTypes::readOptional($in, PassengerOfBlockData::read(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putString($out, $this->type);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putVector3Nullable($out, $this->motion);
-		LE::writeFloat($out, $this->pitch);
-		LE::writeFloat($out, $this->yaw);
-		LE::writeFloat($out, $this->headYaw);
-		LE::writeFloat($out, $this->bodyYaw);
-
-		CommonTypes::writeList($out, $this->attributes, static function(ByteBufferWriter $out, Attribute $attribute) : void{
-			CommonTypes::putString($out, $attribute->getId());
-			LE::writeFloat($out, $attribute->getMin());
-			LE::writeFloat($out, $attribute->getCurrent());
-			LE::writeFloat($out, $attribute->getMax());
-		});
-
-		CommonTypes::putEntityMetadata($out, $protocolId, $this->metadata);
-		$this->syncedProperties->write($out);
-
-		CommonTypes::writeList($out, $this->links, fn(ByteBufferWriter $out, EntityLink $link) => CommonTypes::putEntityLink($out, $protocolId, $link));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeOptional($out, $this->passengerBlockData, static fn(ByteBufferWriter $out, PassengerOfBlockData $data) => $data->write($out));
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class GameTestResultsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::GAME_TEST_RESULTS_PACKET;
 
-	private bool $success;
-	private string $error;
-	private string $testName;
+	public bool $success;
+	public string $error;
+	public string $testName;
 
 	/**
 	 * @generate-create-func
@@ -41,18 +41,6 @@ class GameTestResultsPacket extends DataPacket implements ClientboundPacket{
 	public function getError() : string{ return $this->error; }
 
 	public function getTestName() : string{ return $this->testName; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->success = CommonTypes::getBool($in);
-		$this->error = CommonTypes::getString($in);
-		$this->testName = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->success);
-		CommonTypes::putString($out, $this->error);
-		CommonTypes::putString($out, $this->testName);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleGameTestResults($this);

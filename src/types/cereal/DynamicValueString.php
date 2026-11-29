@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\cereal;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class DynamicValueString extends DynamicValue{
@@ -28,11 +25,5 @@ final class DynamicValueString extends DynamicValue{
 		private string $value
 	){}
 
-	protected static function readValue(ByteBufferReader $in) : self{
-		return new self(CommonTypes::getString($in));
-	}
-
-	protected function writeValue(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->value);
-	}
+	public function getValue() : string{ return $this->value; }
 }

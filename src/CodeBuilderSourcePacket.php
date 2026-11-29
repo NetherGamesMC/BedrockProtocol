@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CodeBuilderSourcePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CODE_BUILDER_SOURCE_PACKET;
 
-	private int $operation;
-	private int $category;
-	private string $value;
-	private int $codeStatus;
+	public int $operation;
+	public int $category;
+	public string $value;
+	public int $codeStatus;
 
 	/**
 	 * @generate-create-func
@@ -46,26 +45,6 @@ class CodeBuilderSourcePacket extends DataPacket implements ServerboundPacket{
 	public function getValue() : string{ return $this->value; }
 
 	public function getCodeStatus() : int{ return $this->codeStatus; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->operation = Byte::readUnsigned($in);
-		$this->category = Byte::readUnsigned($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_0){
-			$this->codeStatus = Byte::readUnsigned($in);
-		}else{
-			$this->value = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->operation);
-		Byte::writeUnsigned($out, $this->category);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_0){
-			Byte::writeUnsigned($out, $this->codeStatus);
-		}else{
-			CommonTypes::putString($out, $this->value);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCodeBuilderSource($this);

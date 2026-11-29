@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class BoolGameRule extends GameRule{
 	use GetTypeIdFromConstTrait;
 
@@ -32,13 +28,5 @@ final class BoolGameRule extends GameRule{
 
 	public function getValue() : bool{
 		return $this->value;
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId, bool $isStartGame) : void{
-		CommonTypes::putBool($out, $this->value);
-	}
-
-	public static function decode(ByteBufferReader $in, int $protocolId, bool $isPlayerModifiable) : self{
-		return new self(CommonTypes::getBool($in), $isPlayerModifiable);
 	}
 }

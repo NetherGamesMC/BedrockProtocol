@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\resourcepacks;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 class ResourcePackInfoEntry{
@@ -69,47 +63,4 @@ class ResourcePackInfoEntry{
 	public function isRtxCapable() : bool{ return $this->isRtxCapable; }
 
 	public function getCdnUrl() : string{ return $this->cdnUrl; }
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			CommonTypes::putUUID($out, $this->packId);
-		}else{
-			CommonTypes::putString($out, $this->packId->toString());
-		}
-		CommonTypes::putString($out, $this->version);
-		LE::writeUnsignedLong($out, $this->sizeBytes);
-		CommonTypes::putString($out, $this->encryptionKey);
-		CommonTypes::putString($out, $this->subPackName);
-		CommonTypes::putString($out, $this->contentId);
-		CommonTypes::putBool($out, $this->hasScripts);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			CommonTypes::putBool($out, $this->isAddonPack);
-		}
-		CommonTypes::putBool($out, $this->isRtxCapable);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_40){
-			CommonTypes::putString($out, $this->cdnUrl);
-		}
-	}
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			$uuid = CommonTypes::getUUID($in);
-		}else{
-			$uuid = Uuid::fromString(CommonTypes::getString($in));
-		}
-		$version = CommonTypes::getString($in);
-		$sizeBytes = LE::readUnsignedLong($in);
-		$encryptionKey = CommonTypes::getString($in);
-		$subPackName = CommonTypes::getString($in);
-		$contentId = CommonTypes::getString($in);
-		$hasScripts = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$isAddonPack = CommonTypes::getBool($in);
-		}
-		$rtxCapable = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_40){
-			$cdnUrl = CommonTypes::getString($in);
-		}
-		return new self($uuid, $version, $sizeBytes, $encryptionKey, $subPackName, $contentId, $hasScripts, $isAddonPack ?? false, $rtxCapable, $cdnUrl ?? "");
-	}
 }

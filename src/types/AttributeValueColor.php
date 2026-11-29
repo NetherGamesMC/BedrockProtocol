@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see AttributeEnvironment
  */
@@ -44,24 +38,4 @@ final class AttributeValueColor extends AttributeValue{
 	public function getValue() : AttributeValueColorValue{ return $this->value; }
 
 	public function getOperation() : string{ return $this->operation; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$value = match(VarInt::readUnsignedInt($in)){
-			AttributeValueColorArray::ID => AttributeValueColorArray::read($in),
-			AttributeValueColorString::ID => AttributeValueColorString::read($in),
-			default => throw new PacketDecodeException("Unknown AttributeValueColor type"),
-		};
-		$operation = CommonTypes::getString($in);
-
-		return new self(
-			$value,
-			$operation
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, $this->value->getTypeId());
-		$this->value->write($out);
-		CommonTypes::putString($out, $this->operation);
-	}
 }

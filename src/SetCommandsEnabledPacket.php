@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SetCommandsEnabledPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_COMMANDS_ENABLED_PACKET;
 
 	public bool $enabled;
@@ -30,14 +30,6 @@ class SetCommandsEnabledPacket extends DataPacket implements ClientboundPacket{
 		$result = new self;
 		$result->enabled = $enabled;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->enabled = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->enabled);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

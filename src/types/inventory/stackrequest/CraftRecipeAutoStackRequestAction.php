@@ -14,14 +14,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient;
-use function count;
 
 /**
  * Tells that the current transaction crafted the specified recipe, using the recipe book. This is effectively the same
@@ -64,38 +59,4 @@ final class CraftRecipeAutoStackRequestAction extends ItemStackRequestAction{
 	 * @phpstan-return list<RecipeIngredient>
 	 */
 	public function getIngredients() : array{ return $this->ingredients; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$recipeId = CommonTypes::readRecipeNetId($in);
-		$repetitions = Byte::readUnsigned($in);
-		$repetitions2 = null;
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$ingredients = CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::readStackRequestIngredient($in, $protocolId));
-		}else{
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				$repetitions2 = Byte::readUnsigned($in); //repetitions property is sent twice, mojang...
-			}
-			$ingredients = [];
-			for($i = 0, $count = Byte::readUnsigned($in); $i < $count; ++$i){
-				$ingredients[] = CommonTypes::readStackRequestIngredient($in, $protocolId);
-			}
-		}
-		return new self($recipeId, $repetitions, $ingredients, $repetitions2);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeRecipeNetId($out, $this->recipeId);
-		Byte::writeUnsigned($out, $this->repetitions);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			CommonTypes::writeList($out, $this->ingredients, static fn(ByteBufferWriter $out, RecipeIngredient $ingredient) => CommonTypes::writeStackRequestIngredient($out, $protocolId, $ingredient));
-		}else{
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				Byte::writeUnsigned($out, $this->repetitions2);
-			}
-			Byte::writeUnsigned($out, count($this->ingredients));
-			foreach($this->ingredients as $ingredient){
-				CommonTypes::writeStackRequestIngredient($out, $protocolId, $ingredient);
-			}
-		}
-	}
 }

@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use Ramsey\Uuid\UuidInterface;
 
+#[DescribedFields]
 class PlayerSkinPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_SKIN_PACKET;
 
 	public UuidInterface $uuid;
@@ -38,26 +38,6 @@ class PlayerSkinPacket extends DataPacket implements ClientboundPacket, Serverbo
 		$result->newSkinName = $newSkinName;
 		$result->skin = $skin;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->uuid = CommonTypes::getUUID($in);
-		$this->skin = CommonTypes::getSkin($in, $protocolId);
-		$this->newSkinName = CommonTypes::getString($in);
-		$this->oldSkinName = CommonTypes::getString($in);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->skin->setTrustedSkinFlag(CommonTypes::getBool($in) ? SkinData::TRUSTED_SKIN_TRUE : SkinData::TRUSTED_SKIN_FALSE);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putUUID($out, $this->uuid);
-		CommonTypes::putSkin($out, $protocolId, $this->skin);
-		CommonTypes::putString($out, $this->newSkinName);
-		CommonTypes::putString($out, $this->oldSkinName);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::putBool($out, $this->skin->getTrustedSkinFlag() !== SkinData::TRUSTED_SKIN_FALSE);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

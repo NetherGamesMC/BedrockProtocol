@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
+#[DescribedFields]
 class AvailableActorIdentifiersPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::AVAILABLE_ACTOR_IDENTIFIERS_PACKET;
 
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
@@ -33,14 +33,6 @@ class AvailableActorIdentifiersPacket extends DataPacket implements ClientboundP
 		$result = new self;
 		$result->identifiers = $identifiers;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->identifiers = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		$out->writeByteArray($this->identifiers->getEncodedNbt());
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

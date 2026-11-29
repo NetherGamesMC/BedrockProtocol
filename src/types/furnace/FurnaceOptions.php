@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\furnace;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class FurnaceOptions{
 
 	public function __construct(
@@ -32,22 +27,4 @@ final class FurnaceOptions{
 	public function isFiltering() : bool{ return $this->filtering; }
 
 	public function getLayout() : FurnaceLayout{ return $this->layout; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$leftFurnaceTab = FurnaceLeftTab::fromPacket(VarInt::readSignedInt($in));
-		$filtering = CommonTypes::getBool($in);
-		$layout = FurnaceLayout::fromPacket(VarInt::readSignedInt($in));
-
-		return new self(
-			$leftFurnaceTab,
-			$filtering,
-			$layout
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedInt($out, $this->leftFurnaceTab->value);
-		CommonTypes::putBool($out, $this->filtering);
-		VarInt::writeSignedInt($out, $this->layout->value);
-	}
 }

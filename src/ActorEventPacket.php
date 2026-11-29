@@ -14,15 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
+#[DescribedFields]
 class ActorEventPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ACTOR_EVENT_PACKET;
 
 	public int $actorRuntimeId;
@@ -41,24 +39,6 @@ class ActorEventPacket extends DataPacket implements ClientboundPacket, Serverbo
 		$result->eventData = $eventData;
 		$result->firePosition = $firePosition;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->eventId = Byte::readUnsigned($in);
-		$this->eventData = VarInt::readSignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->firePosition = CommonTypes::readOptional($in, CommonTypes::getVector3(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		Byte::writeUnsigned($out, $this->eventId);
-		VarInt::writeSignedInt($out, $this->eventData);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			CommonTypes::writeOptional($out, $this->firePosition, CommonTypes::putVector3(...));
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

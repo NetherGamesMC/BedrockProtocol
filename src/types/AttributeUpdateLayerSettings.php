@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see ClientboundAttributeLayerSyncPacket
  */
@@ -40,22 +35,4 @@ final class AttributeUpdateLayerSettings extends AttributeLayerSyncPayload{
 	public function getDimension() : int{ return $this->dimension; }
 
 	public function getSettings() : AttributeLayerSettings{ return $this->settings; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$name = CommonTypes::getString($in);
-		$dimension = VarInt::readSignedInt($in);
-		$settings = AttributeLayerSettings::read($in, $protocolId);
-
-		return new self(
-			$name,
-			$dimension,
-			$settings
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->name);
-		VarInt::writeSignedInt($out, $this->dimension);
-		$this->settings->write($out, $protocolId);
-	}
 }

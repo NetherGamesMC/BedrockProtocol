@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use function count;
-
 /**
  * @see SyncWorldClocksPacket
  */
@@ -45,27 +40,4 @@ final class SyncWorldClocksRemoveTimeMarker extends SyncWorldClocksPayload{
 	 * @phpstan-return list<int>
 	 */
 	public function getMarkerIds() : array{ return $this->markerIds; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$clockId = VarInt::readUnsignedLong($in);
-
-		$markerIds = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$markerIds[] = VarInt::readUnsignedLong($in);
-		}
-
-		return new self(
-			$clockId,
-			$markerIds,
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedLong($out, $this->clockId);
-
-		VarInt::writeUnsignedInt($out, count($this->markerIds));
-		foreach($this->markerIds as $markerId){
-			VarInt::writeUnsignedLong($out, $markerId);
-		}
-	}
 }

@@ -14,27 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
-use function count;
 
 class MismatchTransactionData extends TransactionData{
 	use GetTypeIdFromConstTrait;
 
 	public const ID = InventoryTransactionPacket::TYPE_MISMATCH;
-
-	protected function decodeData(ByteBufferReader $in, int $protocolId) : void{
-		if(count($this->actions) > 0){
-			throw new PacketDecodeException("Mismatch transaction type should not have any actions associated with it, but got " . count($this->actions));
-		}
-	}
-
-	protected function encodeData(ByteBufferWriter $out, int $protocolId) : void{
-
-	}
 
 	public static function new() : self{
 		return new self; //no arguments

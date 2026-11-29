@@ -14,13 +14,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\color\Color;
 use pocketmine\math\Vector2;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 /**
  * @see LocatorBarWaypointPayload
@@ -55,46 +50,4 @@ final class LocatorBarWaypoint{
 	public function getClientPositionAuthority() : ?bool{ return $this->clientPositionAuthority; }
 
 	public function getActorUniqueId() : ?int{ return $this->actorUniqueId; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$updateFlag = LE::readUnsignedInt($in);
-		$visible = CommonTypes::readOptional($in, CommonTypes::getBool(...));
-		$worldPosition = CommonTypes::readOptional($in, WorldPosition::read(...));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$texturePath = CommonTypes::readOptional($in, CommonTypes::getString(...));
-			$iconSize = CommonTypes::readOptional($in, CommonTypes::getVector2(...));
-		}else{
-			$textureId = CommonTypes::readOptional($in, LE::readUnsignedInt(...));
-		}
-		$color = CommonTypes::readOptional($in, CommonTypes::readColor(...));
-		$clientPositionAuthority = CommonTypes::readOptional($in, CommonTypes::getBool(...));
-		$actorUniqueId = CommonTypes::readOptional($in, CommonTypes::getActorUniqueId(...));
-
-		return new self(
-			$updateFlag,
-			$visible,
-			$worldPosition,
-			$textureId ?? null,
-			$texturePath ?? null,
-			$iconSize ?? null,
-			$color,
-			$clientPositionAuthority,
-			$actorUniqueId,
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedInt($out, $this->updateFlag);
-		CommonTypes::writeOptional($out, $this->visible, CommonTypes::putBool(...));
-		CommonTypes::writeOptional($out, $this->worldPosition, fn(ByteBufferWriter $out, WorldPosition $v) => $v->write($out));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			CommonTypes::writeOptional($out, $this->texturePath, CommonTypes::putString(...));
-			CommonTypes::writeOptional($out, $this->iconSize, CommonTypes::putVector2(...));
-		}else{
-			CommonTypes::writeOptional($out, $this->textureId, LE::writeUnsignedInt(...));
-		}
-		CommonTypes::writeOptional($out, $this->color, CommonTypes::writeColor(...));
-		CommonTypes::writeOptional($out, $this->clientPositionAuthority, CommonTypes::putBool(...));
-		CommonTypes::writeOptional($out, $this->actorUniqueId, CommonTypes::putActorUniqueId(...));
-	}
 }

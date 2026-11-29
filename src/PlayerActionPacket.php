@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\PlayerAction;
 
+#[DescribedFields]
 class PlayerActionPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_ACTION_PACKET;
 
 	public int $actorRuntimeId;
@@ -42,22 +41,6 @@ class PlayerActionPacket extends DataPacket implements ClientboundPacket, Server
 		$result->resultPosition = $resultPosition;
 		$result->face = $face;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->action = VarInt::readSignedInt($in);
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->resultPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->face = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		VarInt::writeSignedInt($out, $this->action);
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		CommonTypes::putBlockPosition($out, $this->resultPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeSignedInt($out, $this->face);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 
+#[DescribedFields]
 class MobEquipmentPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOB_EQUIPMENT_PACKET;
 
 	public int $actorRuntimeId;
@@ -40,30 +39,6 @@ class MobEquipmentPacket extends DataPacket implements ClientboundPacket, Server
 		$result->hotbarSlot = $hotbarSlot;
 		$result->windowId = $windowId;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->item = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-		}else{
-			$this->item = CommonTypes::getItemStackWrapper($in, $protocolId);
-		}
-		$this->inventorySlot = Byte::readUnsigned($in);
-		$this->hotbarSlot = Byte::readUnsigned($in);
-		$this->windowId = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->item);
-		}else{
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->item);
-		}
-		Byte::writeUnsigned($out, $this->inventorySlot);
-		Byte::writeUnsigned($out, $this->hotbarSlot);
-		Byte::writeUnsigned($out, $this->windowId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

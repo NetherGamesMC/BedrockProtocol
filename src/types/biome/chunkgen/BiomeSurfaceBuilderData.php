@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class BiomeSurfaceBuilderData{
 
 	public function __construct(
@@ -46,37 +42,4 @@ final class BiomeSurfaceBuilderData{
 	public function getCappedSurface() : ?BiomeCappedSurfaceData{ return $this->cappedSurface; }
 
 	public function getNoiseGradientSurface() : ?BiomeNoiseGradientSurfaceData{ return $this->noiseGradientSurface; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$surfaceMaterial = CommonTypes::readOptional($in, fn() => BiomeSurfaceMaterialData::read($in));
-		$defaultOverworldSurface = CommonTypes::getBool($in);
-		$swampSurface = CommonTypes::getBool($in);
-		$frozenOceanSurface = CommonTypes::getBool($in);
-		$theEndSurface = CommonTypes::getBool($in);
-		$mesaSurface = CommonTypes::readOptional($in, fn() => BiomeMesaSurfaceData::read($in));
-		$cappedSurface = CommonTypes::readOptional($in, fn() => BiomeCappedSurfaceData::read($in));
-		$noiseGradientSurface = CommonTypes::readOptional($in, fn() => BiomeNoiseGradientSurfaceData::read($in, $protocolId));
-
-		return new self(
-			$surfaceMaterial,
-			$defaultOverworldSurface,
-			$swampSurface,
-			$frozenOceanSurface,
-			$theEndSurface,
-			$mesaSurface,
-			$cappedSurface,
-			$noiseGradientSurface
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeOptional($out, $this->surfaceMaterial, fn(ByteBufferWriter $out, BiomeSurfaceMaterialData $v) => $v->write($out));
-		CommonTypes::putBool($out, $this->defaultOverworldSurface);
-		CommonTypes::putBool($out, $this->swampSurface);
-		CommonTypes::putBool($out, $this->frozenOceanSurface);
-		CommonTypes::putBool($out, $this->theEndSurface);
-		CommonTypes::writeOptional($out, $this->mesaSurface, fn(ByteBufferWriter $out, BiomeMesaSurfaceData $v) => $v->write($out));
-		CommonTypes::writeOptional($out, $this->cappedSurface, fn(ByteBufferWriter $out, BiomeCappedSurfaceData $v) => $v->write($out));
-		CommonTypes::writeOptional($out, $this->noiseGradientSurface, fn(ByteBufferWriter $out, BiomeNoiseGradientSurfaceData $v) => $v->write($out, $protocolId));
-	}
 }

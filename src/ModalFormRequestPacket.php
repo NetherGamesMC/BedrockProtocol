@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ModalFormRequestPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MODAL_FORM_REQUEST_PACKET;
 
 	public int $formId;
@@ -33,16 +32,6 @@ class ModalFormRequestPacket extends DataPacket implements ClientboundPacket{
 		$result->formId = $formId;
 		$result->formData = $formData;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->formId = VarInt::readUnsignedInt($in);
-		$this->formData = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->formId);
-		CommonTypes::putString($out, $this->formData);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

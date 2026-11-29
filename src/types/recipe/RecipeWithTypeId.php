@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
-use pmmp\encoding\ByteBufferWriter;
-
 /**
  * Fork-only legacy base class (removed upstream in 1.26.40): recipes which are sent with a type ID in the single
  * type-tagged recipe list used before 1.26.40. Only FurnaceRecipe still uses it, since it needs the type ID to
@@ -29,6 +27,4 @@ abstract class RecipeWithTypeId{
 	final public function getTypeId() : int{
 		return $this->typeId;
 	}
-
-	abstract public function encode(ByteBufferWriter $out, int $protocolId) : void;
 }

@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SetActorMotionPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_ACTOR_MOTION_PACKET;
 
 	public int $actorRuntimeId;
@@ -36,22 +35,6 @@ class SetActorMotionPacket extends DataPacket implements ClientboundPacket, Serv
 		$result->motion = $motion;
 		$result->tick = $tick;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->motion = CommonTypes::getVector3($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			$this->tick = VarInt::readUnsignedLong($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putVector3($out, $this->motion);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			VarInt::writeUnsignedLong($out, $this->tick);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ScriptMessagePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SCRIPT_MESSAGE_PACKET;
 
-	private string $messageId;
-	private string $value;
+	public string $messageId;
+	public string $value;
 
 	/**
 	 * @generate-create-func
@@ -37,16 +37,6 @@ class ScriptMessagePacket extends DataPacket implements ClientboundPacket, Serve
 	public function getMessageId() : string{ return $this->messageId; }
 
 	public function getValue() : string{ return $this->value; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->messageId = CommonTypes::getString($in);
-		$this->value = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->messageId);
-		CommonTypes::putString($out, $this->value);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleScriptMessage($this);

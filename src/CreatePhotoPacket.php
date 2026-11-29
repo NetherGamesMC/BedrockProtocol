@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CreatePhotoPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CREATE_PHOTO_PACKET;
 
-	private int $actorUniqueId;
-	private string $photoName;
-	private string $photoItemName;
+	public int $actorUniqueId;
+	public string $photoName;
+	public string $photoItemName;
 
 	/**
 	 * @generate-create-func
@@ -42,18 +41,6 @@ class CreatePhotoPacket extends DataPacket implements ServerboundPacket{
 	public function getPhotoName() : string{ return $this->photoName; }
 
 	public function getPhotoItemName() : string{ return $this->photoItemName; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = LE::readSignedLong($in); //why be consistent mojang ?????
-		$this->photoName = CommonTypes::getString($in);
-		$this->photoItemName = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedLong($out, $this->actorUniqueId);
-		CommonTypes::putString($out, $this->photoName);
-		CommonTypes::putString($out, $this->photoItemName);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCreatePhoto($this);

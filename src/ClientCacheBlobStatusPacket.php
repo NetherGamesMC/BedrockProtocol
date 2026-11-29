@@ -14,24 +14,30 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use function count;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientCacheBlobStatusPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENT_CACHE_BLOB_STATUS_PACKET;
 
-	/** @var int[] xxHash64 subchunk data hashes */
-	private array $hitHashes = [];
-	/** @var int[] xxHash64 subchunk data hashes */
-	private array $missHashes = [];
+	/**
+	 * @var int[]
+	 * @phpstan-var list<int>
+	 */
+	public array $hitHashes = [];
+	/**
+	 * @var int[]
+	 * @phpstan-var list<int>
+	 */
+	public array $missHashes = [];
 
 	/**
 	 * @generate-create-func
 	 * @param int[] $hitHashes
 	 * @param int[] $missHashes
+	 * @phpstan-param list<int> $hitHashes
+	 * @phpstan-param list<int> $missHashes
 	 */
 	public static function create(array $hitHashes, array $missHashes) : self{
 		$result = new self;
@@ -52,38 +58,6 @@ class ClientCacheBlobStatusPacket extends DataPacket implements ServerboundPacke
 	 */
 	public function getMissHashes() : array{
 		return $this->missHashes;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$missCount = VarInt::readUnsignedInt($in);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_20){
-			$hitCount = VarInt::readUnsignedInt($in);
-		}
-		for($i = 0; $i < $missCount; ++$i){
-			$this->missHashes[] = LE::readUnsignedLong($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$hitCount = VarInt::readUnsignedInt($in);
-		}
-		for($i = 0; $i < ($hitCount ?? 0); ++$i){
-			$this->hitHashes[] = LE::readUnsignedLong($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->missHashes));
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_20){
-			VarInt::writeUnsignedInt($out, count($this->hitHashes));
-		}
-		foreach($this->missHashes as $hash){
-			LE::writeUnsignedLong($out, $hash);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			VarInt::writeUnsignedInt($out, count($this->hitHashes));
-		}
-		foreach($this->hitHashes as $hash){
-			LE::writeUnsignedLong($out, $hash);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,13 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class BookEditPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::BOOK_EDIT_PACKET;
 
 	public const TYPE_REPLACE_PAGE = 0;
@@ -38,90 +36,6 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 	public string $title;
 	public string $author;
 	public string $xuid;
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			$this->inventorySlot = VarInt::readSignedInt($in);
-			$this->type = VarInt::readUnsignedInt($in);
-		}else{
-			$this->type = Byte::readUnsigned($in);
-			$this->inventorySlot = Byte::readUnsigned($in);
-		}
-
-		switch($this->type){
-			case self::TYPE_REPLACE_PAGE:
-			case self::TYPE_ADD_PAGE:
-				$this->pageNumber = $protocolId >= ProtocolInfo::PROTOCOL_1_26_0 ? VarInt::readSignedInt($in) : Byte::readUnsigned($in);
-				$this->text = CommonTypes::getString($in);
-				$this->photoName = CommonTypes::getString($in);
-				break;
-			case self::TYPE_DELETE_PAGE:
-				$this->pageNumber = $protocolId >= ProtocolInfo::PROTOCOL_1_26_0 ? VarInt::readSignedInt($in) : Byte::readUnsigned($in);
-				break;
-			case self::TYPE_SWAP_PAGES:
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-					$this->pageNumber = VarInt::readSignedInt($in);
-					$this->secondaryPageNumber = VarInt::readSignedInt($in);
-				}else{
-					$this->pageNumber = Byte::readUnsigned($in);
-					$this->secondaryPageNumber = Byte::readUnsigned($in);
-				}
-				break;
-			case self::TYPE_SIGN_BOOK:
-				$this->title = CommonTypes::getString($in);
-				$this->author = CommonTypes::getString($in);
-				$this->xuid = CommonTypes::getString($in);
-				break;
-			default:
-				throw new PacketDecodeException("Unknown book edit type $this->type!");
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			VarInt::writeSignedInt($out, $this->inventorySlot);
-			VarInt::writeUnsignedInt($out, $this->type);
-		}else{
-			Byte::writeUnsigned($out, $this->type);
-			Byte::writeUnsigned($out, $this->inventorySlot);
-		}
-
-		switch($this->type){
-			case self::TYPE_REPLACE_PAGE:
-			case self::TYPE_ADD_PAGE:
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-					VarInt::writeUnsignedInt($out, $this->pageNumber);
-				}else{
-					Byte::writeUnsigned($out, $this->pageNumber);
-				}
-				CommonTypes::putString($out, $this->text);
-				CommonTypes::putString($out, $this->photoName);
-				break;
-			case self::TYPE_DELETE_PAGE:
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-					VarInt::writeSignedInt($out, $this->pageNumber);
-				}else{
-					Byte::writeUnsigned($out, $this->pageNumber);
-				}
-				break;
-			case self::TYPE_SWAP_PAGES:
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-					VarInt::writeSignedInt($out, $this->pageNumber);
-					VarInt::writeSignedInt($out, $this->secondaryPageNumber);
-				}else{
-					Byte::writeUnsigned($out, $this->pageNumber);
-					Byte::writeUnsigned($out, $this->secondaryPageNumber);
-				}
-				break;
-			case self::TYPE_SIGN_BOOK:
-				CommonTypes::putString($out, $this->title);
-				CommonTypes::putString($out, $this->author);
-				CommonTypes::putString($out, $this->xuid);
-				break;
-			default:
-				throw new \InvalidArgumentException("Unknown book edit type $this->type!");
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleBookEdit($this);

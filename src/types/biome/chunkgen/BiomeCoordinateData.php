@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-
 final class BiomeCoordinateData{
 
 	public function __construct(
@@ -44,34 +39,4 @@ final class BiomeCoordinateData{
 	public function getGridStepSize() : int{ return $this->gridStepSize; }
 
 	public function getDistribution() : int{ return $this->distribution; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$minValueType = VarInt::readSignedInt($in);
-		$minValue = LE::readSignedShort($in);
-		$maxValueType = VarInt::readSignedInt($in);
-		$maxValue = LE::readSignedShort($in);
-		$gridOffset = LE::readUnsignedInt($in);
-		$gridStepSize = LE::readUnsignedInt($in);
-		$distribution = VarInt::readSignedInt($in);
-
-		return new self(
-			$minValueType,
-			$minValue,
-			$maxValueType,
-			$maxValue,
-			$gridOffset,
-			$gridStepSize,
-			$distribution
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedInt($out, $this->minValueType);
-		LE::writeSignedShort($out, $this->minValue);
-		VarInt::writeSignedInt($out, $this->maxValueType);
-		LE::writeSignedShort($out, $this->maxValue);
-		LE::writeUnsignedInt($out, $this->gridOffset);
-		LE::writeUnsignedInt($out, $this->gridStepSize);
-		VarInt::writeSignedInt($out, $this->distribution);
-	}
 }

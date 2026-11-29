@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class BlockEventPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::BLOCK_EVENT_PACKET;
 
 	public BlockPosition $blockPosition;
@@ -36,18 +35,6 @@ class BlockEventPacket extends DataPacket implements ClientboundPacket{
 		$result->eventType = $eventType;
 		$result->eventData = $eventData;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->eventType = VarInt::readSignedInt($in);
-		$this->eventData = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeSignedInt($out, $this->eventType);
-		VarInt::writeSignedInt($out, $this->eventData);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

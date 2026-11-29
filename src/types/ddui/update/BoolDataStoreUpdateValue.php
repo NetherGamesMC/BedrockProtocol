@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\ddui\update;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class BoolDataStoreUpdateValue extends DataStoreUpdateValue{
@@ -29,12 +26,4 @@ final class BoolDataStoreUpdateValue extends DataStoreUpdateValue{
 	){}
 
 	public function getValue() : bool{ return $this->value; }
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putBool($out, $this->value);
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(CommonTypes::getBool($in));
-	}
 }

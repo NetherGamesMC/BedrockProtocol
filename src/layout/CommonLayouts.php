@@ -16,7 +16,437 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\layout;
 
+use pocketmine\color\Color;
+use pocketmine\network\mcpe\protocol\types\AbilitiesData;
+use pocketmine\network\mcpe\protocol\types\AbilitiesLayer;
+use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
+use pocketmine\network\mcpe\protocol\types\BlockPosition;
+use pocketmine\network\mcpe\protocol\types\ChunkCacheBlob;
+use pocketmine\network\mcpe\protocol\types\ChunkPosition;
+use pocketmine\network\mcpe\protocol\types\ClientStoreEntrypointConfig;
+use pocketmine\network\mcpe\protocol\types\DebugMarkerData;
+use pocketmine\network\mcpe\protocol\types\DimensionData;
+use pocketmine\network\mcpe\protocol\types\EducationSettingsAgentCapabilities;
+use pocketmine\network\mcpe\protocol\types\EducationSettingsExternalLinkSettings;
+use pocketmine\network\mcpe\protocol\types\EducationUriResource;
+use pocketmine\network\mcpe\protocol\types\Enchant;
+use pocketmine\network\mcpe\protocol\types\EnchantOption;
+use pocketmine\network\mcpe\protocol\types\Experiments;
+use pocketmine\network\mcpe\protocol\types\FeatureRegistryPacketEntry;
+use pocketmine\network\mcpe\protocol\types\GameRule;
+use pocketmine\network\mcpe\protocol\types\GatheringJoinInfo;
+use pocketmine\network\mcpe\protocol\types\ItemInteractionData;
+use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
+use pocketmine\network\mcpe\protocol\types\LevelSettings;
+use pocketmine\network\mcpe\protocol\types\MapDecoration;
+use pocketmine\network\mcpe\protocol\types\MapInfoRequestPacketClientPixel;
+use pocketmine\network\mcpe\protocol\types\MapTrackedObject;
+use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
+use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
+use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
+use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
+use pocketmine\network\mcpe\protocol\types\PlayerBlockAction;
+use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
+use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
+use pocketmine\network\mcpe\protocol\types\PlayerPartyInfo;
+use pocketmine\network\mcpe\protocol\types\SpawnSettings;
+use pocketmine\network\mcpe\protocol\types\StructureEditorData;
+use pocketmine\network\mcpe\protocol\types\StructureSettings;
+use pocketmine\network\mcpe\protocol\types\SubChunkPacketHeightMapInfo;
+use pocketmine\network\mcpe\protocol\types\SubChunkPosition;
+use pocketmine\network\mcpe\protocol\types\SubChunkPositionOffset;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClockData;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClockMarkerData;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClockStateData;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClocksAddTimeMarker;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClocksInitializeRegistry;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClocksPayload;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClocksRemoveTimeMarker;
+use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
+use pocketmine\network\mcpe\protocol\types\TrimMaterial;
+use pocketmine\network\mcpe\protocol\types\TrimPattern;
+use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityData;
+use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
+use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
+use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
+use pocketmine\network\mcpe\protocol\types\command\raw\CommandEnumConstraintRawData;
+use pocketmine\network\mcpe\protocol\types\command\raw\CommandOverloadRawData;
+use pocketmine\network\mcpe\protocol\types\command\raw\CommandParameterRawData;
+use pocketmine\network\mcpe\protocol\types\command\raw\CommandRawData;
+use pocketmine\network\mcpe\protocol\types\entity\Attribute;
+use pocketmine\network\mcpe\protocol\types\entity\AttributeModifier;
+use pocketmine\network\mcpe\protocol\types\entity\BlockPosMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ByteMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\CompoundTagMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
+use pocketmine\network\mcpe\protocol\types\entity\FloatMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\IntMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\LongMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\MetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\PropertySyncData;
+use pocketmine\network\mcpe\protocol\types\entity\ShortMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\UpdateAttribute;
+use pocketmine\network\mcpe\protocol\types\entity\Vec3MetadataProperty;
+use pocketmine\network\mcpe\protocol\types\furnace\FurnaceOptions;
+use pocketmine\network\mcpe\protocol\types\inventory\CreativeItemEntry;
+use pocketmine\network\mcpe\protocol\types\inventory\FullContainerName;
+use pocketmine\network\mcpe\protocol\types\inventory\InventoryTransactionChangedSlotsHack;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
+use pocketmine\network\mcpe\protocol\types\inventory\MismatchTransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\NetworkInventoryAction;
+use pocketmine\network\mcpe\protocol\types\inventory\NormalTransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\ReleaseItemTransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\TransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\UseItemOnEntityTransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\UseItemTransactionData;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\BeaconPaymentStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeAutoStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeOptionalStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingConsumeInputStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingCreateSpecificResultStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CreativeCreateStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingNonImplementedStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingResultsStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DestroyStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DropStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\GrindstoneStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\ItemStackRequest;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\ItemStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\ItemStackRequestSlotInfo;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\LabTableCombineStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\LoomStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\MineBlockStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\PlaceIntoBundleStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\PlaceStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\SwapStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\TakeFromBundleStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\TakeStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResponse;
+use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResponseContainerInfo;
+use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResponseSlotInfo;
+use pocketmine\network\mcpe\protocol\types\recipe\ComplexAliasItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\FurnaceRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\IntIdMetaItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipeOutput;
+use pocketmine\network\mcpe\protocol\types\recipe\MolangItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\MultiRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\PotionContainerChangeRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\PotionTypeRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient;
+use pocketmine\network\mcpe\protocol\types\recipe\ShapedRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\ShapelessRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\SmithingTransformRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\SmithingTrimRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\resourcepacks\BehaviorPackInfoEntry;
+use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackInfoEntry;
+use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackStackEntry;
+use pocketmine\network\mcpe\protocol\types\skin\PersonaPieceTintColor;
+use pocketmine\network\mcpe\protocol\types\skin\PersonaSkinPiece;
+use pocketmine\network\mcpe\protocol\types\skin\SkinAnimation;
+use pocketmine\network\mcpe\protocol\types\skin\SkinData;
+use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
+use pocketmine\network\mcpe\protocol\types\sound\AudioContentRegistrationEntry;
+
 /**
  * One typed property per wire form, in the order of its name.
  */
-final class CommonLayouts{}
+final class CommonLayouts{
+
+	/**
+	 * @phpstan-param TypeLayout<AbilitiesData> $abilitiesData
+	 * @phpstan-param TypeLayout<AbilitiesLayer> $abilitiesLayer
+	 * @phpstan-param TypeLayout<Attribute> $attribute
+	 * @phpstan-param TypeLayout<AttributeModifier> $attributeModifier
+	 * @phpstan-param TypeLayout<AudioContentRegistrationEntry> $audioContentRegistrationEntry
+	 * @phpstan-param TypeLayout<BeaconPaymentStackRequestAction> $beaconPaymentStackRequestAction
+	 * @phpstan-param TypeLayout<BehaviorPackInfoEntry> $behaviorPackInfoEntry
+	 * @phpstan-param TypeLayout<BlockPaletteEntry> $blockPaletteEntry
+	 * @phpstan-param TypeLayout<BlockPosMetadataProperty> $blockPosMetadataProperty
+	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
+	 * @phpstan-param TypeLayout<ByteMetadataProperty> $byteMetadataProperty
+	 * @phpstan-param TypeLayout<CameraAimAssistActorPriorityData> $cameraAimAssistActorPriorityData
+	 * @phpstan-param TypeLayout<ChunkCacheBlob> $chunkCacheBlob
+	 * @phpstan-param TypeLayout<ChunkPosition> $chunkPosition
+	 * @phpstan-param TypeLayout<ClientStoreEntrypointConfig> $clientStoreEntrypointConfig
+	 * @phpstan-param TypeLayout<CommandEnumConstraintRawData> $commandEnumConstraintRawData
+	 * @phpstan-param TypeLayout<CommandOriginData> $commandOriginData
+	 * @phpstan-param TypeLayout<CommandOutputMessage> $commandOutputMessage
+	 * @phpstan-param TypeLayout<CommandOverloadRawData> $commandOverloadRawData
+	 * @phpstan-param TypeLayout<CommandParameterRawData> $commandParameterRawData
+	 * @phpstan-param TypeLayout<CommandRawData> $commandRawData
+	 * @phpstan-param TypeLayout<CommandSoftEnum> $commandSoftEnum
+	 * @phpstan-param TypeLayout<ComplexAliasItemDescriptor> $complexAliasItemDescriptor
+	 * @phpstan-param TypeLayout<CompoundTagMetadataProperty> $compoundTagMetadataProperty
+	 * @phpstan-param TypeLayout<CraftRecipeAutoStackRequestAction> $craftRecipeAutoStackRequestAction
+	 * @phpstan-param TypeLayout<CraftRecipeOptionalStackRequestAction> $craftRecipeOptionalStackRequestAction
+	 * @phpstan-param TypeLayout<CraftRecipeStackRequestAction> $craftRecipeStackRequestAction
+	 * @phpstan-param TypeLayout<CraftingConsumeInputStackRequestAction> $craftingConsumeInputStackRequestAction
+	 * @phpstan-param TypeLayout<CraftingCreateSpecificResultStackRequestAction> $craftingCreateSpecificResultStackRequestAction
+	 * @phpstan-param TypeLayout<CreativeCreateStackRequestAction> $creativeCreateStackRequestAction
+	 * @phpstan-param TypeLayout<CreativeItemEntry> $creativeItemEntry
+	 * @phpstan-param TypeLayout<DebugMarkerData> $debugMarkerData
+	 * @phpstan-param TypeLayout<DeprecatedCraftingNonImplementedStackRequestAction> $deprecatedCraftingNonImplementedStackRequestAction
+	 * @phpstan-param TypeLayout<DeprecatedCraftingResultsStackRequestAction> $deprecatedCraftingResultsStackRequestAction
+	 * @phpstan-param TypeLayout<DestroyStackRequestAction> $destroyStackRequestAction
+	 * @phpstan-param TypeLayout<DimensionData> $dimensionDefinition
+	 * @phpstan-param TypeLayout<DropStackRequestAction> $dropStackRequestAction
+	 * @phpstan-param TypeLayout<EducationSettingsAgentCapabilities> $educationSettingsAgentCapabilities
+	 * @phpstan-param TypeLayout<EducationSettingsExternalLinkSettings> $educationSettingsExternalLinkSettings
+	 * @phpstan-param TypeLayout<EducationUriResource> $educationUriResource
+	 * @phpstan-param TypeLayout<Enchant> $enchant
+	 * @phpstan-param TypeLayout<EnchantOption> $enchantOption
+	 * @phpstan-param TypeLayout<EntityLink> $entityLink
+	 * @phpstan-param TypeLayout<Experiments> $experiments
+	 * @phpstan-param TypeLayout<FeatureRegistryPacketEntry> $featureRegistryPacketEntry
+	 * @phpstan-param TypeLayout<FloatMetadataProperty> $floatMetadataProperty
+	 * @phpstan-param TypeLayout<FullContainerName> $fullContainerName
+	 * @phpstan-param TypeLayout<FurnaceOptions> $furnaceOptions
+	 * @phpstan-param TypeLayout<FurnaceRecipe> $furnaceRecipe
+	 * @phpstan-param TypeLayout<FurnaceRecipe> $furnaceRecipeWithData
+	 * @phpstan-param TypeLayout<GameRule> $gameRule
+	 * @phpstan-param TypeLayout<GatheringJoinInfo> $gatheringJoinInfo
+	 * @phpstan-param TypeLayout<GrindstoneStackRequestAction> $grindstoneStackRequestAction
+	 * @phpstan-param TypeLayout<IntIdMetaItemDescriptor> $intIdMetaItemDescriptor
+	 * @phpstan-param TypeLayout<IntMetadataProperty> $intMetadataProperty
+	 * @phpstan-param TypeLayout<InventoryTransactionChangedSlotsHack> $inventoryTransactionChangedSlotsHack
+	 * @phpstan-param TypeLayout<ItemInteractionData> $itemInteractionData
+	 * @phpstan-param TypeLayout<ItemStackRequest> $itemStackRequest
+	 * @phpstan-param VariantLayout<ItemStackRequestAction> $itemStackRequestAction
+	 * @phpstan-param TypeLayout<ItemStackRequestSlotInfo> $itemStackRequestSlotInfo
+	 * @phpstan-param TypeLayout<ItemStackResponse> $itemStackResponse
+	 * @phpstan-param TypeLayout<ItemStackResponseContainerInfo> $itemStackResponseContainerInfo
+	 * @phpstan-param TypeLayout<ItemStackResponseSlotInfo> $itemStackResponseSlotInfo
+	 * @phpstan-param TypeLayout<ItemStack> $itemStackWithoutStackId
+	 * @phpstan-param TypeLayout<ItemStackWrapper> $itemStackWrapper
+	 * @phpstan-param TypeLayout<ItemTypeEntry> $itemTypeEntry
+	 * @phpstan-param TypeLayout<LabTableCombineStackRequestAction> $labTableCombineStackRequestAction
+	 * @phpstan-param TypeLayout<Color> $legacyColorString
+	 * @phpstan-param TypeLayout<Color> $legacySkinColorString
+	 * @phpstan-param TypeLayout<LevelSettings> $levelSettings
+	 * @phpstan-param TypeLayout<LongMetadataProperty> $longMetadataProperty
+	 * @phpstan-param TypeLayout<LoomStackRequestAction> $loomStackRequestAction
+	 * @phpstan-param TypeLayout<MapDecoration> $mapDecoration
+	 * @phpstan-param TypeLayout<MapInfoRequestPacketClientPixel> $mapInfoRequestPacketClientPixel
+	 * @phpstan-param TypeLayout<MapTrackedObject> $mapTrackedObject
+	 * @phpstan-param TypeLayout<MatchmakingStateOptions> $matchmakingStateOptions
+	 * @phpstan-param TypeLayout<MaterialReducerRecipe> $materialReducerRecipe
+	 * @phpstan-param TypeLayout<MaterialReducerRecipeOutput> $materialReducerRecipeOutput
+	 * @phpstan-param VariantLayout<MetadataProperty> $metadataProperty
+	 * @phpstan-param TypeLayout<MineBlockStackRequestAction> $mineBlockStackRequestAction
+	 * @phpstan-param TypeLayout<MismatchTransactionData> $mismatchTransactionData
+	 * @phpstan-param TypeLayout<MolangItemDescriptor> $molangItemDescriptor
+	 * @phpstan-param TypeLayout<MultiRecipe> $multiRecipe
+	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
+	 * @phpstan-param TypeLayout<NetworkPermissions> $networkPermissions
+	 * @phpstan-param TypeLayout<NormalTransactionData> $normalTransactionData
+	 * @phpstan-param TypeLayout<ParameterKeyframeValue> $parameterKeyframeValue
+	 * @phpstan-param TypeLayout<PassengerOfBlockData> $passengerOfBlockData
+	 * @phpstan-param TypeLayout<PersonaPieceTintColor> $personaPieceTintColor
+	 * @phpstan-param TypeLayout<PersonaSkinPiece> $personaSkinPiece
+	 * @phpstan-param TypeLayout<PlaceIntoBundleStackRequestAction> $placeIntoBundleStackRequestAction
+	 * @phpstan-param TypeLayout<PlaceStackRequestAction> $placeStackRequestAction
+	 * @phpstan-param TypeLayout<NetworkInventoryAction> $playerAuthInputInventoryAction
+	 * @phpstan-param TypeLayout<UseItemTransactionData> $playerAuthInputUseItemTransactionData
+	 * @phpstan-param TypeLayout<PlayerBlockAction> $playerBlockAction
+	 * @phpstan-param TypeLayout<PlayerListEntry> $playerListEntry
+	 * @phpstan-param TypeLayout<PlayerMovementSettings> $playerMovementSettings
+	 * @phpstan-param TypeLayout<PlayerPartyInfo> $playerPartyInfo
+	 * @phpstan-param TypeLayout<PotionContainerChangeRecipe> $potionContainerChangeRecipe
+	 * @phpstan-param TypeLayout<PotionTypeRecipe> $potionTypeRecipe
+	 * @phpstan-param TypeLayout<PropertySyncData> $propertySyncData
+	 * @phpstan-param TypeLayout<RecipeIngredient> $recipeIngredient
+	 * @phpstan-param TypeLayout<ReleaseItemTransactionData> $releaseItemTransactionData
+	 * @phpstan-param TypeLayout<ResourcePackInfoEntry> $resourcePackInfoEntry
+	 * @phpstan-param TypeLayout<ResourcePackStackEntry> $resourcePackStackEntry
+	 * @phpstan-param TypeLayout<ShapedRecipe> $shapedRecipe
+	 * @phpstan-param TypeLayout<ShapelessRecipe> $shapelessRecipe
+	 * @phpstan-param TypeLayout<ShortMetadataProperty> $shortMetadataProperty
+	 * @phpstan-param TypeLayout<SkinAnimation> $skinAnimation
+	 * @phpstan-param TypeLayout<SkinData> $skinData
+	 * @phpstan-param TypeLayout<SkinImage> $skinImage
+	 * @phpstan-param TypeLayout<SmithingTransformRecipe> $smithingTransformRecipe
+	 * @phpstan-param TypeLayout<SmithingTrimRecipe> $smithingTrimRecipe
+	 * @phpstan-param TypeLayout<SpawnSettings> $spawnSettings
+	 * @phpstan-param TypeLayout<RecipeIngredient> $stackRequestIngredient
+	 * @phpstan-param TypeLayout<GameRule> $startGameGameRule
+	 * @phpstan-param TypeLayout<StringIdMetaItemDescriptor> $stringIdMetaItemDescriptor
+	 * @phpstan-param TypeLayout<StringMetadataProperty> $stringMetadataProperty
+	 * @phpstan-param TypeLayout<StructureEditorData> $structureEditorData
+	 * @phpstan-param TypeLayout<StructureSettings> $structureSettings
+	 * @phpstan-param TypeLayout<SubChunkPacketHeightMapInfo> $subChunkPacketHeightMapInfo
+	 * @phpstan-param TypeLayout<SubChunkPositionOffset> $subChunkPositionOffset
+	 * @phpstan-param TypeLayout<SubChunkPosition> $subChunkPositionVarInts
+	 * @phpstan-param TypeLayout<SwapStackRequestAction> $swapStackRequestAction
+	 * @phpstan-param TypeLayout<SyncWorldClockData> $syncWorldClockData
+	 * @phpstan-param TypeLayout<SyncWorldClockMarkerData> $syncWorldClockMarkerData
+	 * @phpstan-param TypeLayout<SyncWorldClockStateData> $syncWorldClockStateData
+	 * @phpstan-param TypeLayout<SyncWorldClocksAddTimeMarker> $syncWorldClocksAddTimeMarker
+	 * @phpstan-param TypeLayout<SyncWorldClocksInitializeRegistry> $syncWorldClocksInitializeRegistry
+	 * @phpstan-param VariantLayout<SyncWorldClocksPayload> $syncWorldClocksPayload
+	 * @phpstan-param TypeLayout<SyncWorldClocksRemoveTimeMarker> $syncWorldClocksRemoveTimeMarker
+	 * @phpstan-param TypeLayout<SyncWorldClocksSyncState> $syncWorldClocksSyncState
+	 * @phpstan-param TypeLayout<TagItemDescriptor> $tagItemDescriptor
+	 * @phpstan-param TypeLayout<TakeFromBundleStackRequestAction> $takeFromBundleStackRequestAction
+	 * @phpstan-param TypeLayout<TakeStackRequestAction> $takeStackRequestAction
+	 * @phpstan-param VariantLayout<TransactionData> $transactionData
+	 * @phpstan-param TypeLayout<TrimMaterial> $trimMaterial
+	 * @phpstan-param TypeLayout<TrimPattern> $trimPattern
+	 * @phpstan-param TypeLayout<UpdateAttribute> $updateAttribute
+	 * @phpstan-param TypeLayout<UpdateSubChunkBlocksPacketEntry> $updateSubChunkBlocksPacketEntry
+	 * @phpstan-param TypeLayout<UseItemOnEntityTransactionData> $useItemOnEntityTransactionData
+	 * @phpstan-param TypeLayout<UseItemTransactionData> $useItemTransactionData
+	 * @phpstan-param TypeLayout<Vec3MetadataProperty> $vec3MetadataProperty
+	 */
+	public function __construct(
+		public readonly TypeLayout $abilitiesData,
+		public readonly TypeLayout $abilitiesLayer,
+		public readonly TypeLayout $attribute,
+		public readonly TypeLayout $attributeModifier,
+		public readonly TypeLayout $audioContentRegistrationEntry,
+		public readonly TypeLayout $beaconPaymentStackRequestAction,
+		public readonly TypeLayout $behaviorPackInfoEntry,
+		public readonly TypeLayout $blockPaletteEntry,
+		public readonly TypeLayout $blockPosMetadataProperty,
+		public readonly TypeLayout $blockPositionIntLE,
+		public readonly TypeLayout $byteMetadataProperty,
+		public readonly TypeLayout $cameraAimAssistActorPriorityData,
+		public readonly TypeLayout $chunkCacheBlob,
+		public readonly TypeLayout $chunkPosition,
+		public readonly TypeLayout $clientStoreEntrypointConfig,
+		public readonly TypeLayout $commandEnumConstraintRawData,
+		public readonly TypeLayout $commandOriginData,
+		public readonly TypeLayout $commandOutputMessage,
+		public readonly TypeLayout $commandOverloadRawData,
+		public readonly TypeLayout $commandParameterRawData,
+		public readonly TypeLayout $commandRawData,
+		public readonly TypeLayout $commandSoftEnum,
+		public readonly TypeLayout $complexAliasItemDescriptor,
+		public readonly TypeLayout $compoundTagMetadataProperty,
+		public readonly TypeLayout $craftRecipeAutoStackRequestAction,
+		public readonly TypeLayout $craftRecipeOptionalStackRequestAction,
+		public readonly TypeLayout $craftRecipeStackRequestAction,
+		public readonly TypeLayout $craftingConsumeInputStackRequestAction,
+		public readonly TypeLayout $craftingCreateSpecificResultStackRequestAction,
+		public readonly TypeLayout $creativeCreateStackRequestAction,
+		public readonly TypeLayout $creativeItemEntry,
+		public readonly TypeLayout $debugMarkerData,
+		public readonly TypeLayout $deprecatedCraftingNonImplementedStackRequestAction,
+		public readonly TypeLayout $deprecatedCraftingResultsStackRequestAction,
+		public readonly TypeLayout $destroyStackRequestAction,
+		public readonly TypeLayout $dimensionDefinition,
+		public readonly TypeLayout $dropStackRequestAction,
+		public readonly TypeLayout $educationSettingsAgentCapabilities,
+		public readonly TypeLayout $educationSettingsExternalLinkSettings,
+		public readonly TypeLayout $educationUriResource,
+		public readonly TypeLayout $enchant,
+		public readonly TypeLayout $enchantOption,
+		public readonly TypeLayout $entityLink,
+		public readonly TypeLayout $experiments,
+		public readonly TypeLayout $featureRegistryPacketEntry,
+		public readonly TypeLayout $floatMetadataProperty,
+		public readonly TypeLayout $fullContainerName,
+		public readonly TypeLayout $furnaceOptions,
+		public readonly TypeLayout $furnaceRecipe,
+		public readonly TypeLayout $furnaceRecipeWithData,
+		public readonly TypeLayout $gameRule,
+		public readonly TypeLayout $gatheringJoinInfo,
+		public readonly TypeLayout $grindstoneStackRequestAction,
+		public readonly TypeLayout $intIdMetaItemDescriptor,
+		public readonly TypeLayout $intMetadataProperty,
+		public readonly TypeLayout $inventoryTransactionChangedSlotsHack,
+		public readonly TypeLayout $itemInteractionData,
+		public readonly TypeLayout $itemStackRequest,
+		public readonly VariantLayout $itemStackRequestAction,
+		public readonly TypeLayout $itemStackRequestSlotInfo,
+		public readonly TypeLayout $itemStackResponse,
+		public readonly TypeLayout $itemStackResponseContainerInfo,
+		public readonly TypeLayout $itemStackResponseSlotInfo,
+		public readonly TypeLayout $itemStackWithoutStackId,
+		public readonly TypeLayout $itemStackWrapper,
+		public readonly TypeLayout $itemTypeEntry,
+		public readonly TypeLayout $labTableCombineStackRequestAction,
+		public readonly TypeLayout $legacyColorString,
+		public readonly TypeLayout $legacySkinColorString,
+		public readonly TypeLayout $levelSettings,
+		public readonly TypeLayout $longMetadataProperty,
+		public readonly TypeLayout $loomStackRequestAction,
+		public readonly TypeLayout $mapDecoration,
+		public readonly TypeLayout $mapInfoRequestPacketClientPixel,
+		public readonly TypeLayout $mapTrackedObject,
+		public readonly TypeLayout $matchmakingStateOptions,
+		public readonly TypeLayout $materialReducerRecipe,
+		public readonly TypeLayout $materialReducerRecipeOutput,
+		public readonly VariantLayout $metadataProperty,
+		public readonly TypeLayout $mineBlockStackRequestAction,
+		public readonly TypeLayout $mismatchTransactionData,
+		public readonly TypeLayout $molangItemDescriptor,
+		public readonly TypeLayout $multiRecipe,
+		public readonly TypeLayout $networkInventoryAction,
+		public readonly TypeLayout $networkPermissions,
+		public readonly TypeLayout $normalTransactionData,
+		public readonly TypeLayout $parameterKeyframeValue,
+		public readonly TypeLayout $passengerOfBlockData,
+		public readonly TypeLayout $personaPieceTintColor,
+		public readonly TypeLayout $personaSkinPiece,
+		public readonly TypeLayout $placeIntoBundleStackRequestAction,
+		public readonly TypeLayout $placeStackRequestAction,
+		public readonly TypeLayout $playerAuthInputInventoryAction,
+		public readonly TypeLayout $playerAuthInputUseItemTransactionData,
+		public readonly TypeLayout $playerBlockAction,
+		public readonly TypeLayout $playerListEntry,
+		public readonly TypeLayout $playerMovementSettings,
+		public readonly TypeLayout $playerPartyInfo,
+		public readonly TypeLayout $potionContainerChangeRecipe,
+		public readonly TypeLayout $potionTypeRecipe,
+		public readonly TypeLayout $propertySyncData,
+		public readonly TypeLayout $recipeIngredient,
+		public readonly TypeLayout $releaseItemTransactionData,
+		public readonly TypeLayout $resourcePackInfoEntry,
+		public readonly TypeLayout $resourcePackStackEntry,
+		public readonly TypeLayout $shapedRecipe,
+		public readonly TypeLayout $shapelessRecipe,
+		public readonly TypeLayout $shortMetadataProperty,
+		public readonly TypeLayout $skinAnimation,
+		public readonly TypeLayout $skinData,
+		public readonly TypeLayout $skinImage,
+		public readonly TypeLayout $smithingTransformRecipe,
+		public readonly TypeLayout $smithingTrimRecipe,
+		public readonly TypeLayout $spawnSettings,
+		public readonly TypeLayout $stackRequestIngredient,
+		public readonly TypeLayout $startGameGameRule,
+		public readonly TypeLayout $stringIdMetaItemDescriptor,
+		public readonly TypeLayout $stringMetadataProperty,
+		public readonly TypeLayout $structureEditorData,
+		public readonly TypeLayout $structureSettings,
+		public readonly TypeLayout $subChunkPacketHeightMapInfo,
+		public readonly TypeLayout $subChunkPositionOffset,
+		public readonly TypeLayout $subChunkPositionVarInts,
+		public readonly TypeLayout $swapStackRequestAction,
+		public readonly TypeLayout $syncWorldClockData,
+		public readonly TypeLayout $syncWorldClockMarkerData,
+		public readonly TypeLayout $syncWorldClockStateData,
+		public readonly TypeLayout $syncWorldClocksAddTimeMarker,
+		public readonly TypeLayout $syncWorldClocksInitializeRegistry,
+		public readonly VariantLayout $syncWorldClocksPayload,
+		public readonly TypeLayout $syncWorldClocksRemoveTimeMarker,
+		public readonly TypeLayout $syncWorldClocksSyncState,
+		public readonly TypeLayout $tagItemDescriptor,
+		public readonly TypeLayout $takeFromBundleStackRequestAction,
+		public readonly TypeLayout $takeStackRequestAction,
+		public readonly VariantLayout $transactionData,
+		public readonly TypeLayout $trimMaterial,
+		public readonly TypeLayout $trimPattern,
+		public readonly TypeLayout $updateAttribute,
+		public readonly TypeLayout $updateSubChunkBlocksPacketEntry,
+		public readonly TypeLayout $useItemOnEntityTransactionData,
+		public readonly TypeLayout $useItemTransactionData,
+		public readonly TypeLayout $vec3MetadataProperty,
+	){}
+}

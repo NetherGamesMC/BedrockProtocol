@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\utils\Limits;
 
 final class SubChunkPositionOffset{
@@ -42,18 +39,4 @@ final class SubChunkPositionOffset{
 	public function getYOffset() : int{ return $this->yOffset; }
 
 	public function getZOffset() : int{ return $this->zOffset; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$xOffset = Byte::readSigned($in);
-		$yOffset = Byte::readSigned($in);
-		$zOffset = Byte::readSigned($in);
-
-		return new self($xOffset, $yOffset, $zOffset);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		Byte::writeSigned($out, $this->xOffset);
-		Byte::writeSigned($out, $this->yOffset);
-		Byte::writeSigned($out, $this->zOffset);
-	}
 }

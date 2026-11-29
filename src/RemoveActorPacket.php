@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class RemoveActorPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::REMOVE_ACTOR_PACKET;
 
 	public int $actorUniqueId;
@@ -30,14 +30,6 @@ class RemoveActorPacket extends DataPacket implements ClientboundPacket{
 		$result = new self;
 		$result->actorUniqueId = $actorUniqueId;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

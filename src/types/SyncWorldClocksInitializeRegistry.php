@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use function count;
-
 /**
  * @see SyncWorldClocksPacket
  */
@@ -42,22 +37,4 @@ final class SyncWorldClocksInitializeRegistry extends SyncWorldClocksPayload{
 	 * @phpstan-return list<SyncWorldClockData>
 	 */
 	public function getClockData() : array{ return $this->clockData; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$clockData = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$clockData[] = SyncWorldClockData::read($in);
-		}
-
-		return new self(
-			$clockData,
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, count($this->clockData));
-		foreach($this->clockData as $data){
-			$data->write($out);
-		}
-	}
 }

@@ -14,12 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
 
 /**
  * @see AttributeUpdateLayers
@@ -53,40 +48,4 @@ final class AttributeLayer{
 	 * @phpstan-return list<AttributeEnvironment>
 	 */
 	public function getAttributes() : array{ return $this->attributes; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$name = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_50){
-			$noiseName = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		}
-		$dimension = VarInt::readSignedInt($in);
-		$settings = AttributeLayerSettings::read($in, $protocolId);
-
-		$attributes = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$attributes[] = AttributeEnvironment::read($in, $protocolId);
-		}
-
-		return new self(
-			$name,
-			$noiseName ?? null,
-			$dimension,
-			$settings,
-			$attributes,
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->name);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_50){
-			CommonTypes::writeOptional($out, $this->noiseName, CommonTypes::putString(...));
-		}
-		VarInt::writeSignedInt($out, $this->dimension);
-		$this->settings->write($out, $protocolId);
-
-		VarInt::writeUnsignedInt($out, count($this->attributes));
-		foreach($this->attributes as $attribute){
-			$attribute->write($out, $protocolId);
-		}
-	}
 }

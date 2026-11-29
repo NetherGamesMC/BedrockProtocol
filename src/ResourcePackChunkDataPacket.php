@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ResourcePackChunkDataPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::RESOURCE_PACK_CHUNK_DATA_PACKET;
 
 	public string $packId;
@@ -37,20 +36,6 @@ class ResourcePackChunkDataPacket extends DataPacket implements ClientboundPacke
 		$result->offset = $offset;
 		$result->data = $data;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->packId = CommonTypes::getString($in);
-		$this->chunkIndex = LE::readUnsignedInt($in);
-		$this->offset = LE::readUnsignedLong($in);
-		$this->data = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->packId);
-		LE::writeUnsignedInt($out, $this->chunkIndex);
-		LE::writeUnsignedLong($out, $this->offset);
-		CommonTypes::putString($out, $this->data);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

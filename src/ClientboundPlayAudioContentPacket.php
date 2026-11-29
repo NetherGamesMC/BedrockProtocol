@@ -14,19 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\sound\AudioContentPlaybackType;
 
+#[DescribedFields]
 final class ClientboundPlayAudioContentPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_PLAY_AUDIO_CONTENT_PACKET;
 
-	private string $sharedMetadata; //compact JWT in spec
-	private string $playbackContent; //compact JWT in spec
-	private AudioContentPlaybackType $playbackType;
-	private PlaySoundPacket $playSound;
+	public string $sharedMetadata;
+	public string $playbackContent;
+	public AudioContentPlaybackType $playbackType;
+	public PlaySoundPacket $playSound;
 
 	/**
 	 * @generate-create-func
@@ -54,21 +53,6 @@ final class ClientboundPlayAudioContentPacket extends DataPacket implements Clie
 
 	public function getPlaySound() : PlaySoundPacket{
 		return $this->playSound;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->sharedMetadata = CommonTypes::getString($in);
-		$this->playbackContent = CommonTypes::getString($in);
-		$this->playbackType = AudioContentPlaybackType::fromPacket(Byte::readUnsigned($in));
-		$this->playSound = new PlaySoundPacket();
-		$this->playSound->decodePayload($in, $protocolId);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->sharedMetadata);
-		CommonTypes::putString($out, $this->playbackContent);
-		Byte::writeUnsigned($out, $this->playbackType->value);
-		$this->playSound->encodePayload($out, $protocolId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

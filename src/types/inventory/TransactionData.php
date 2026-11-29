@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\DataDecodeException;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 abstract class TransactionData{
 
 	/**
@@ -37,32 +31,4 @@ abstract class TransactionData{
 	}
 
 	abstract public function getTypeId() : int;
-
-	/**
-	 * @param bool $authInput whether this is the transaction of a PlayerAuthInputPacket item interaction (selects the
-	 *                        legacy action layout for older protocols, see NetworkInventoryAction::read())
-	 *
-	 * @throws DataDecodeException
-	 * @throws PacketDecodeException
-	 */
-	final public function decode(ByteBufferReader $in, int $protocolId, bool $authInput = false) : void{
-		$this->actions = CommonTypes::readList($in, static fn(ByteBufferReader $in) => (new NetworkInventoryAction())->read($in, $protocolId, $authInput));
-		$this->decodeData($in, $protocolId);
-	}
-
-	/**
-	 * @throws DataDecodeException
-	 * @throws PacketDecodeException
-	 */
-	abstract protected function decodeData(ByteBufferReader $in, int $protocolId) : void;
-
-	/**
-	 * @see TransactionData::decode() for the meaning of $authInput
-	 */
-	final public function encode(ByteBufferWriter $out, int $protocolId, bool $authInput = false) : void{
-		CommonTypes::writeList($out, $this->actions, static fn(ByteBufferWriter $out, NetworkInventoryAction $a) => $a->write($out, $protocolId, $authInput));
-		$this->encodeData($out, $protocolId);
-	}
-
-	abstract protected function encodeData(ByteBufferWriter $out, int $protocolId) : void;
 }

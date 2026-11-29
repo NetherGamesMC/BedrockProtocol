@@ -14,29 +14,26 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\SerializableVoxelShape;
-use function count;
 
+#[DescribedFields]
 class VoxelShapesPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::VOXEL_SHAPES_PACKET;
 
 	/**
 	 * @var SerializableVoxelShape[]
 	 * @phpstan-var list<SerializableVoxelShape>
 	 */
-	private array $shapes;
+	public array $shapes;
 	/**
 	 * @var int[]
 	 * @phpstan-var array<string, int>
 	 */
-	private array $nameMap;
+	public array $nameMap;
 
-	private int $customShapeCount;
+	public int $customShapeCount;
 
 	/**
 	 * @generate-create-func
@@ -66,44 +63,6 @@ class VoxelShapesPacket extends DataPacket implements ClientboundPacket{
 	public function getNameMap() : array{ return $this->nameMap; }
 
 	public function getCustomShapeCount() : int{ return $this->customShapeCount; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->shapes = [];
-		for($i = 0, $shapesCount = VarInt::readUnsignedInt($in); $i < $shapesCount; ++$i){
-			$this->shapes[] = SerializableVoxelShape::read($in);
-		}
-
-		$this->nameMap = [];
-		for($i = 0, $namesCount = VarInt::readUnsignedInt($in); $i < $namesCount; ++$i){
-			$name = CommonTypes::getString($in);
-			if(isset($this->nameMap[$name])){
-				throw new PacketDecodeException("Repeated shape name \"$name\"");
-			}
-			$id = LE::readUnsignedShort($in);
-			$this->nameMap[$name] = $id;
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			$this->customShapeCount = LE::readUnsignedShort($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->shapes));
-		foreach($this->shapes as $shape){
-			$shape->write($out);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->nameMap));
-		foreach($this->nameMap as $name => $id){
-			CommonTypes::putString($out, $name);
-			LE::writeUnsignedShort($out, $id);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			LE::writeUnsignedShort($out, $this->customShapeCount);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleVoxelShapes($this);

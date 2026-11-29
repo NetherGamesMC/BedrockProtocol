@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-
 trait TakeOrPlaceStackRequestActionTrait{
 	final public function __construct(
 		private int $count,
@@ -30,17 +26,4 @@ trait TakeOrPlaceStackRequestActionTrait{
 	final public function getSource() : ItemStackRequestSlotInfo{ return $this->source; }
 
 	final public function getDestination() : ItemStackRequestSlotInfo{ return $this->destination; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$count = Byte::readUnsigned($in);
-		$src = ItemStackRequestSlotInfo::read($in, $protocolId);
-		$dst = ItemStackRequestSlotInfo::read($in, $protocolId);
-		return new self($count, $src, $dst);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->count);
-		$this->source->write($out, $protocolId);
-		$this->destination->write($out, $protocolId);
-	}
 }

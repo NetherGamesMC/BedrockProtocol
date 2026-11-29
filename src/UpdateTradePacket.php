@@ -14,15 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\inventory\WindowTypes;
 
+#[DescribedFields]
 class UpdateTradePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_TRADE_PACKET;
 
 	public int $windowId;
@@ -65,32 +63,6 @@ class UpdateTradePacket extends DataPacket implements ClientboundPacket{
 		$result->isEconomyTrading = $isEconomyTrading;
 		$result->offers = $offers;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->windowId = Byte::readUnsigned($in);
-		$this->windowType = Byte::readUnsigned($in);
-		$this->windowSlotCount = VarInt::readSignedInt($in);
-		$this->tradeTier = VarInt::readSignedInt($in);
-		$this->traderActorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->playerActorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->displayName = CommonTypes::getString($in);
-		$this->isV2Trading = CommonTypes::getBool($in);
-		$this->isEconomyTrading = CommonTypes::getBool($in);
-		$this->offers = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->windowId);
-		Byte::writeUnsigned($out, $this->windowType);
-		VarInt::writeSignedInt($out, $this->windowSlotCount);
-		VarInt::writeSignedInt($out, $this->tradeTier);
-		CommonTypes::putActorUniqueId($out, $this->traderActorUniqueId);
-		CommonTypes::putActorUniqueId($out, $this->playerActorUniqueId);
-		CommonTypes::putString($out, $this->displayName);
-		CommonTypes::putBool($out, $this->isV2Trading);
-		CommonTypes::putBool($out, $this->isEconomyTrading);
-		$out->writeByteArray($this->offers->getEncodedNbt());
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

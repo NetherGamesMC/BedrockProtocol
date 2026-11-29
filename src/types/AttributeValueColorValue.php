@@ -14,14 +14,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferWriter;
-
 /**
  * @see AttributeValueColor
  */
 abstract class AttributeValueColorValue{
 
 	abstract public function getTypeId() : int;
-
-	abstract public function write(ByteBufferWriter $out) : void;
 }

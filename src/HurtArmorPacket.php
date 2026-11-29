@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class HurtArmorPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::HURT_ARMOR_PACKET;
 
 	public int $cause;
@@ -34,18 +34,6 @@ class HurtArmorPacket extends DataPacket implements ClientboundPacket{
 		$result->health = $health;
 		$result->armorSlotFlags = $armorSlotFlags;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->cause = VarInt::readSignedInt($in);
-		$this->health = VarInt::readSignedInt($in);
-		$this->armorSlotFlags = VarInt::readUnsignedLong($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->cause);
-		VarInt::writeSignedInt($out, $this->health);
-		VarInt::writeUnsignedLong($out, $this->armorSlotFlags);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

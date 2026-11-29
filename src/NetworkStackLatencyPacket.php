@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class NetworkStackLatencyPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::NETWORK_STACK_LATENCY_PACKET;
 
 	public int $timestamp;
@@ -41,16 +40,6 @@ class NetworkStackLatencyPacket extends DataPacket implements ClientboundPacket,
 
 	public static function response(int $timestamp) : self{
 		return self::create($timestamp, false);
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->timestamp = LE::readUnsignedLong($in);
-		$this->needResponse = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedLong($out, $this->timestamp);
-		CommonTypes::putBool($out, $this->needResponse);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

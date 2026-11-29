@@ -14,22 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\InventoryTransactionChangedSlotsHack;
-use pocketmine\network\mcpe\protocol\types\inventory\MismatchTransactionData;
-use pocketmine\network\mcpe\protocol\types\inventory\NormalTransactionData;
-use pocketmine\network\mcpe\protocol\types\inventory\ReleaseItemTransactionData;
 use pocketmine\network\mcpe\protocol\types\inventory\TransactionData;
-use pocketmine\network\mcpe\protocol\types\inventory\UseItemOnEntityTransactionData;
-use pocketmine\network\mcpe\protocol\types\inventory\UseItemTransactionData;
 
 /**
  * This packet effectively crams multiple packets into one.
  */
+#[DescribedFields]
 class InventoryTransactionPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::INVENTORY_TRANSACTION_PACKET;
 
 	public const TYPE_NORMAL = 0;
@@ -57,52 +51,6 @@ class InventoryTransactionPacket extends DataPacket implements ClientboundPacket
 		$result->requestChangedSlots = $requestChangedSlots;
 		$result->trData = $trData;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->requestId = CommonTypes::readLegacyItemStackRequestId($in);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->requestChangedSlots = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) : array => CommonTypes::readList($in, InventoryTransactionChangedSlotsHack::read(...)));
-		}elseif($this->requestId !== 0){
-			$this->requestChangedSlots = CommonTypes::readList($in, InventoryTransactionChangedSlotsHack::read(...));
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_45){
-			CommonTypes::readDummyOptional($in);
-		}
-		$transactionType = VarInt::readUnsignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_45){
-			CommonTypes::readDummyOptional($in);
-		}
-		$this->trData = match($transactionType) {
-			NormalTransactionData::ID => new NormalTransactionData(),
-			MismatchTransactionData::ID => new MismatchTransactionData(),
-			UseItemTransactionData::ID => new UseItemTransactionData(),
-			UseItemOnEntityTransactionData::ID => new UseItemOnEntityTransactionData(),
-			ReleaseItemTransactionData::ID => new ReleaseItemTransactionData(),
-			default => throw new PacketDecodeException("Unknown transaction type $transactionType"),
-		};
-		$this->trData->decode($in, $protocolId);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeLegacyItemStackRequestId($out, $this->requestId);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::writeOptional($out, $this->requestChangedSlots, static fn(ByteBufferWriter $out, array $value) => CommonTypes::writeList($out, $value, static fn(ByteBufferWriter $out, InventoryTransactionChangedSlotsHack $v) => $v->write($out)));
-		}elseif($this->requestId !== 0){
-			CommonTypes::writeList($out, $this->requestChangedSlots ?? [], static fn(ByteBufferWriter $out, InventoryTransactionChangedSlotsHack $v) => $v->write($out));
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_45){
-			CommonTypes::writeDummyOptional($out);
-		}
-		VarInt::writeUnsignedInt($out, $this->trData->getTypeId());
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId <= ProtocolInfo::PROTOCOL_1_26_45){
-			CommonTypes::writeDummyOptional($out);
-		}
-		$this->trData->encode($out, $protocolId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

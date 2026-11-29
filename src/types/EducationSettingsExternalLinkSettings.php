@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class EducationSettingsExternalLinkSettings{
 	public function __construct(
 		private string $url,
@@ -27,15 +23,4 @@ final class EducationSettingsExternalLinkSettings{
 	public function getUrl() : string{ return $this->url; }
 
 	public function getDisplayName() : string{ return $this->displayName; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$url = CommonTypes::getString($in);
-		$displayName = CommonTypes::getString($in);
-		return new self($url, $displayName);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->url);
-		CommonTypes::putString($out, $this->displayName);
-	}
 }

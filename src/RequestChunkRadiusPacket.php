@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class RequestChunkRadiusPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::REQUEST_CHUNK_RADIUS_PACKET;
 
 	public int $radius;
@@ -33,16 +32,6 @@ class RequestChunkRadiusPacket extends DataPacket implements ServerboundPacket{
 		$result->radius = $radius;
 		$result->maxRadius = $maxRadius;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->radius = VarInt::readSignedInt($in);
-		$this->maxRadius = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->radius);
-		Byte::writeUnsigned($out, $this->maxRadius);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

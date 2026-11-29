@@ -14,19 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\serializer\AvailableCommandsPacketAssembler;
 use pocketmine\network\mcpe\protocol\serializer\AvailableCommandsPacketDisassembler;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\command\CommandParameterTypes as ArgTypes;
 use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
 use pocketmine\network\mcpe\protocol\types\command\raw\ChainedSubCommandRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandEnumConstraintRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandEnumRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandRawData;
-use function count;
 
 /**
  * Note: It's not recommended to work with this packet directly. It's very complicated, and it's very easy to crash the
@@ -35,7 +31,9 @@ use function count;
  * To assemble a packet for sending from high-level structures, use {@link AvailableCommandsPacketAssembler}.
  * To disassemble a received packet into high-level structures, use {@link AvailableCommandsPacketDisassembler}.
  */
+#[DescribedFields]
 final class AvailableCommandsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::AVAILABLE_COMMANDS_PACKET;
 
 	/**
@@ -196,100 +194,6 @@ final class AvailableCommandsPacket extends DataPacket implements ClientboundPac
 		}
 
 		return $type;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->enumValues = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->enumValues[] = CommonTypes::getString($in);
-		}
-
-		$this->chainedSubCommandValues = [];
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-				$this->chainedSubCommandValues[] = CommonTypes::getString($in);
-			}
-		}
-
-		$this->postfixes = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->postfixes[] = CommonTypes::getString($in);
-		}
-
-		$this->enums = [];
-		$valueListSize = count($this->enumValues);
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->enums[] = CommandEnumRawData::read($in, $valueListSize, $protocolId);
-		}
-
-		$this->chainedSubCommandData = [];
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-				$this->chainedSubCommandData[] = ChainedSubCommandRawData::read($in, $protocolId);
-			}
-		}
-
-		$this->commandData = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->commandData[] = CommandRawData::read($in, $protocolId);
-		}
-
-		$this->softEnums = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->softEnums[] = CommandSoftEnum::read($in);
-		}
-
-		$this->enumConstraints = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$this->enumConstraints[] = CommandEnumConstraintRawData::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->enumValues));
-		foreach($this->enumValues as $value){
-			CommonTypes::putString($out, $value);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			VarInt::writeUnsignedInt($out, count($this->chainedSubCommandValues));
-			foreach($this->chainedSubCommandValues as $value){
-				CommonTypes::putString($out, $value);
-			}
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->postfixes));
-		foreach($this->postfixes as $postfix){
-			CommonTypes::putString($out, $postfix);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->enums));
-		$valueListSize = count($this->enumValues);
-		foreach($this->enums as $enum){
-			$enum->write($out, $valueListSize, $protocolId);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			VarInt::writeUnsignedInt($out, count($this->chainedSubCommandData));
-			foreach($this->chainedSubCommandData as $data){
-				$data->write($out, $protocolId);
-			}
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->commandData));
-		foreach($this->commandData as $data){
-			$data->write($out, $protocolId);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->softEnums));
-		foreach($this->softEnums as $softEnum){
-			$softEnum->write($out);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->enumConstraints));
-		foreach($this->enumConstraints as $constraint){
-			$constraint->write($out);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

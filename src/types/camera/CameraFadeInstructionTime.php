@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\camera;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\nbt\tag\CompoundTag;
-
 final class CameraFadeInstructionTime{
 
 	public function __construct(
@@ -32,31 +27,4 @@ final class CameraFadeInstructionTime{
 	public function getStayTime() : float{ return $this->stayTime; }
 
 	public function getFadeOutTime() : float{ return $this->fadeOutTime; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$fadeInTime = LE::readFloat($in);
-		$stayTime = LE::readFloat($in);
-		$fadeOutTime = LE::readFloat($in);
-		return new self($fadeInTime, $stayTime, $fadeOutTime);
-	}
-
-	public static function fromNBT(CompoundTag $nbt) : self{
-		$fadeInTime = $nbt->getFloat("fadeIn");
-		$stayTime = $nbt->getFloat("hold");
-		$fadeOutTime = $nbt->getFloat("fadeOut");
-		return new self($fadeInTime, $stayTime, $fadeOutTime);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->fadeInTime);
-		LE::writeFloat($out, $this->stayTime);
-		LE::writeFloat($out, $this->fadeOutTime);
-	}
-
-	public function toNBT() : CompoundTag{
-		return CompoundTag::create()
-			->setFloat("fadeIn", $this->fadeInTime)
-			->setFloat("hold", $this->stayTime)
-			->setFloat("fadeOut", $this->fadeOutTime);
-	}
 }

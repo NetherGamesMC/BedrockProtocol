@@ -14,15 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\HandSlot;
 
+#[DescribedFields]
 class AnimatePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ANIMATE_PACKET;
 
 	public const ACTION_SWING_ARM = 1;
@@ -57,38 +54,6 @@ class AnimatePacket extends DataPacket implements ClientboundPacket, Serverbound
 		$result = self::create($actorRuntimeId, $action);
 		$result->data = $data;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->action = $protocolId >= ProtocolInfo::PROTOCOL_1_21_130 ? Byte::readUnsigned($in) : VarInt::readSignedInt($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_120 || ($this->action === self::ACTION_ROW_LEFT || $this->action === self::ACTION_ROW_RIGHT)){
-			$this->data = LE::readFloat($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			$this->swingSource = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->hand = CommonTypes::readHandSlot($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			Byte::writeUnsigned($out, $this->action);
-		}else{
-			VarInt::writeSignedInt($out, $this->action);
-		}
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_120 || ($this->action === self::ACTION_ROW_LEFT || $this->action === self::ACTION_ROW_RIGHT)){
-			LE::writeFloat($out, $this->data);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			CommonTypes::writeOptional($out, $this->swingSource, CommonTypes::putString(...));
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeHandSlot($out, $this->hand);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

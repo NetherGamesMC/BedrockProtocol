@@ -14,20 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSplineDefinition;
-use function count;
 
+#[DescribedFields]
 class CameraSplinePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CAMERA_SPLINE_PACKET;
 
 	/**
 	 * @var CameraSplineDefinition[]
 	 * @phpstan-var list<CameraSplineDefinition>
 	 */
-	private array $splines;
+	public array $splines;
 
 	/**
 	 * @generate-create-func
@@ -45,20 +44,6 @@ class CameraSplinePacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<CameraSplineDefinition>
 	 */
 	public function getSplines() : array{ return $this->splines; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->splines = [];
-		for($i = 0, $splineCount = VarInt::readUnsignedInt($in); $i < $splineCount; ++$i){
-			$this->splines[] = CameraSplineDefinition::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->splines));
-		foreach($this->splines as $spline){
-			$spline->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCameraSpline($this);

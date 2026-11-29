@@ -14,16 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ServerboundDataDrivenScreenClosedPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_DATA_DRIVEN_SCREEN_CLOSED_PACKET;
 
-	private int $formId;
-	private string $closeReason;
+	public int $formId;
+	public string $closeReason;
 
 	/**
 	 * @generate-create-func
@@ -38,16 +37,6 @@ class ServerboundDataDrivenScreenClosedPacket extends DataPacket implements Serv
 	public function getFormId() : int{ return $this->formId; }
 
 	public function getCloseReason() : string{ return $this->closeReason; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->formId = LE::readUnsignedInt($in);
-		$this->closeReason = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedInt($out, $this->formId);
-		CommonTypes::putString($out, $this->closeReason);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerboundDataDrivenScreenClosed($this);

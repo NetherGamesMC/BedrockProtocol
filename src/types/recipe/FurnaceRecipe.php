@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\CraftingDataPacket;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 
 /**
@@ -50,26 +45,5 @@ final class FurnaceRecipe extends RecipeWithTypeId{
 
 	public function getBlockName() : string{
 		return $this->blockName;
-	}
-
-	public static function decode(int $typeId, ByteBufferReader $in, int $protocolId) : self{
-		$inputId = VarInt::readSignedInt($in);
-		$inputData = null;
-		if($typeId === CraftingDataPacket::ENTRY_FURNACE_DATA){
-			$inputData = VarInt::readSignedInt($in);
-		}
-		$output = CommonTypes::getItemStackWithoutStackId($in, $protocolId);
-		$block = CommonTypes::getString($in);
-
-		return new self($typeId, $inputId, $inputData, $output, $block);
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->inputId);
-		if($this->getTypeId() === CraftingDataPacket::ENTRY_FURNACE_DATA){
-			VarInt::writeSignedInt($out, $this->inputMeta);
-		}
-		CommonTypes::putItemStackWithoutStackId($out, $protocolId, $this->result);
-		CommonTypes::putString($out, $this->blockName);
 	}
 }

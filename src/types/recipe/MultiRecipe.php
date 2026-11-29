@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use Ramsey\Uuid\UuidInterface;
 
 final class MultiRecipe{
@@ -45,16 +42,5 @@ final class MultiRecipe{
 
 	public function getRecipeNetId() : int{
 		return $this->recipeNetId;
-	}
-
-	public static function decode(ByteBufferReader $in) : self{
-		$uuid = CommonTypes::getUUID($in);
-		$recipeNetId = CommonTypes::readRecipeNetId($in);
-		return new self($uuid, $recipeNetId);
-	}
-
-	public function encode(ByteBufferWriter $out) : void{
-		CommonTypes::putUUID($out, $this->recipeId);
-		CommonTypes::writeRecipeNetId($out, $this->recipeNetId);
 	}
 }

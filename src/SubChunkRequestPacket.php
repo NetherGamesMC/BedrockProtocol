@@ -14,24 +14,22 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\SubChunkPosition;
 use pocketmine\network\mcpe\protocol\types\SubChunkPositionOffset;
-use function count;
 
+#[DescribedFields]
 class SubChunkRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SUB_CHUNK_REQUEST_PACKET;
 
-	private int $dimension;
-	private SubChunkPosition $basePosition;
+	public int $dimension;
+	public SubChunkPosition $basePosition;
 	/**
 	 * @var SubChunkPositionOffset[]
 	 * @phpstan-var list<SubChunkPositionOffset>
 	 */
-	private array $entries;
+	public array $entries;
 
 	/**
 	 * @generate-create-func
@@ -55,42 +53,6 @@ class SubChunkRequestPacket extends DataPacket implements ServerboundPacket{
 	 * @phpstan-return list<SubChunkPositionOffset>
 	 */
 	public function getEntries() : array{ return $this->entries; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->dimension = VarInt::readSignedInt($in);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->basePosition = SubChunkPosition::readVarInts($in);
-		}
-
-		$this->entries = [];
-		for($i = 0, $count = $protocolId >= ProtocolInfo::PROTOCOL_1_26_30 ? VarInt::readUnsignedInt($in) : LE::readUnsignedInt($in); $i < $count; $i++){
-			$this->entries[] = SubChunkPositionOffset::read($in);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->basePosition = SubChunkPosition::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->dimension);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->basePosition->writeVarInts($out);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			VarInt::writeUnsignedInt($out, count($this->entries));
-		}else{
-			LE::writeUnsignedInt($out, count($this->entries));
-		}
-		foreach($this->entries as $entry){
-			$entry->write($out);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->basePosition->write($out);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSubChunkRequest($this);

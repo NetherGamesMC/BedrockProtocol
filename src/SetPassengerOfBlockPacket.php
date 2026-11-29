@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
 
+#[DescribedFields]
 final class SetPassengerOfBlockPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 
 	public const NETWORK_ID = ProtocolInfo::SET_PASSENGER_OF_BLOCK_PACKET;
 
-	private int $actorUniqueId;
+	public int $actorUniqueId;
 
-	private ?PassengerOfBlockData $passengerData;
+	public ?PassengerOfBlockData $passengerData;
 
 	/**
 	 * @generate-create-func
@@ -43,16 +43,6 @@ final class SetPassengerOfBlockPacket extends DataPacket implements ClientboundP
 
 	public function getPassengerData() : ?PassengerOfBlockData{
 		return $this->passengerData;
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::writeOptional($out, $this->passengerData, static fn(ByteBufferWriter $out, PassengerOfBlockData $data) => $data->write($out));
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->passengerData = CommonTypes::readOptional($in, PassengerOfBlockData::read(...));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

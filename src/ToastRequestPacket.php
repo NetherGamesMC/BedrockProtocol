@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Displays a toast notification on the client's screen (usually a little box at the top, like the one shown when
  * getting an Xbox Live achievement).
  */
+#[DescribedFields]
 class ToastRequestPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::TOAST_REQUEST_PACKET;
 
-	private string $title;
-	private string $body;
+	public string $title;
+	public string $body;
 
 	/**
 	 * @generate-create-func
@@ -41,16 +41,6 @@ class ToastRequestPacket extends DataPacket implements ClientboundPacket{
 	public function getTitle() : string{ return $this->title; }
 
 	public function getBody() : string{ return $this->body; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->title = CommonTypes::getString($in);
-		$this->body = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->title);
-		CommonTypes::putString($out, $this->body);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleToastRequest($this);

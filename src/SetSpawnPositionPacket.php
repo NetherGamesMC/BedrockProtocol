@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\utils\Limits;
 
+#[DescribedFields]
 class SetSpawnPositionPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_SPAWN_POSITION_PACKET;
 
 	public const TYPE_PLAYER_SPAWN = 0;
@@ -55,20 +54,6 @@ class SetSpawnPositionPacket extends DataPacket implements ClientboundPacket{
 
 	public static function worldSpawn(BlockPosition $spawnPosition, int $dimension) : self{
 		return self::create(self::TYPE_WORLD_SPAWN, $spawnPosition, $dimension, new BlockPosition(Limits::INT32_MIN, Limits::INT32_MIN, Limits::INT32_MIN));
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->spawnType = VarInt::readSignedInt($in);
-		$this->spawnPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->dimension = VarInt::readSignedInt($in);
-		$this->causingBlockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->spawnType);
-		CommonTypes::putBlockPosition($out, $this->spawnPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeSignedInt($out, $this->dimension);
-		CommonTypes::putBlockPosition($out, $this->causingBlockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

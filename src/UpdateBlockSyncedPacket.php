@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-
 class UpdateBlockSyncedPacket extends UpdateBlockPacket{
 	public const NETWORK_ID = ProtocolInfo::UPDATE_BLOCK_SYNCED_PACKET;
 
@@ -27,18 +23,6 @@ class UpdateBlockSyncedPacket extends UpdateBlockPacket{
 
 	public int $actorUniqueId;
 	public int $updateType;
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		parent::decodePayload($in, $protocolId);
-		$this->actorUniqueId = VarInt::readUnsignedLong($in);
-		$this->updateType = VarInt::readUnsignedLong($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		parent::encodePayload($out, $protocolId);
-		VarInt::writeUnsignedLong($out, $this->actorUniqueId);
-		VarInt::writeUnsignedLong($out, $this->updateType);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateBlockSynced($this);

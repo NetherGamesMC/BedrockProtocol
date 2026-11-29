@@ -14,13 +14,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferWriter;
-
 interface MetadataProperty{
 
 	public function getTypeId() : int;
-
-	public function write(ByteBufferWriter $out) : void;
 
 	public function equals(MetadataProperty $other) : bool;
 }

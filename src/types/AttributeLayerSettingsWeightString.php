@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see AttributeLayerSettings
  */
@@ -33,16 +29,4 @@ final class AttributeLayerSettingsWeightString extends AttributeLayerSettingsWei
 	}
 
 	public function getValue() : string{ return $this->value; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$value = CommonTypes::getString($in);
-
-		return new self(
-			$value
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->value);
-	}
 }

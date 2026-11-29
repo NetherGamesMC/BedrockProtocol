@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -41,17 +37,4 @@ final class DropStackRequestAction extends ItemStackRequestAction{
 	public function getSource() : ItemStackRequestSlotInfo{ return $this->source; }
 
 	public function isRandomly() : bool{ return $this->randomly; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$count = Byte::readUnsigned($in);
-		$source = ItemStackRequestSlotInfo::read($in, $protocolId);
-		$random = CommonTypes::getBool($in);
-		return new self($count, $source, $random);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->count);
-		$this->source->write($out, $protocolId);
-		CommonTypes::putBool($out, $this->randomly);
-	}
 }

@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientboundCloseFormPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_CLOSE_FORM_PACKET;
 
 	/**
@@ -25,14 +26,6 @@ class ClientboundCloseFormPacket extends DataPacket implements ClientboundPacket
 	 */
 	public static function create() : self{
 		return new self;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		//No payload
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		//No payload
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

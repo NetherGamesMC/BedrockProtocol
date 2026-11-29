@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ddui\DataStoreUpdate;
 
+#[DescribedFields]
 class ServerboundDataStorePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_DATA_STORE_PACKET;
 
-	private DataStoreUpdate $update;
+	public DataStoreUpdate $update;
 
 	/**
 	 * @generate-create-func
@@ -33,14 +34,6 @@ class ServerboundDataStorePacket extends DataPacket implements ServerboundPacket
 	}
 
 	public function getUpdate() : DataStoreUpdate{ return $this->update; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->update = DataStoreUpdate::read($in, $protocolId);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		$this->update->write($out, $protocolId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerboundDataStore($this);

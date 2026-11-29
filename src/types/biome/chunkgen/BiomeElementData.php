@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-
 final class BiomeElementData{
 
 	public function __construct(
@@ -47,37 +42,4 @@ final class BiomeElementData{
 	public function getHeightMax() : int{ return $this->heightMax; }
 
 	public function getSurfaceMaterial() : BiomeSurfaceMaterialData{ return $this->surfaceMaterial; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$noiseFrequencyScale = LE::readFloat($in);
-		$noiseLowerBound = LE::readFloat($in);
-		$noiseUpperBound = LE::readFloat($in);
-		$heightMinType = VarInt::readSignedInt($in);
-		$heightMin = LE::readSignedShort($in);
-		$heightMaxType = VarInt::readSignedInt($in);
-		$heightMax = LE::readSignedShort($in);
-		$surfaceMaterial = BiomeSurfaceMaterialData::read($in);
-
-		return new self(
-			$noiseFrequencyScale,
-			$noiseLowerBound,
-			$noiseUpperBound,
-			$heightMinType,
-			$heightMin,
-			$heightMaxType,
-			$heightMax,
-			$surfaceMaterial
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->noiseFrequencyScale);
-		LE::writeFloat($out, $this->noiseLowerBound);
-		LE::writeFloat($out, $this->noiseUpperBound);
-		VarInt::writeSignedInt($out, $this->heightMinType);
-		LE::writeSignedShort($out, $this->heightMin);
-		VarInt::writeSignedInt($out, $this->heightMaxType);
-		LE::writeSignedShort($out, $this->heightMax);
-		$this->surfaceMaterial->write($out);
-	}
 }

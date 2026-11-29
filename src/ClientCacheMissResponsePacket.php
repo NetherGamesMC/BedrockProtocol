@@ -14,23 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ChunkCacheBlob;
-use function count;
 
+#[DescribedFields]
 class ClientCacheMissResponsePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENT_CACHE_MISS_RESPONSE_PACKET;
 
-	/** @var ChunkCacheBlob[] */
-	private array $blobs = [];
+	/**
+	 * @var ChunkCacheBlob[]
+	 * @phpstan-var list<ChunkCacheBlob>
+	 */
+	public array $blobs = [];
 
 	/**
 	 * @generate-create-func
 	 * @param ChunkCacheBlob[] $blobs
+	 * @phpstan-param list<ChunkCacheBlob> $blobs
 	 */
 	public static function create(array $blobs) : self{
 		$result = new self;
@@ -43,22 +44,6 @@ class ClientCacheMissResponsePacket extends DataPacket implements ClientboundPac
 	 */
 	public function getBlobs() : array{
 		return $this->blobs;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$hash = LE::readUnsignedLong($in);
-			$payload = CommonTypes::getString($in);
-			$this->blobs[] = new ChunkCacheBlob($hash, $payload);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->blobs));
-		foreach($this->blobs as $blob){
-			LE::writeUnsignedLong($out, $blob->getHash());
-			CommonTypes::putString($out, $blob->getPayload());
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-
 trait DisappearStackRequestActionTrait{
 	final public function __construct(
 		private int $count,
@@ -27,15 +23,4 @@ trait DisappearStackRequestActionTrait{
 	final public function getCount() : int{ return $this->count; }
 
 	final public function getSource() : ItemStackRequestSlotInfo{ return $this->source; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$count = Byte::readUnsigned($in);
-		$source = ItemStackRequestSlotInfo::read($in, $protocolId);
-		return new self($count, $source);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->count);
-		$this->source->write($out, $protocolId);
-	}
 }

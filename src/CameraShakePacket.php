@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CameraShakePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CAMERA_SHAKE_PACKET;
 
 	public const TYPE_POSITIONAL = 0;
@@ -28,10 +27,10 @@ class CameraShakePacket extends DataPacket implements ClientboundPacket{
 	public const ACTION_ADD = 0;
 	public const ACTION_STOP = 1;
 
-	private float $intensity;
-	private float $duration;
-	private int $shakeType;
-	private int $shakeAction;
+	public float $intensity;
+	public float $duration;
+	public int $shakeType;
+	public int $shakeAction;
 
 	/**
 	 * @generate-create-func
@@ -52,20 +51,6 @@ class CameraShakePacket extends DataPacket implements ClientboundPacket{
 	public function getShakeType() : int{ return $this->shakeType; }
 
 	public function getShakeAction() : int{ return $this->shakeAction; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->intensity = LE::readFloat($in);
-		$this->duration = LE::readFloat($in);
-		$this->shakeType = Byte::readUnsigned($in);
-		$this->shakeAction = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeFloat($out, $this->intensity);
-		LE::writeFloat($out, $this->duration);
-		Byte::writeUnsigned($out, $this->shakeType);
-		Byte::writeUnsigned($out, $this->shakeAction);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCameraShake($this);

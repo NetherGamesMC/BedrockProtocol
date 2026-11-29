@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see SyncWorldClocksSyncState
  */
@@ -34,22 +29,4 @@ final class SyncWorldClockStateData{
 	public function getTime() : int{ return $this->time; }
 
 	public function isPaused() : bool{ return $this->paused; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$clockId = VarInt::readUnsignedLong($in);
-		$time = VarInt::readSignedInt($in);
-		$paused = CommonTypes::getBool($in);
-
-		return new self(
-			$clockId,
-			$time,
-			$paused
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedLong($out, $this->clockId);
-		VarInt::writeSignedInt($out, $this->time);
-		CommonTypes::putBool($out, $this->paused);
-	}
 }

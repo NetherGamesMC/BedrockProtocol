@@ -14,16 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ServerboundStonecutterSetRecipePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_STONECUTTER_SET_RECIPE_PACKET;
 
-	private int $containerId;
-	private int $recipeIndex;
+	public int $containerId;
+	public int $recipeIndex;
 
 	/**
 	 * @generate-create-func
@@ -38,16 +37,6 @@ class ServerboundStonecutterSetRecipePacket extends DataPacket implements Server
 	public function getContainerId() : int{ return $this->containerId; }
 
 	public function getRecipeIndex() : int{ return $this->recipeIndex; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->containerId = Byte::readUnsigned($in);
-		$this->recipeIndex = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->containerId);
-		VarInt::writeSignedInt($out, $this->recipeIndex);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerboundStonecutterSetRecipe($this);

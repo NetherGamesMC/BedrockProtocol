@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 final class FloatGameRule extends GameRule{
 	use GetTypeIdFromConstTrait;
 
@@ -32,13 +28,5 @@ final class FloatGameRule extends GameRule{
 
 	public function getValue() : float{
 		return $this->value;
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId, bool $isStartGame) : void{
-		LE::writeFloat($out, $this->value);
-	}
-
-	public static function decode(ByteBufferReader $in, int $protocolId, bool $isPlayerModifiable) : self{
-		return new self(LE::readFloat($in), $isPlayerModifiable);
 	}
 }

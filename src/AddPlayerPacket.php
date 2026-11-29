@@ -14,12 +14,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
 use pocketmine\network\mcpe\protocol\types\DeviceOS;
 use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
@@ -29,9 +25,10 @@ use pocketmine\network\mcpe\protocol\types\GameMode;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
 use Ramsey\Uuid\UuidInterface;
-use function count;
 
+#[DescribedFields]
 class AddPlayerPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ADD_PLAYER_PACKET;
 
 	public UuidInterface $uuid;
@@ -54,7 +51,10 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 
 	public AbilitiesData $abilities;
 
-	/** @var EntityLink[] */
+	/**
+	 * @var EntityLink[]
+	 * @phpstan-var list<EntityLink>
+	 */
 	public array $links = [];
 	public ?PassengerOfBlockData $passengerBlockData = null;
 	public string $deviceId = ""; //TODO: fill player's device ID (???)
@@ -64,6 +64,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 	 * @generate-create-func
 	 * @param MetadataProperty[] $metadata
 	 * @param EntityLink[]       $links
+	 * @phpstan-param list<EntityLink> $links
 	 * @phpstan-param array<int, MetadataProperty> $metadata
 	 */
 	public static function create(
@@ -106,64 +107,6 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$result->deviceId = $deviceId;
 		$result->buildPlatform = $buildPlatform;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->uuid = CommonTypes::getUUID($in);
-		$this->username = CommonTypes::getString($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->platformChatId = CommonTypes::getString($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->motion = CommonTypes::getVector3($in);
-		$this->pitch = LE::readFloat($in);
-		$this->yaw = LE::readFloat($in);
-		$this->headYaw = LE::readFloat($in);
-		$this->item = CommonTypes::getItemStackWrapper($in, $protocolId);
-		$this->gameMode = GameMode::fromPacket(VarInt::readSignedInt($in));
-		$this->metadata = CommonTypes::getEntityMetadata($in, $protocolId);
-		$this->syncedProperties = PropertySyncData::read($in);
-
-		$this->abilities = AbilitiesData::decode($in, $protocolId);
-
-		$linkCount = VarInt::readUnsignedInt($in);
-		for($i = 0; $i < $linkCount; ++$i){
-			$this->links[$i] = CommonTypes::getEntityLink($in, $protocolId);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->passengerBlockData = CommonTypes::readOptional($in, PassengerOfBlockData::read(...));
-		}
-		$this->deviceId = CommonTypes::getString($in);
-		$this->buildPlatform = LE::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putUUID($out, $this->uuid);
-		CommonTypes::putString($out, $this->username);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putString($out, $this->platformChatId);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putVector3Nullable($out, $this->motion);
-		LE::writeFloat($out, $this->pitch);
-		LE::writeFloat($out, $this->yaw);
-		LE::writeFloat($out, $this->headYaw);
-		CommonTypes::putItemStackWrapper($out, $protocolId, $this->item);
-		VarInt::writeSignedInt($out, $this->gameMode->value);
-		CommonTypes::putEntityMetadata($out, $protocolId, $this->metadata);
-		$this->syncedProperties->write($out);
-
-		$this->abilities->encode($out, $protocolId);
-
-		VarInt::writeUnsignedInt($out, count($this->links));
-		foreach($this->links as $link){
-			CommonTypes::putEntityLink($out, $protocolId, $link);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeOptional($out, $this->passengerBlockData, static fn(ByteBufferWriter $out, PassengerOfBlockData $data) => $data->write($out));
-		}
-		CommonTypes::putString($out, $this->deviceId);
-		LE::writeSignedInt($out, $this->buildPlatform);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

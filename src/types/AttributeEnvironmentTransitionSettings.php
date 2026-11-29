@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEaseType;
 
 /**
@@ -39,25 +35,4 @@ final class AttributeEnvironmentTransitionSettings{
 	public function getEaseType() : CameraSetInstructionEaseType{ return $this->easeType; }
 
 	public function getClockName() : string{ return $this->clockName; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$totalTransitionTicks = VarInt::readUnsignedInt($in);
-		$currentTransitionTicks = VarInt::readUnsignedInt($in);
-		$easeType = CameraSetInstructionEaseType::fromOrdinal(VarInt::readSignedInt($in));
-		$clockName = CommonTypes::getString($in);
-
-		return new self(
-			$totalTransitionTicks,
-			$currentTransitionTicks,
-			$easeType,
-			$clockName
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, $this->totalTransitionTicks);
-		VarInt::writeUnsignedInt($out, $this->currentTransitionTicks);
-		VarInt::writeSignedInt($out, $this->easeType->toOrdinal());
-		CommonTypes::putString($out, $this->clockName);
-	}
 }

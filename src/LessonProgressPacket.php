@@ -14,24 +14,23 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Handled only in Education mode. Used to fire telemetry reporting on the client.
  */
+#[DescribedFields]
 class LessonProgressPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LESSON_PROGRESS_PACKET;
 
 	public const ACTION_START = 0;
 	public const ACTION_FINISH = 1;
 	public const ACTION_RESTART = 2;
 
-	private int $action;
-	private int $score;
-	private string $activityId;
+	public int $action;
+	public int $score;
+	public string $activityId;
 
 	/**
 	 * @generate-create-func
@@ -49,18 +48,6 @@ class LessonProgressPacket extends DataPacket implements ClientboundPacket{
 	public function getScore() : int{ return $this->score; }
 
 	public function getActivityId() : string{ return $this->activityId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->action = VarInt::readSignedInt($in);
-		$this->score = VarInt::readSignedInt($in);
-		$this->activityId = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->action);
-		VarInt::writeSignedInt($out, $this->score);
-		CommonTypes::putString($out, $this->activityId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleLessonProgress($this);

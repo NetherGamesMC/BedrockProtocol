@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\PresenceInfo;
 
+#[DescribedFields]
 class ServerPresenceInfoPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVER_PRESENCE_INFO_PACKET;
 
-	private ?PresenceInfo $presenceConfig;
+	public ?PresenceInfo $presenceConfig;
 
 	/**
 	 * @generate-create-func
@@ -34,14 +34,6 @@ class ServerPresenceInfoPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getPresenceConfig() : ?PresenceInfo{ return $this->presenceConfig; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->presenceConfig = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => PresenceInfo::read($in, $protocolId));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeOptional($out, $this->presenceConfig, fn(ByteBufferWriter $out, PresenceInfo $v) => $v->write($out, $protocolId));
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerPresenceInfo($this);

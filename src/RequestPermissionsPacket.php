@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\PlayerPermissions;
 
 /**
  * Sent by the client to request that the server change permissions of a player. This could be itself or another player.
  * Used when toggling permission switches or changing a player's permission level in the pause menu.
  */
+#[DescribedFields]
 class RequestPermissionsPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::REQUEST_PERMISSIONS_PACKET;
 
 	public const FLAG_BUILD = 1 << 0;
@@ -36,9 +35,9 @@ class RequestPermissionsPacket extends DataPacket implements ServerboundPacket{
 	public const FLAG_OPERATOR = 1 << 6;
 	public const FLAG_TELEPORT = 1 << 7;
 
-	private int $targetActorUniqueId;
-	private PlayerPermissions $playerPermission;
-	private int $customFlags;
+	public int $targetActorUniqueId;
+	public PlayerPermissions $playerPermission;
+	public int $customFlags;
 
 	/**
 	 * @generate-create-func
@@ -56,18 +55,6 @@ class RequestPermissionsPacket extends DataPacket implements ServerboundPacket{
 	public function getPlayerPermission() : PlayerPermissions{ return $this->playerPermission; }
 
 	public function getCustomFlags() : int{ return $this->customFlags; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->targetActorUniqueId = LE::readSignedLong($in);
-		$this->playerPermission = PlayerPermissions::fromPacket(VarInt::readSignedInt($in));
-		$this->customFlags = LE::readUnsignedShort($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedLong($out, $this->targetActorUniqueId);
-		VarInt::writeSignedInt($out, $this->playerPermission->value);
-		LE::writeUnsignedShort($out, $this->customFlags);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleRequestPermissions($this);

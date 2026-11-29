@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GatheringJoinInfo;
 
+#[DescribedFields]
 class TransferPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::TRANSFER_PACKET;
 
 	public string $address;
@@ -39,28 +38,6 @@ class TransferPacket extends DataPacket implements ClientboundPacket{
 		$result->reloadWorld = $reloadWorld;
 		$result->gatheringsConfig = $gatheringsConfig;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->address = CommonTypes::getString($in);
-		$this->port = LE::readUnsignedShort($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_30){
-			$this->reloadWorld = CommonTypes::getBool($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->gatheringsConfig = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => GatheringJoinInfo::read($in, $protocolId));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->address);
-		LE::writeUnsignedShort($out, $this->port);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_30){
-			CommonTypes::putBool($out, $this->reloadWorld);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			CommonTypes::writeOptional($out, $this->gatheringsConfig, fn(ByteBufferWriter $out, GatheringJoinInfo $info) => $info->write($out, $protocolId));
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
@@ -31,14 +28,6 @@ final class BlockPosMetadataProperty implements MetadataProperty{
 
 	public function getValue() : BlockPosition{
 		return $this->value;
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(CommonTypes::getBlockPosition($in));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putBlockPosition($out, $this->value);
 	}
 
 	public function equals(MetadataProperty $other) : bool{

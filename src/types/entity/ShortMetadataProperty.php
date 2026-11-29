@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class ShortMetadataProperty implements MetadataProperty{
@@ -31,13 +28,5 @@ final class ShortMetadataProperty implements MetadataProperty{
 
 	protected function max() : int{
 		return 0x7fff;
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(LE::readSignedShort($in));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeSignedShort($out, $this->value);
 	}
 }

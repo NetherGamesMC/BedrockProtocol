@@ -14,26 +14,23 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\SubChunkPacketEntry;
 use pocketmine\network\mcpe\protocol\types\SubChunkPosition;
-use function count;
 
+#[DescribedFields]
 class SubChunkPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SUB_CHUNK_PACKET;
 
-	private bool $cacheEnabled;
-	private int $dimension;
-	private SubChunkPosition $baseSubChunkPosition;
+	public bool $cacheEnabled;
+	public int $dimension;
+	public SubChunkPosition $baseSubChunkPosition;
 	/**
 	 * @var SubChunkPacketEntry[]
 	 * @phpstan-var list<SubChunkPacketEntry>
 	 */
-	private array $entries;
+	public array $entries;
 
 	/**
 	 * @generate-create-func
@@ -60,42 +57,6 @@ class SubChunkPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<SubChunkPacketEntry>
 	 */
 	public function getEntries() : array{ return $this->entries; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->cacheEnabled = CommonTypes::getBool($in);
-		$this->dimension = VarInt::readSignedInt($in);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->baseSubChunkPosition = SubChunkPosition::read($in);
-
-			$this->entries = CommonTypes::readList($in, fn(ByteBufferReader $in) => SubChunkPacketEntry::read($in, $protocolId, $this->cacheEnabled));
-		}else{
-			$this->baseSubChunkPosition = SubChunkPosition::readVarInts($in);
-
-			$this->entries = [];
-			for($i = 0, $count = LE::readUnsignedInt($in); $i < $count; $i++){
-				$this->entries[] = SubChunkPacketEntry::read($in, $protocolId, $this->cacheEnabled);
-			}
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->cacheEnabled);
-		VarInt::writeSignedInt($out, $this->dimension);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->baseSubChunkPosition->write($out);
-
-			CommonTypes::writeList($out, $this->entries, fn(ByteBufferWriter $out, SubChunkPacketEntry $v) => $v->write($out, $protocolId, $this->cacheEnabled));
-		}else{
-			$this->baseSubChunkPosition->writeVarInts($out);
-
-			LE::writeUnsignedInt($out, count($this->entries));
-			foreach($this->entries as $entry){
-				$entry->write($out, $protocolId, $this->cacheEnabled);
-			}
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSubChunk($this);

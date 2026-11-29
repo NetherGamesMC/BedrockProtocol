@@ -14,9 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Updates "adventure settings". In vanilla, these flags apply to the whole world. This differs from abilities, which
@@ -24,14 +22,16 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
  * In practice, there's no difference between the two for a custom server.
  * This includes flags such as worldImmutable (makes players unable to build), autoJump, showNameTags, noPvM, and noMvP.
  */
+#[DescribedFields]
 class UpdateAdventureSettingsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_ADVENTURE_SETTINGS_PACKET;
 
-	private bool $noAttackingMobs;
-	private bool $noAttackingPlayers;
-	private bool $worldImmutable;
-	private bool $showNameTags;
-	private bool $autoJump;
+	public bool $noAttackingMobs;
+	public bool $noAttackingPlayers;
+	public bool $worldImmutable;
+	public bool $showNameTags;
+	public bool $autoJump;
 
 	/**
 	 * @generate-create-func
@@ -55,22 +55,6 @@ class UpdateAdventureSettingsPacket extends DataPacket implements ClientboundPac
 	public function isShowNameTags() : bool{ return $this->showNameTags; }
 
 	public function isAutoJump() : bool{ return $this->autoJump; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->noAttackingMobs = CommonTypes::getBool($in);
-		$this->noAttackingPlayers = CommonTypes::getBool($in);
-		$this->worldImmutable = CommonTypes::getBool($in);
-		$this->showNameTags = CommonTypes::getBool($in);
-		$this->autoJump = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->noAttackingMobs);
-		CommonTypes::putBool($out, $this->noAttackingPlayers);
-		CommonTypes::putBool($out, $this->worldImmutable);
-		CommonTypes::putBool($out, $this->showNameTags);
-		CommonTypes::putBool($out, $this->autoJump);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateAdventureSettings($this);

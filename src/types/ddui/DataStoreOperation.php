@@ -14,14 +14,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\ddui;
 
-use pmmp\encoding\ByteBufferWriter;
-
 /**
  * @see ServerboundDataStorePacket
  * @see ClientboundDataStorePacket
  */
 interface DataStoreOperation{
 	public function getTypeId() : int;
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void;
 }

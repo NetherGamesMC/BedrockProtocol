@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 
+#[DescribedFields]
 class MobArmorEquipmentPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOB_ARMOR_EQUIPMENT_PACKET;
 
 	public int $actorRuntimeId;
@@ -43,44 +43,6 @@ class MobArmorEquipmentPacket extends DataPacket implements ClientboundPacket, S
 		$result->feet = $feet;
 		$result->body = $body;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->head = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-			$this->chest = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-			$this->legs = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-			$this->feet = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-			$this->body = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-		}else{
-			$this->head = CommonTypes::getItemStackWrapper($in, $protocolId);
-			$this->chest = CommonTypes::getItemStackWrapper($in, $protocolId);
-			$this->legs = CommonTypes::getItemStackWrapper($in, $protocolId);
-			$this->feet = CommonTypes::getItemStackWrapper($in, $protocolId);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				$this->body = CommonTypes::getItemStackWrapper($in, $protocolId);
-			}
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->head);
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->chest);
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->legs);
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->feet);
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->body);
-		}else{
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->head);
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->chest);
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->legs);
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->feet);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				CommonTypes::putItemStackWrapper($out, $protocolId, $this->body);
-			}
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

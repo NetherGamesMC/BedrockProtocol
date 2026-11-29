@@ -14,13 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
-
 final class Experiments{
 	/**
 	 * @param bool[] $experiments
@@ -35,27 +28,4 @@ final class Experiments{
 	public function getExperiments() : array{ return $this->experiments; }
 
 	public function hasPreviouslyUsedExperiments() : bool{ return $this->hasPreviouslyUsedExperiments; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$experiments = [];
-		for($i = 0, $len = LE::readUnsignedInt($in); $i < $len; ++$i){
-			$experimentName = CommonTypes::getString($in);
-			if(isset($experiments[$experimentName])){
-				throw new PacketDecodeException("Duplicate experiment name $experimentName");
-			}
-			$enabled = CommonTypes::getBool($in);
-			$experiments[$experimentName] = $enabled;
-		}
-		$hasPreviouslyUsedExperiments = CommonTypes::getBool($in);
-		return new self($experiments, $hasPreviouslyUsedExperiments);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeUnsignedInt($out, count($this->experiments));
-		foreach($this->experiments as $experimentName => $enabled){
-			CommonTypes::putString($out, $experimentName);
-			CommonTypes::putBool($out, $enabled);
-		}
-		CommonTypes::putBool($out, $this->hasPreviouslyUsedExperiments);
-	}
 }

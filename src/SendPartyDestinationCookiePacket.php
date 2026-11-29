@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SendPartyDestinationCookiePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SEND_PARTY_DESTINATION_COOKIE_PACKET;
 
-	private string $cookie;
-	private string $intent;
-	private string $destinationName;
+	public string $cookie;
+	public string $intent;
+	public string $destinationName;
 
 	/**
 	 * @generate-create-func
@@ -41,18 +41,6 @@ class SendPartyDestinationCookiePacket extends DataPacket implements Clientbound
 	public function getIntent() : string{ return $this->intent; }
 
 	public function getDestinationName() : string{ return $this->destinationName; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->cookie = CommonTypes::getString($in);
-		$this->intent = CommonTypes::getString($in);
-		$this->destinationName = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->cookie);
-		CommonTypes::putString($out, $this->intent);
-		CommonTypes::putString($out, $this->destinationName);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSendPartyDestinationCookie($this);

@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use function count;
-
 /**
  * @see ClientboundAttributeLayerSyncPacket
  */
@@ -42,22 +37,4 @@ final class AttributeUpdateLayers extends AttributeLayerSyncPayload{
 	 * @phpstan-return list<AttributeLayer>
 	 */
 	public function getLayers() : array{ return $this->layers; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$layers = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$layers[] = AttributeLayer::read($in, $protocolId);
-		}
-
-		return new self(
-			$layers,
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->layers));
-		foreach($this->layers as $layer){
-			$layer->write($out, $protocolId);
-		}
-	}
 }

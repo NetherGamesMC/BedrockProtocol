@@ -14,17 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\types\command\CommandPermissions;
-use function count;
 
 final class AbilitiesData{
 	/**
 	 * @param AbilitiesLayer[] $abilityLayers
-	 * @phpstan-param array<int, AbilitiesLayer> $abilityLayers
+	 * @phpstan-param list<AbilitiesLayer> $abilityLayers
 	 */
 	public function __construct(
 		private CommandPermissions $commandPermission,
@@ -41,31 +36,7 @@ final class AbilitiesData{
 
 	/**
 	 * @return AbilitiesLayer[]
-	 * @phpstan-return array<int, AbilitiesLayer>
+	 * @phpstan-return list<AbilitiesLayer>
 	 */
 	public function getAbilityLayers() : array{ return $this->abilityLayers; }
-
-	public static function decode(ByteBufferReader $in, int $protocolId) : self{
-		$targetActorUniqueId = LE::readSignedLong($in); //WHY IS THIS NON-STANDARD?
-		$playerPermission = PlayerPermissions::fromPacket(Byte::readUnsigned($in));
-		$commandPermission = CommandPermissions::fromOrdinal(Byte::readUnsigned($in));
-
-		$abilityLayers = [];
-		for($i = 0, $len = Byte::readUnsigned($in); $i < $len; $i++){
-			$abilityLayers[] = AbilitiesLayer::decode($in, $protocolId);
-		}
-
-		return new self($commandPermission, $playerPermission, $targetActorUniqueId, $abilityLayers);
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedLong($out, $this->targetActorUniqueId);
-		Byte::writeUnsigned($out, $this->playerPermission->value);
-		Byte::writeUnsigned($out, $this->commandPermission->toOrdinal());
-
-		Byte::writeUnsigned($out, count($this->abilityLayers));
-		foreach($this->abilityLayers as $abilityLayer){
-			$abilityLayer->encode($out, $protocolId);
-		}
-	}
 }

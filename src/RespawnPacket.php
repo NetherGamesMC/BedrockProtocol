@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class RespawnPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::RESPAWN_PACKET;
 
 	public const SEARCHING_FOR_SPAWN = 0;
@@ -40,18 +39,6 @@ class RespawnPacket extends DataPacket implements ClientboundPacket, Serverbound
 		$result->respawnState = $respawnState;
 		$result->actorRuntimeId = $actorRuntimeId;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->position = CommonTypes::getVector3($in);
-		$this->respawnState = Byte::readUnsigned($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putVector3($out, $this->position);
-		Byte::writeUnsigned($out, $this->respawnState);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

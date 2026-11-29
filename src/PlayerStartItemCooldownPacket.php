@@ -14,16 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PlayerStartItemCooldownPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_START_ITEM_COOLDOWN_PACKET;
 
-	private string $itemCategory;
-	private int $cooldownTicks;
+	public string $itemCategory;
+	public int $cooldownTicks;
 
 	/**
 	 * @generate-create-func
@@ -38,16 +37,6 @@ class PlayerStartItemCooldownPacket extends DataPacket implements ClientboundPac
 	public function getItemCategory() : string{ return $this->itemCategory; }
 
 	public function getCooldownTicks() : int{ return $this->cooldownTicks; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->itemCategory = CommonTypes::getString($in);
-		$this->cooldownTicks = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->itemCategory);
-		VarInt::writeSignedInt($out, $this->cooldownTicks);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePlayerStartItemCooldown($this);

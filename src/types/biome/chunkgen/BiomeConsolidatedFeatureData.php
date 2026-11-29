@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class BiomeConsolidatedFeatureData{
 
 	public function __construct(
@@ -38,28 +33,4 @@ final class BiomeConsolidatedFeatureData{
 	public function getPass() : int{ return $this->pass; }
 
 	public function canUseInternal() : bool{ return $this->useInternal; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$scatter = BiomeScatterParamData::read($in);
-		$feature = LE::readSignedShort($in);
-		$identifier = LE::readSignedShort($in);
-		$pass = LE::readSignedShort($in);
-		$useInternal = CommonTypes::getBool($in);
-
-		return new self(
-			$scatter,
-			$feature,
-			$identifier,
-			$pass,
-			$useInternal
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		$this->scatter->write($out);
-		LE::writeSignedShort($out, $this->feature);
-		LE::writeSignedShort($out, $this->identifier);
-		LE::writeSignedShort($out, $this->pass);
-		CommonTypes::putBool($out, $this->useInternal);
-	}
 }

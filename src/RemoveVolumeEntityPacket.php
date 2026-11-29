@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class RemoveVolumeEntityPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::REMOVE_VOLUME_ENTITY_PACKET;
 
-	private int $entityNetId;
-	private int $dimension;
+	public int $entityNetId;
+	public int $dimension;
 
 	/**
 	 * @generate-create-func
@@ -37,16 +37,6 @@ class RemoveVolumeEntityPacket extends DataPacket implements ClientboundPacket{
 	public function getEntityNetId() : int{ return $this->entityNetId; }
 
 	public function getDimension() : int{ return $this->dimension; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->entityNetId = VarInt::readUnsignedInt($in);
-		$this->dimension = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->entityNetId);
-		VarInt::writeSignedInt($out, $this->dimension);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleRemoveVolumeEntity($this);

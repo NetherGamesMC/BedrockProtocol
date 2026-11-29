@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ContainerSetDataPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CONTAINER_SET_DATA_PACKET;
 
 	public const PROPERTY_FURNACE_SMELT_PROGRESS = 0;
@@ -45,18 +44,6 @@ class ContainerSetDataPacket extends DataPacket implements ClientboundPacket{
 		$result->property = $property;
 		$result->value = $value;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->windowId = Byte::readUnsigned($in);
-		$this->property = VarInt::readSignedInt($in);
-		$this->value = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->windowId);
-		VarInt::writeSignedInt($out, $this->property);
-		VarInt::writeSignedInt($out, $this->value);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

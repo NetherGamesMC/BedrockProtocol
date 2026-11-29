@@ -14,20 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ChangeDimensionPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CHANGE_DIMENSION_PACKET;
 
 	public int $dimension;
 	public Vector3 $position;
 	public bool $respawn = false;
-	private ?int $loadingScreenId = null;
+	public ?int $loadingScreenId = null;
 
 	/**
 	 * @generate-create-func
@@ -42,24 +40,6 @@ class ChangeDimensionPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getLoadingScreenId() : ?int{ return $this->loadingScreenId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->dimension = VarInt::readSignedInt($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->respawn = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->loadingScreenId = CommonTypes::readOptional($in, LE::readUnsignedInt(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->dimension);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putBool($out, $this->respawn);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			CommonTypes::writeOptional($out, $this->loadingScreenId, LE::writeUnsignedInt(...));
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleChangeDimension($this);

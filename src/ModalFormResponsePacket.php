@@ -14,13 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ModalFormResponsePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MODAL_FORM_RESPONSE_PACKET;
 
 	public const CANCEL_REASON_CLOSED = 0;
@@ -48,19 +46,6 @@ class ModalFormResponsePacket extends DataPacket implements ServerboundPacket{
 
 	public static function cancel(int $formId, int $cancelReason) : self{
 		return self::create($formId, null, $cancelReason);
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->formId = VarInt::readUnsignedInt($in);
-		$this->formData = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$this->cancelReason = CommonTypes::readOptional($in, Byte::readUnsigned(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->formId);
-
-		CommonTypes::writeOptional($out, $this->formData, CommonTypes::putString(...));
-		CommonTypes::writeOptional($out, $this->cancelReason, Byte::writeUnsigned(...));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

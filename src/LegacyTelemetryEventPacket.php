@@ -14,13 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class LegacyTelemetryEventPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LEGACY_TELEMETRY_EVENT_PACKET;
 
 	public const TYPE_ACHIEVEMENT_AWARDED = 0;
@@ -52,22 +50,6 @@ class LegacyTelemetryEventPacket extends DataPacket implements ClientboundPacket
 	public int $playerRuntimeId;
 	public int $eventData;
 	public int $type;
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->playerRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->eventData = VarInt::readSignedInt($in);
-		$this->type = Byte::readUnsigned($in);
-
-		//TODO: nice confusing mess
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->playerRuntimeId);
-		VarInt::writeSignedInt($out, $this->eventData);
-		Byte::writeUnsigned($out, $this->type);
-
-		//TODO: also nice confusing mess
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleLegacyTelemetryEvent($this);

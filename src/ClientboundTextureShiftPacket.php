@@ -14,29 +14,26 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\TextureShiftAction;
-use function count;
 
+#[DescribedFields]
 class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_TEXTURE_SHIFT_PACKET;
 
-	private TextureShiftAction $actionId;
-	private string $collectionName;
-	private string $fromStep;
-	private string $toStep;
+	public TextureShiftAction $actionId;
+	public string $collectionName;
+	public string $fromStep;
+	public string $toStep;
 	/**
 	 * @var string[]
 	 * @phpstan-var list<string>
 	 */
-	private array $allSteps;
-	private int $currentLengthTicks;
-	private int $totalLengthTicks;
-	private bool $enabled;
+	public array $allSteps;
+	public int $currentLengthTicks;
+	public int $totalLengthTicks;
+	public bool $enabled;
 
 	/**
 	 * @generate-create-func
@@ -84,37 +81,6 @@ class ClientboundTextureShiftPacket extends DataPacket implements ClientboundPac
 	public function getTotalLengthTicks() : int{ return $this->totalLengthTicks; }
 
 	public function isEnabled() : bool{ return $this->enabled; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actionId = TextureShiftAction::fromPacket(Byte::readUnsigned($in));
-		$this->collectionName = CommonTypes::getString($in);
-		$this->fromStep = CommonTypes::getString($in);
-		$this->toStep = CommonTypes::getString($in);
-
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->allSteps[] = CommonTypes::getString($in);
-		}
-
-		$this->currentLengthTicks = VarInt::readUnsignedLong($in);
-		$this->totalLengthTicks = VarInt::readUnsignedLong($in);
-		$this->enabled = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->actionId->value);
-		CommonTypes::putString($out, $this->collectionName);
-		CommonTypes::putString($out, $this->fromStep);
-		CommonTypes::putString($out, $this->toStep);
-
-		VarInt::writeUnsignedInt($out, count($this->allSteps));
-		foreach($this->allSteps as $step){
-			CommonTypes::putString($out, $step);
-		}
-
-		VarInt::writeUnsignedLong($out, $this->currentLengthTicks);
-		VarInt::writeUnsignedLong($out, $this->totalLengthTicks);
-		CommonTypes::putBool($out, $this->enabled);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundTextureShift($this);

@@ -14,54 +14,53 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\EntityDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\MemoryCategoryCounter;
 use pocketmine\network\mcpe\protocol\types\SystemCategory;
 use pocketmine\network\mcpe\protocol\types\SystemDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\WhiskerScopeDataSummary;
 
+#[DescribedFields]
 class ServerboundDiagnosticsPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_DIAGNOSTICS_PACKET;
 
-	private float $avgFps;
-	private float $avgServerSimTickTimeMS;
-	private float $avgClientSimTickTimeMS;
-	private float $avgBeginFrameTimeMS;
-	private float $avgInputTimeMS;
-	private float $avgRenderTimeMS;
-	private float $avgEndFrameTimeMS;
-	private float $avgRemainderTimePercent;
-	private float $avgUnaccountedTimePercent;
+	public float $avgFps;
+	public float $avgServerSimTickTimeMS;
+	public float $avgClientSimTickTimeMS;
+	public float $avgBeginFrameTimeMS;
+	public float $avgInputTimeMS;
+	public float $avgRenderTimeMS;
+	public float $avgEndFrameTimeMS;
+	public float $avgRemainderTimePercent;
+	public float $avgUnaccountedTimePercent;
 	/**
 	 * @var MemoryCategoryCounter[]
 	 * @phpstan-var list<MemoryCategoryCounter>
 	 */
-	private array $memoryCategoryValues = [];
+	public array $memoryCategoryValues = [];
 	/**
 	 * @var EntityDiagnosticTimingInfo[]
 	 * @phpstan-var list<EntityDiagnosticTimingInfo>
 	 */
-	private array $entityDiagnostics = [];
+	public array $entityDiagnostics = [];
 	/**
 	 * @var SystemDiagnosticTimingInfo[]
 	 * @phpstan-var list<SystemDiagnosticTimingInfo>
 	 */
-	private array $systemDiagnostics = [];
+	public array $systemDiagnostics = [];
 	/**
 	 * >= ProtocolInfo::PROTOCOL_1_26_40 (optional since ProtocolInfo::PROTOCOL_1_26_60, a list for 1.26.40 - 1.26.50)
 	 * @var SystemCategory[]|null
 	 * @phpstan-var list<SystemCategory>|null
 	 */
-	private ?array $systemCategories = null;
+	public ?array $systemCategories = null;
 	/**
 	 * @var WhiskerScopeDataSummary[]
 	 * @phpstan-var list<WhiskerScopeDataSummary>
 	 */
-	private array $whiskerScopes = [];
+	public array $whiskerScopes = [];
 
 	/**
 	 * @generate-create-func
@@ -157,72 +156,6 @@ class ServerboundDiagnosticsPacket extends DataPacket implements ServerboundPack
 	 * @phpstan-return list<WhiskerScopeDataSummary>
 	 */
 	public function getWhiskerScopes() : array{ return $this->whiskerScopes; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->avgFps = LE::readFloat($in);
-		$this->avgServerSimTickTimeMS = LE::readFloat($in);
-		$this->avgClientSimTickTimeMS = LE::readFloat($in);
-		$this->avgBeginFrameTimeMS = LE::readFloat($in);
-		$this->avgInputTimeMS = LE::readFloat($in);
-		$this->avgRenderTimeMS = LE::readFloat($in);
-		$this->avgEndFrameTimeMS = LE::readFloat($in);
-		$this->avgRemainderTimePercent = LE::readFloat($in);
-		$this->avgUnaccountedTimePercent = LE::readFloat($in);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			$this->memoryCategoryValues = CommonTypes::readList($in, MemoryCategoryCounter::read(...));
-
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-				$this->entityDiagnostics = CommonTypes::readList($in, static fn(ByteBufferReader $in) => EntityDiagnosticTimingInfo::read($in, $protocolId));
-				$this->systemDiagnostics = CommonTypes::readList($in, SystemDiagnosticTimingInfo::read(...));
-
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-					if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-						$this->systemCategories = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => CommonTypes::readList($in, SystemCategory::read(...)));
-					}else{
-						$this->systemCategories = CommonTypes::readList($in, SystemCategory::read(...));
-					}
-				}
-
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-					$this->whiskerScopes = CommonTypes::readList($in, WhiskerScopeDataSummary::read(...));
-				}
-			}
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeFloat($out, $this->avgFps);
-		LE::writeFloat($out, $this->avgServerSimTickTimeMS);
-		LE::writeFloat($out, $this->avgClientSimTickTimeMS);
-		LE::writeFloat($out, $this->avgBeginFrameTimeMS);
-		LE::writeFloat($out, $this->avgInputTimeMS);
-		LE::writeFloat($out, $this->avgRenderTimeMS);
-		LE::writeFloat($out, $this->avgEndFrameTimeMS);
-		LE::writeFloat($out, $this->avgRemainderTimePercent);
-		LE::writeFloat($out, $this->avgUnaccountedTimePercent);
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			CommonTypes::writeList($out, $this->memoryCategoryValues, static fn(ByteBufferWriter $out, MemoryCategoryCounter $v) => $v->write($out));
-
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-				CommonTypes::writeList($out, $this->entityDiagnostics, static fn(ByteBufferWriter $out, EntityDiagnosticTimingInfo $v) => $v->write($out, $protocolId));
-				CommonTypes::writeList($out, $this->systemDiagnostics, static fn(ByteBufferWriter $out, SystemDiagnosticTimingInfo $v) => $v->write($out));
-
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-					if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-						CommonTypes::writeOptional($out, $this->systemCategories, static fn(ByteBufferWriter $out, array $categories) => CommonTypes::writeList($out, $categories, static fn(ByteBufferWriter $out, SystemCategory $v) => $v->write($out)));
-					}else{
-						CommonTypes::writeList($out, $this->systemCategories ?? [], static fn(ByteBufferWriter $out, SystemCategory $v) => $v->write($out));
-					}
-				}
-
-				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-					CommonTypes::writeList($out, $this->whiskerScopes, static fn(ByteBufferWriter $out, WhiskerScopeDataSummary $v) => $v->write($out));
-				}
-			}
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerboundDiagnostics($this);

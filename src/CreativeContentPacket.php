@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\CreativeGroupEntry;
 use pocketmine\network\mcpe\protocol\types\inventory\CreativeItemEntry;
-use function count;
 
+#[DescribedFields]
 class CreativeContentPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CREATIVE_CONTENT_PACKET;
 
 	public const CATEGORY_CONSTRUCTION = 1;
@@ -29,15 +28,23 @@ class CreativeContentPacket extends DataPacket implements ClientboundPacket{
 	public const CATEGORY_EQUIPMENT = 3;
 	public const CATEGORY_ITEMS = 4;
 
-	/** @var CreativeGroupEntry[] */
-	private array $groups = [];
-	/** @var CreativeItemEntry[] */
-	private array $items;
+	/**
+	 * @var CreativeGroupEntry[]
+	 * @phpstan-var list<CreativeGroupEntry>
+	 */
+	public array $groups = [];
+	/**
+	 * @var CreativeItemEntry[]
+	 * @phpstan-var list<CreativeItemEntry>
+	 */
+	public array $items;
 
 	/**
 	 * @generate-create-func
 	 * @param CreativeGroupEntry[] $groups
 	 * @param CreativeItemEntry[]  $items
+	 * @phpstan-param list<CreativeGroupEntry> $groups
+	 * @phpstan-param list<CreativeItemEntry> $items
 	 */
 	public static function create(array $groups, array $items) : self{
 		$result = new self;
@@ -46,39 +53,17 @@ class CreativeContentPacket extends DataPacket implements ClientboundPacket{
 		return $result;
 	}
 
-	/** @return CreativeGroupEntry[] */
+	/**
+	 * @return CreativeGroupEntry[]
+	 * @phpstan-return list<CreativeGroupEntry>
+	 */
 	public function getGroups() : array{ return $this->groups; }
 
-	/** @return CreativeItemEntry[] */
+	/**
+	 * @return CreativeItemEntry[]
+	 * @phpstan-return list<CreativeItemEntry>
+	 */
 	public function getItems() : array{ return $this->items; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			$this->groups = [];
-			for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-				$this->groups[] = CreativeGroupEntry::read($in, $protocolId);
-			}
-		}
-
-		$this->items = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->items[] = CreativeItemEntry::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			VarInt::writeUnsignedInt($out, count($this->groups));
-			foreach($this->groups as $entry){
-				$entry->write($out, $protocolId);
-			}
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->items));
-		foreach($this->items as $entry){
-			$entry->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCreativeContent($this);

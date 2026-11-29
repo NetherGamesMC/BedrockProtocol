@@ -14,13 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\command\raw;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
-
 final class CommandOverloadRawData{
 
 	/**
@@ -39,26 +32,4 @@ final class CommandOverloadRawData{
 	 * @phpstan-return list<CommandParameterRawData>
 	 */
 	public function getParameters() : array{ return $this->parameters; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$chaining = $protocolId >= ProtocolInfo::PROTOCOL_1_20_10 && CommonTypes::getBool($in);
-		$parameters = [];
-
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$parameters[] = CommandParameterRawData::read($in);
-		}
-
-		return new self($chaining, $parameters);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			CommonTypes::putBool($out, $this->chaining);
-		}
-		VarInt::writeUnsignedInt($out, count($this->parameters));
-
-		foreach($this->parameters as $parameter){
-			$parameter->write($out);
-		}
-	}
 }

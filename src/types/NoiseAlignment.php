@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-
 /**
  * @see AttributeEnvironmentNoiseTransitionSettings
  */
@@ -32,19 +27,4 @@ final class NoiseAlignment{
 	public function getType() : NoiseAlignmentType{ return $this->type; }
 
 	public function getValue() : int{ return $this->value; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$type = NoiseAlignmentType::fromPacket(Byte::readUnsigned($in));
-		$value = VarInt::readUnsignedInt($in);
-
-		return new self(
-			$type,
-			$value
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		Byte::writeUnsigned($out, $this->type->value);
-		VarInt::writeUnsignedInt($out, $this->value);
-	}
 }

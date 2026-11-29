@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientboundDataDrivenUIReloadPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_DATA_DRIVEN_UI_RELOAD_PACKET;
 
 	/**
@@ -25,14 +26,6 @@ class ClientboundDataDrivenUIReloadPacket extends DataPacket implements Clientbo
 	 */
 	public static function create() : self{
 		return new self;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

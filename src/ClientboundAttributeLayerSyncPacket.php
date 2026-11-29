@@ -14,19 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\AttributeLayerSyncPayload;
-use pocketmine\network\mcpe\protocol\types\AttributesRemoveEnvironment;
-use pocketmine\network\mcpe\protocol\types\AttributesUpdateEnvironment;
-use pocketmine\network\mcpe\protocol\types\AttributeUpdateLayers;
-use pocketmine\network\mcpe\protocol\types\AttributeUpdateLayerSettings;
 
+#[DescribedFields]
 class ClientboundAttributeLayerSyncPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_ATTRIBUTE_LAYER_SYNC_PACKET;
 
-	private AttributeLayerSyncPayload $payload;
+	public AttributeLayerSyncPayload $payload;
 
 	/**
 	 * @generate-create-func
@@ -38,21 +34,6 @@ class ClientboundAttributeLayerSyncPacket extends DataPacket implements Clientbo
 	}
 
 	public function getPayload() : AttributeLayerSyncPayload{ return $this->payload; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->payload = match(VarInt::readUnsignedInt($in)){
-			AttributeUpdateLayers::ID => AttributeUpdateLayers::read($in, $protocolId),
-			AttributeUpdateLayerSettings::ID => AttributeUpdateLayerSettings::read($in, $protocolId),
-			AttributesUpdateEnvironment::ID => AttributesUpdateEnvironment::read($in, $protocolId),
-			AttributesRemoveEnvironment::ID => AttributesRemoveEnvironment::read($in),
-			default => throw new PacketDecodeException("Unknown ClientboundAttributeLayerSync type"),
-		};
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->payload->getTypeId());
-		$this->payload->write($out, $protocolId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundAttributeLayerSync($this);

@@ -14,20 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\color\Color;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeDefinitionChunkGenData;
-use function count;
 
 final class BiomeDefinitionData{
 
 	/**
-	 * @param int[]             $tagIndexes
+	 *  * @param int[] $tagIndexes
 	 * @phpstan-param list<int> $tagIndexes
 	 */
 	public function __construct(
@@ -81,81 +74,4 @@ final class BiomeDefinitionData{
 	public function getTagIndexes() : ?array{ return $this->tagIndexes; }
 
 	public function getChunkGenData() : ?BiomeDefinitionChunkGenData{ return $this->chunkGenData; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$nameIndex = LE::readUnsignedShort($in);
-		$id = $protocolId >= ProtocolInfo::PROTOCOL_1_21_100 ? LE::readUnsignedShort($in) : CommonTypes::readOptional($in, LE::readUnsignedShort(...)) ?? 65535;
-		$temperature = LE::readFloat($in);
-		$downfall = LE::readFloat($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_111){
-			$foliageSnow = LE::readFloat($in);
-		}else{
-			$redSporeDensity = LE::readFloat($in);
-			$blueSporeDensity = LE::readFloat($in);
-			$ashDensity = LE::readFloat($in);
-			$whiteAshDensity = LE::readFloat($in);
-		}
-		$depth = LE::readFloat($in);
-		$scale = LE::readFloat($in);
-		$mapWaterColor = Color::fromARGB(LE::readUnsignedInt($in));
-		$rain = CommonTypes::getBool($in);
-		$tags = CommonTypes::readOptional($in, function() use ($in) : array{
-			$tagIndexes = [];
-
-			for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-				$tagIndexes[] = LE::readUnsignedShort($in);
-			}
-
-			return $tagIndexes;
-		});
-		$chunkGenData = CommonTypes::readOptional($in, fn() => BiomeDefinitionChunkGenData::read($in, $protocolId));
-
-		return new self(
-			$nameIndex,
-			$id,
-			$temperature,
-			$downfall,
-			$redSporeDensity ?? 0.0,
-			$blueSporeDensity ?? 0.0,
-			$ashDensity ?? 0.0,
-			$whiteAshDensity ?? 0.0,
-			$foliageSnow ?? 0.0,
-			$depth,
-			$scale,
-			$mapWaterColor,
-			$rain,
-			$tags,
-			$chunkGenData
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedShort($out, $this->nameIndex);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_100){
-			LE::writeUnsignedShort($out, $this->id);
-		}else{
-			CommonTypes::writeOptional($out, $this->id === 65535 ? null : $this->id, LE::writeUnsignedShort(...));
-		}
-		LE::writeFloat($out, $this->temperature);
-		LE::writeFloat($out, $this->downfall);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_111){
-			LE::writeFloat($out, $this->foliageSnow);
-		}else{
-			LE::writeFloat($out, $this->redSporeDensity);
-			LE::writeFloat($out, $this->blueSporeDensity);
-			LE::writeFloat($out, $this->ashDensity);
-			LE::writeFloat($out, $this->whiteAshDensity);
-		}
-		LE::writeFloat($out, $this->depth);
-		LE::writeFloat($out, $this->scale);
-		LE::writeUnsignedInt($out, $this->mapWaterColor->toARGB());
-		CommonTypes::putBool($out, $this->rain);
-		CommonTypes::writeOptional($out, $this->tagIndexes, function(ByteBufferWriter $out, array $tagIndexes) : void{
-			VarInt::writeUnsignedInt($out, count($tagIndexes));
-			foreach($tagIndexes as $tag){
-				LE::writeUnsignedShort($out, $tag);
-			}
-		});
-		CommonTypes::writeOptional($out, $this->chunkGenData, fn(ByteBufferWriter $out, BiomeDefinitionChunkGenData $v) => $v->write($out, $protocolId));
-	}
 }

@@ -14,26 +14,25 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
-use function count;
 
+#[DescribedFields]
 class TrimDataPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::TRIM_DATA_PACKET;
 
 	/**
 	 * @var TrimPattern[]
 	 * @phpstan-var list<TrimPattern>
 	 */
-	private array $trimPatterns;
+	public array $trimPatterns;
 	/**
 	 * @var TrimMaterial[]
 	 * @phpstan-var list<TrimMaterial>
 	 */
-	private array $trimMaterials;
+	public array $trimMaterials;
 
 	/**
 	 * @generate-create-func
@@ -60,28 +59,6 @@ class TrimDataPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<TrimMaterial>
 	 */
 	public function getTrimMaterials() : array{ return $this->trimMaterials; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->trimPatterns = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->trimPatterns[] = TrimPattern::read($in);
-		}
-		$this->trimMaterials = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->trimMaterials[] = TrimMaterial::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->trimPatterns));
-		foreach($this->trimPatterns as $trimPattern){
-			$trimPattern->write($out);
-		}
-		VarInt::writeUnsignedInt($out, count($this->trimMaterials));
-		foreach($this->trimMaterials as $trimMaterial){
-			$trimMaterial->write($out);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleTrimData($this);

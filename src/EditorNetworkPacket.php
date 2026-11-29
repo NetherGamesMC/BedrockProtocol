@@ -14,20 +14,20 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
 /**
  * Unclear purpose, not used in vanilla Bedrock. Seems to be related to a new Minecraft "editor" edition or mode.
  */
+#[DescribedFields]
 class EditorNetworkPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::EDITOR_NETWORK_PACKET;
 
-	private bool $isRouteToManager;
+	public bool $isRouteToManager;
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
-	private CacheableNbt $payload;
+	public CacheableNbt $payload;
 
 	/**
 	 * @generate-create-func
@@ -44,20 +44,6 @@ class EditorNetworkPacket extends DataPacket implements ClientboundPacket, Serve
 	public function getPayload() : CacheableNbt{ return $this->payload; }
 
 	public function isRouteToManager() : bool{ return $this->isRouteToManager; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->isRouteToManager = CommonTypes::getBool($in);
-		}
-		$this->payload = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			CommonTypes::putBool($out, $this->isRouteToManager);
-		}
-		$out->writeByteArray($this->payload->getEncodedNbt());
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleEditorNetwork($this);

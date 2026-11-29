@@ -14,28 +14,34 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategories;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategory;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPreset;
-use function count;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPresetsPacketOperation;
 
+#[DescribedFields]
 class CameraAimAssistPresetsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CAMERA_AIM_ASSIST_PRESETS_PACKET;
 
-	/** @var CameraAimAssistCategory[] */
-	private array $categories;
-	/** @var CameraAimAssistPreset[] */
-	private array $presets;
-	private int $operation;
+	/**
+	 * @var CameraAimAssistCategory[]
+	 * @phpstan-var list<CameraAimAssistCategory>
+	 */
+	public array $categories;
+	/**
+	 * @var CameraAimAssistPreset[]
+	 * @phpstan-var list<CameraAimAssistPreset>
+	 */
+	public array $presets;
+	public int $operation = CameraAimAssistPresetsPacketOperation::SET;
 
 	/**
 	 * @generate-create-func
 	 * @param CameraAimAssistCategory[] $categories
 	 * @param CameraAimAssistPreset[]   $presets
+	 * @phpstan-param list<CameraAimAssistCategory> $categories
+	 * @phpstan-param list<CameraAimAssistPreset> $presets
 	 */
 	public static function create(array $categories, array $presets, int $operation) : self{
 		$result = new self;
@@ -47,59 +53,17 @@ class CameraAimAssistPresetsPacket extends DataPacket implements ClientboundPack
 
 	/**
 	 * @return CameraAimAssistCategory[]
+	 * @phpstan-return list<CameraAimAssistCategory>
 	 */
 	public function getCategories() : array{ return $this->categories; }
 
 	/**
 	 * @return CameraAimAssistPreset[]
+	 * @phpstan-return list<CameraAimAssistPreset>
 	 */
 	public function getPresets() : array{ return $this->presets; }
 
 	public function getOperation() : int{ return $this->operation; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->categories = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_80){
-				$this->categories[] = CameraAimAssistCategory::read($in, $protocolId);
-			}else{
-				$categories = CameraAimAssistCategories::read($in, $protocolId);
-				foreach($categories->getCategories() as $category){
-					$this->categories[] = $category;
-				}
-			}
-		}
-
-		$this->presets = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->presets[] = CameraAimAssistPreset::read($in, $protocolId);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			$this->operation = Byte::readUnsigned($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->categories));
-		foreach($this->categories as $category){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_80){
-				$category->write($out, $protocolId);
-			}else{
-				$categories = new CameraAimAssistCategories($category->getName(), [$category]);
-				$categories->write($out, $protocolId);
-			}
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->presets));
-		foreach($this->presets as $preset){
-			$preset->write($out, $protocolId);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			Byte::writeUnsigned($out, $this->operation);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCameraAimAssistPresets($this);

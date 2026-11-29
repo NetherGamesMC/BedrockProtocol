@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\camera;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\nbt\tag\CompoundTag;
-
 final class CameraSetInstructionRotation{
 
 	public function __construct(
@@ -29,27 +24,4 @@ final class CameraSetInstructionRotation{
 	public function getPitch() : float{ return $this->pitch; }
 
 	public function getYaw() : float{ return $this->yaw; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$pitch = LE::readFloat($in);
-		$yaw = LE::readFloat($in);
-		return new self($pitch, $yaw);
-	}
-
-	public static function fromNBT(CompoundTag $nbt) : self{
-		$pitch = $nbt->getFloat("x");
-		$yaw = $nbt->getFloat("y");
-		return new self($pitch, $yaw);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->pitch);
-		LE::writeFloat($out, $this->yaw);
-	}
-
-	public function toNBT() : CompoundTag{
-		return CompoundTag::create()
-			->setFloat("x", $this->pitch)
-			->setFloat("y", $this->yaw);
-	}
 }

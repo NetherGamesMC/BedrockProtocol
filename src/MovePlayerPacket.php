@@ -14,16 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\MovePlayerTeleportData;
 
+#[DescribedFields]
 class MovePlayerPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOVE_PLAYER_PACKET;
 
 	public const MODE_NORMAL = 0;
@@ -101,45 +98,6 @@ class MovePlayerPacket extends DataPacket implements ClientboundPacket, Serverbo
 		int $tick,
 	) : self{
 		return self::create($actorRuntimeId, $position, $pitch, $yaw, $headYaw, $mode, $onGround, $ridingActorRuntimeId, $mode === self::MODE_TELEPORT ? new MovePlayerTeleportData(0, 0) : null, $tick);
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->pitch = LE::readFloat($in);
-		$this->yaw = LE::readFloat($in);
-		$this->headYaw = LE::readFloat($in);
-		$this->mode = Byte::readUnsigned($in);
-		$this->onGround = CommonTypes::getBool($in);
-		$this->ridingActorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->telemetryData = CommonTypes::readOptional($in, MovePlayerTeleportData::read(...));
-		}elseif($this->mode === MovePlayerPacket::MODE_TELEPORT){
-			$teleportCause = LE::readSignedInt($in);
-			$teleportItem = LE::readSignedInt($in);
-			$this->telemetryData = new MovePlayerTeleportData($teleportCause, $teleportItem);
-		}else{
-			$this->telemetryData = null;
-		}
-		$this->tick = VarInt::readUnsignedLong($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putVector3($out, $this->position);
-		LE::writeFloat($out, $this->pitch);
-		LE::writeFloat($out, $this->yaw);
-		LE::writeFloat($out, $this->headYaw);
-		Byte::writeUnsigned($out, $this->mode);
-		CommonTypes::putBool($out, $this->onGround);
-		CommonTypes::putActorRuntimeId($out, $this->ridingActorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			CommonTypes::writeOptional($out, $this->telemetryData, static fn(ByteBufferWriter $out, MovePlayerTeleportData $data) => $data->write($out));
-		}elseif($this->mode === MovePlayerPacket::MODE_TELEPORT){
-			LE::writeSignedInt($out, $this->telemetryData?->getCause() ?? 0);
-			LE::writeSignedInt($out, $this->telemetryData?->getSourceActorType() ?? 0);
-		}
-		VarInt::writeUnsignedLong($out, $this->tick);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

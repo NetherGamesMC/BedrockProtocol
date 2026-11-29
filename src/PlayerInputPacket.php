@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PlayerInputPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_INPUT_PACKET;
 
 	public float $motionX;
@@ -37,20 +36,6 @@ class PlayerInputPacket extends DataPacket implements ServerboundPacket{
 		$result->jumping = $jumping;
 		$result->sneaking = $sneaking;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->motionX = LE::readFloat($in);
-		$this->motionY = LE::readFloat($in);
-		$this->jumping = CommonTypes::getBool($in);
-		$this->sneaking = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeFloat($out, $this->motionX);
-		LE::writeFloat($out, $this->motionY);
-		CommonTypes::putBool($out, $this->jumping);
-		CommonTypes::putBool($out, $this->sneaking);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,24 +14,22 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector2;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActionType;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistTargetMode;
 
+#[DescribedFields]
 class CameraAimAssistPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CAMERA_AIM_ASSIST_PACKET;
 
-	private string $presetId;
-	private Vector2 $viewAngle;
-	private float $distance;
-	private CameraAimAssistTargetMode $targetMode;
-	private CameraAimAssistActionType $actionType;
-	private bool $showDebugRender;
+	public string $presetId;
+	public Vector2 $viewAngle;
+	public float $distance;
+	public CameraAimAssistTargetMode $targetMode;
+	public CameraAimAssistActionType $actionType;
+	public bool $showDebugRender;
 
 	/**
 	 * @generate-create-func
@@ -58,32 +56,6 @@ class CameraAimAssistPacket extends DataPacket implements ClientboundPacket{
 	public function getActionType() : CameraAimAssistActionType{ return $this->actionType; }
 
 	public function getShowDebugRender() : bool{ return $this->showDebugRender; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			$this->presetId = CommonTypes::getString($in);
-		}
-		$this->viewAngle = CommonTypes::getVector2($in);
-		$this->distance = LE::readFloat($in);
-		$this->targetMode = CameraAimAssistTargetMode::fromPacket(Byte::readUnsigned($in));
-		$this->actionType = CameraAimAssistActionType::fromPacket(Byte::readUnsigned($in));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_100){
-			$this->showDebugRender = CommonTypes::getBool($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			CommonTypes::putString($out, $this->presetId);
-		}
-		CommonTypes::putVector2($out, $this->viewAngle);
-		LE::writeFloat($out, $this->distance);
-		Byte::writeUnsigned($out, $this->targetMode->value);
-		Byte::writeUnsigned($out, $this->actionType->value);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_100){
-			CommonTypes::putBool($out, $this->showDebugRender);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCameraAimAssist($this);

@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SpawnExperienceOrbPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SPAWN_EXPERIENCE_ORB_PACKET;
 
 	public Vector3 $position;
@@ -34,16 +33,6 @@ class SpawnExperienceOrbPacket extends DataPacket implements ServerboundPacket{
 		$result->position = $position;
 		$result->amount = $amount;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->position = CommonTypes::getVector3($in);
-		$this->amount = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putVector3($out, $this->position);
-		VarInt::writeSignedInt($out, $this->amount);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\DimensionIds;
 
+#[DescribedFields]
 class SpawnParticleEffectPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SPAWN_PARTICLE_EFFECT_PACKET;
 
 	public int $dimensionId = DimensionIds::OVERWORLD; //wtf mojang
@@ -41,25 +40,6 @@ class SpawnParticleEffectPacket extends DataPacket implements ClientboundPacket{
 		$result->particleName = $particleName;
 		$result->molangVariablesJson = $molangVariablesJson;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->dimensionId = Byte::readUnsigned($in);
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->particleName = CommonTypes::getString($in);
-		$this->molangVariablesJson = CommonTypes::getBool($in) ? CommonTypes::getString($in) : null;
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->dimensionId);
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putString($out, $this->particleName);
-		CommonTypes::putBool($out, $this->molangVariablesJson !== null);
-		if($this->molangVariablesJson !== null){
-			CommonTypes::putString($out, $this->molangVariablesJson);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

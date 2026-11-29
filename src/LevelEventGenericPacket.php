@@ -14,19 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\nbt\NBT;
-use pocketmine\nbt\NbtDataException;
 use pocketmine\nbt\tag\Tag;
-use pocketmine\network\mcpe\protocol\serializer\NetworkNbtSerializer;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class LevelEventGenericPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LEVEL_EVENT_GENERIC_PACKET;
 
-	private int $eventId;
-	private Tag $eventData;
+	public int $eventId;
+	public Tag $eventData;
 
 	/**
 	 * @generate-create-func
@@ -44,22 +41,6 @@ class LevelEventGenericPacket extends DataPacket implements ClientboundPacket{
 
 	public function getEventData() : Tag{
 		return $this->eventData;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->eventId = VarInt::readSignedInt($in);
-		$offset = $in->getOffset();
-		try{
-			$this->eventData = (new NetworkNbtSerializer())->readHeadless($in->getData(), NBT::TAG_Compound, $offset);
-		}catch(NbtDataException $e){
-			throw PacketDecodeException::wrap($e);
-		}
-		$in->setOffset($offset);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->eventId);
-		$out->writeByteArray((new NetworkNbtSerializer())->writeHeadless($this->eventData));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

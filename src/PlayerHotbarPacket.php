@@ -14,14 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\ContainerIds;
 
+#[DescribedFields]
 class PlayerHotbarPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_HOTBAR_PACKET;
 
 	public int $selectedHotbarSlot;
@@ -37,18 +35,6 @@ class PlayerHotbarPacket extends DataPacket implements ClientboundPacket, Server
 		$result->windowId = $windowId;
 		$result->selectHotbarSlot = $selectHotbarSlot;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->selectedHotbarSlot = VarInt::readUnsignedInt($in);
-		$this->windowId = Byte::readUnsigned($in);
-		$this->selectHotbarSlot = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->selectedHotbarSlot);
-		Byte::writeUnsigned($out, $this->windowId);
-		CommonTypes::putBool($out, $this->selectHotbarSlot);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

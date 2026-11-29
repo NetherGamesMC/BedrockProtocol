@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ServerPlayerPostMovePositionPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVER_PLAYER_POST_MOVE_POSITION_PACKET;
 
-	private Vector3 $position;
+	public Vector3 $position;
 
 	/**
 	 * @generate-create-func
@@ -34,14 +34,6 @@ class ServerPlayerPostMovePositionPacket extends DataPacket implements Clientbou
 	}
 
 	public function getPosition() : Vector3{ return $this->position; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->position = CommonTypes::getVector3($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putVector3($out, $this->position);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerPlayerPostMovePosition($this);

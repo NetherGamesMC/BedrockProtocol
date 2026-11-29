@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PassengerJumpPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PASSENGER_JUMP_PACKET;
 
 	public int $jumpStrength; //percentage
@@ -30,14 +30,6 @@ class PassengerJumpPacket extends DataPacket implements ServerboundPacket{
 		$result = new self;
 		$result->jumpStrength = $jumpStrength;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->jumpStrength = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->jumpStrength);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

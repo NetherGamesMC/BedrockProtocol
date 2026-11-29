@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\BE;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * This is the first packet sent in a game session. It contains the client's protocol version.
  * The server is expected to respond to this with network settings, which will instruct the client which compression
  * type to use, amongst other things.
  */
+#[DescribedFields]
 class RequestNetworkSettingsPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::REQUEST_NETWORK_SETTINGS_PACKET;
 
-	private int $protocolVersion;
+	public int $protocolVersion;
 
 	/**
 	 * @generate-create-func
@@ -42,14 +42,6 @@ class RequestNetworkSettingsPacket extends DataPacket implements ServerboundPack
 	}
 
 	public function getProtocolVersion() : int{ return $this->protocolVersion; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->protocolVersion = BE::readUnsignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		BE::writeUnsignedInt($out, $this->protocolVersion);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleRequestNetworkSettings($this);

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class MapCreateLockedCopyPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MAP_CREATE_LOCKED_COPY_PACKET;
 
 	public int $originalMapId;
@@ -32,16 +32,6 @@ class MapCreateLockedCopyPacket extends DataPacket implements ServerboundPacket{
 		$result->originalMapId = $originalMapId;
 		$result->newMapId = $newMapId;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->originalMapId = CommonTypes::getActorUniqueId($in);
-		$this->newMapId = CommonTypes::getActorUniqueId($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->originalMapId);
-		CommonTypes::putActorUniqueId($out, $this->newMapId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

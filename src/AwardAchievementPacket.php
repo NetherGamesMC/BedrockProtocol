@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class AwardAchievementPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::AWARD_ACHIEVEMENT_PACKET;
 
-	private int $achievementId;
+	public int $achievementId;
 
 	/**
 	 * @generate-create-func
@@ -33,14 +33,6 @@ class AwardAchievementPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getAchievementId() : int{ return $this->achievementId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->achievementId = LE::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedInt($out, $this->achievementId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleAwardAchievement($this);

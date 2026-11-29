@@ -14,13 +14,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 class UseItemOnEntityTransactionData extends TransactionData{
@@ -64,46 +59,6 @@ class UseItemOnEntityTransactionData extends TransactionData{
 
 	public function getClickPosition() : Vector3{
 		return $this->clickPosition;
-	}
-
-	protected function decodeData(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->actionType = VarInt::readSignedInt($in);
-		}else{
-			$this->actionType = VarInt::readUnsignedInt($in);
-		}
-		$this->hotbarSlot = VarInt::readSignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->hand = CommonTypes::readHandSlot($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->itemInHand = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-		}else{
-			$this->itemInHand = CommonTypes::getItemStackWrapper($in, $protocolId);
-		}
-		$this->playerPosition = CommonTypes::getVector3($in);
-		$this->clickPosition = CommonTypes::getVector3($in);
-	}
-
-	protected function encodeData(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			VarInt::writeSignedInt($out, $this->actionType);
-		}else{
-			VarInt::writeUnsignedInt($out, $this->actionType);
-		}
-		VarInt::writeSignedInt($out, $this->hotbarSlot);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeHandSlot($out, $this->hand);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->itemInHand);
-		}else{
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->itemInHand);
-		}
-		CommonTypes::putVector3($out, $this->playerPosition);
-		CommonTypes::putVector3($out, $this->clickPosition);
 	}
 
 	/**

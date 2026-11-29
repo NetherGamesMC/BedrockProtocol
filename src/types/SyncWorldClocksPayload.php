@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\SyncWorldClocksPacket;
 
 /**
@@ -23,6 +22,4 @@ use pocketmine\network\mcpe\protocol\SyncWorldClocksPacket;
 abstract class SyncWorldClocksPayload{
 
 	abstract public function getTypeId() : int;
-
-	abstract public function write(ByteBufferWriter $out) : void;
 }

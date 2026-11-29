@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class ByteMetadataProperty implements MetadataProperty{
@@ -31,13 +28,5 @@ final class ByteMetadataProperty implements MetadataProperty{
 
 	protected function max() : int{
 		return 0x7f;
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(Byte::readSigned($in));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		Byte::writeSigned($out, $this->value);
 	}
 }

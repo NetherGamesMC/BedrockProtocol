@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class AddPaintingPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ADD_PAINTING_PACKET;
 
 	public int $actorUniqueId;
@@ -40,22 +39,6 @@ class AddPaintingPacket extends DataPacket implements ClientboundPacket{
 		$result->direction = $direction;
 		$result->title = $title;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->direction = VarInt::readSignedInt($in);
-		$this->title = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putVector3($out, $this->position);
-		VarInt::writeSignedInt($out, $this->direction);
-		CommonTypes::putString($out, $this->title);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

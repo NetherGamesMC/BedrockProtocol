@@ -14,13 +14,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\GameMode;
@@ -31,9 +27,10 @@ use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
 use pocketmine\network\mcpe\protocol\types\ServerJoinInformation;
 use pocketmine\network\mcpe\protocol\types\ServerTelemetryData;
 use Ramsey\Uuid\UuidInterface;
-use function count;
 
+#[DescribedFields]
 class StartGamePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::START_GAME_PACKET;
 
 	public int $actorUniqueId;
@@ -159,123 +156,6 @@ class StartGamePacket extends DataPacket implements ClientboundPacket{
 		$result->blockPaletteChecksum = $blockPaletteChecksum;
 		$result->itemTable = $itemTable;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->playerGamemode = GameMode::fromPacket(VarInt::readSignedInt($in));
-
-		$this->playerPosition = CommonTypes::getVector3($in);
-
-		$this->pitch = LE::readFloat($in);
-		$this->yaw = LE::readFloat($in);
-
-		$this->levelSettings = LevelSettings::read($in, $this->serverTelemetryData, $protocolId);
-
-		$this->levelId = CommonTypes::getString($in);
-		$this->worldName = CommonTypes::getString($in);
-		$this->premiumWorldTemplateId = CommonTypes::getString($in);
-		$this->isTrial = CommonTypes::getBool($in);
-		$this->playerMovementSettings = PlayerMovementSettings::read($in, $protocolId);
-		$this->currentTick = LE::readUnsignedLong($in);
-
-		$this->enchantmentSeed = VarInt::readSignedInt($in);
-
-		$this->blockPalette = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$blockName = CommonTypes::getString($in);
-			$state = CommonTypes::getNbtCompoundRoot($in);
-			$this->blockPalette[] = new BlockPaletteEntry($blockName, new CacheableNbt($state));
-		}
-
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_21_50){
-			$this->itemTable = [];
-			for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-				$stringId = CommonTypes::getString($in);
-				$numericId = LE::readSignedShort($in);
-				$isComponentBased = CommonTypes::getBool($in);
-
-				$this->itemTable[] = new ItemTypeEntry($stringId, $numericId, $isComponentBased, -1, new CacheableNbt(new CompoundTag()));
-			}
-		}
-
-		$this->multiplayerCorrelationId = CommonTypes::getString($in);
-		$this->enableNewInventorySystem = CommonTypes::getBool($in);
-		$this->serverSoftwareVersion = CommonTypes::getString($in);
-		$this->playerActorProperties = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-		$this->blockPaletteChecksum = LE::readUnsignedLong($in);
-		$this->worldTemplateId = CommonTypes::getUUID($in);
-		$this->enableClientSideChunkGeneration = CommonTypes::getBool($in);
-		$this->blockNetworkIdsAreHashes = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_100 && $protocolId <= ProtocolInfo::PROTOCOL_1_21_124){
-			$this->enableTickDeathSystems = CommonTypes::getBool($in);
-		}
-		$this->networkPermissions = NetworkPermissions::decode($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId < ProtocolInfo::PROTOCOL_1_26_40){ //removed in 1.26.40
-				$this->isLoggingChat = CommonTypes::getBool($in);
-			}
-			$this->serverJoinInformation = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => ServerJoinInformation::read($in, $protocolId));
-			$this->serverTelemetryData = ServerTelemetryData::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		VarInt::writeSignedInt($out, $this->playerGamemode->value);
-
-		CommonTypes::putVector3($out, $this->playerPosition);
-
-		LE::writeFloat($out, $this->pitch);
-		LE::writeFloat($out, $this->yaw);
-
-		$this->levelSettings->write($out, $this->serverTelemetryData, $protocolId);
-
-		CommonTypes::putString($out, $this->levelId);
-		CommonTypes::putString($out, $this->worldName);
-		CommonTypes::putString($out, $this->premiumWorldTemplateId);
-		CommonTypes::putBool($out, $this->isTrial);
-		$this->playerMovementSettings->write($out, $protocolId);
-		LE::writeUnsignedLong($out, $this->currentTick);
-
-		VarInt::writeSignedInt($out, $this->enchantmentSeed);
-
-		VarInt::writeUnsignedInt($out, count($this->blockPalette));
-		foreach($this->blockPalette as $entry){
-			CommonTypes::putString($out, $entry->getName());
-			$out->writeByteArray($entry->getStates()->getEncodedNbt());
-		}
-
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_21_50){
-			VarInt::writeUnsignedInt($out, count($this->itemTable));
-			foreach($this->itemTable as $entry){
-				CommonTypes::putString($out, $entry->getStringId());
-				LE::writeSignedShort($out, $entry->getNumericId());
-				CommonTypes::putBool($out, $entry->isComponentBased());
-			}
-		}
-
-		CommonTypes::putString($out, $this->multiplayerCorrelationId);
-		CommonTypes::putBool($out, $this->enableNewInventorySystem);
-		CommonTypes::putString($out, $this->serverSoftwareVersion);
-		$out->writeByteArray($this->playerActorProperties->getEncodedNbt());
-		LE::writeUnsignedLong($out, $this->blockPaletteChecksum);
-		CommonTypes::putUUID($out, $this->worldTemplateId);
-		CommonTypes::putBool($out, $this->enableClientSideChunkGeneration);
-		CommonTypes::putBool($out, $this->blockNetworkIdsAreHashes);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_100 && $protocolId <= ProtocolInfo::PROTOCOL_1_21_124){
-			CommonTypes::putBool($out, $this->enableTickDeathSystems);
-		}
-		$this->networkPermissions->encode($out);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 && $protocolId < ProtocolInfo::PROTOCOL_1_26_40){ //removed in 1.26.40
-				CommonTypes::putBool($out, $this->isLoggingChat);
-			}
-			CommonTypes::writeOptional($out, $this->serverJoinInformation, fn(ByteBufferWriter $out, ServerJoinInformation $info) => $info->write($out, $protocolId));
-			$this->serverTelemetryData->write($out);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

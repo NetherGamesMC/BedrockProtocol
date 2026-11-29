@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientboundDataDrivenUIShowScreenPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_DATA_DRIVEN_UI_SHOW_SCREEN_PACKET;
 
-	private string $screenId;
-	private int $formId;
-	private ?int $dataInstanceId;
+	public string $screenId;
+	public int $formId;
+	public ?int $dataInstanceId;
 
 	/**
 	 * @generate-create-func
@@ -42,22 +41,6 @@ class ClientboundDataDrivenUIShowScreenPacket extends DataPacket implements Clie
 	public function getFormId() : int{ return $this->formId; }
 
 	public function getDataInstanceId() : ?int{ return $this->dataInstanceId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->screenId = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			$this->formId = LE::readUnsignedInt($in);
-			$this->dataInstanceId = CommonTypes::readOptional($in, LE::readUnsignedInt(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->screenId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			LE::writeUnsignedInt($out, $this->formId);
-			CommonTypes::writeOptional($out, $this->dataInstanceId, LE::writeUnsignedInt(...));
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundDataDrivenUIShowScreen($this);

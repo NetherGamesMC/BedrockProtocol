@@ -14,14 +14,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
@@ -88,84 +83,6 @@ class UseItemTransactionData extends TransactionData{
 	public function getClientInteractPrediction() : PredictedResult{ return $this->clientInteractPrediction; }
 
 	public function getClientCooldownState() : int{ return $this->clientCooldownState; }
-
-	protected function decodeData(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->actionType = VarInt::readSignedInt($in);
-		}else{
-			$this->actionType = VarInt::readUnsignedInt($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->triggerType = TriggerType::fromPacket($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 ? Byte::readUnsigned($in) : VarInt::readUnsignedInt($in));
-		}
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->face = Byte::readUnsigned($in);
-		}else{
-			$this->face = VarInt::readSignedInt($in);
-		}
-		$this->hotbarSlot = VarInt::readSignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			$this->hand = CommonTypes::readHandSlot($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->itemInHand = CommonTypes::getNetworkItemStackDescriptor($in, $protocolId);
-		}else{
-			$this->itemInHand = CommonTypes::getItemStackWrapper($in, $protocolId);
-		}
-		$this->playerPosition = CommonTypes::getVector3($in);
-		$this->clickPosition = CommonTypes::getVector3($in);
-		$this->blockRuntimeId = VarInt::readUnsignedInt($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->clientInteractPrediction = PredictedResult::fromPacket($protocolId >= ProtocolInfo::PROTOCOL_1_26_30 ? Byte::readUnsigned($in) : VarInt::readUnsignedInt($in));
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-				$this->clientCooldownState = Byte::readUnsigned($in);
-			}
-		}
-	}
-
-	protected function encodeData(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			VarInt::writeSignedInt($out, $this->actionType);
-		}else{
-			VarInt::writeUnsignedInt($out, $this->actionType);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-				Byte::writeUnsigned($out, $this->triggerType->value);
-			}else{
-				VarInt::writeUnsignedInt($out, $this->triggerType->value);
-			}
-		}
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			Byte::writeUnsigned($out, $this->face);
-		}else{
-			VarInt::writeSignedInt($out, $this->face);
-		}
-		VarInt::writeSignedInt($out, $this->hotbarSlot);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			CommonTypes::writeHandSlot($out, $this->hand);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::putNetworkItemStackDescriptor($out, $protocolId, $this->itemInHand);
-		}else{
-			CommonTypes::putItemStackWrapper($out, $protocolId, $this->itemInHand);
-		}
-		CommonTypes::putVector3($out, $this->playerPosition);
-		CommonTypes::putVector3($out, $this->clickPosition);
-		VarInt::writeUnsignedInt($out, $this->blockRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-				Byte::writeUnsigned($out, $this->clientInteractPrediction->value);
-			}else{
-				VarInt::writeUnsignedInt($out, $this->clientInteractPrediction->value);
-			}
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-				Byte::writeUnsigned($out, $this->clientCooldownState);
-			}
-		}
-	}
 
 	/**
 	 * @generate-create-func

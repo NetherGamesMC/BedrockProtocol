@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class NpcRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::NPC_REQUEST_PACKET;
 
 	public const REQUEST_SET_ACTIONS = 0;
@@ -47,22 +46,6 @@ class NpcRequestPacket extends DataPacket implements ServerboundPacket{
 		$result->actionIndex = $actionIndex;
 		$result->sceneName = $sceneName;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->requestType = Byte::readUnsigned($in);
-		$this->commandString = CommonTypes::getString($in);
-		$this->actionIndex = Byte::readUnsigned($in);
-		$this->sceneName = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		Byte::writeUnsigned($out, $this->requestType);
-		CommonTypes::putString($out, $this->commandString);
-		Byte::writeUnsigned($out, $this->actionIndex);
-		CommonTypes::putString($out, $this->sceneName);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

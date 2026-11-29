@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\cereal;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class DynamicValueDouble extends DynamicValue{
@@ -28,11 +25,5 @@ final class DynamicValueDouble extends DynamicValue{
 		private float $value
 	){}
 
-	protected static function readValue(ByteBufferReader $in) : self{
-		return new self(LE::readDouble($in));
-	}
-
-	protected function writeValue(ByteBufferWriter $out) : void{
-		LE::writeDouble($out, $this->value);
-	}
+	public function getValue() : float{ return $this->value; }
 }

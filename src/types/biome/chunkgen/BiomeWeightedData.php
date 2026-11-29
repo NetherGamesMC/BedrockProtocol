@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 final class BiomeWeightedData{
 
 	public function __construct(
@@ -28,19 +24,4 @@ final class BiomeWeightedData{
 	public function getBiome() : int{ return $this->biome; }
 
 	public function getWeight() : int{ return $this->weight; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$biome = LE::readSignedShort($in);
-		$weight = LE::readUnsignedInt($in);
-
-		return new self(
-			$biome,
-			$weight
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeSignedShort($out, $this->biome);
-		LE::writeUnsignedInt($out, $this->weight);
-	}
 }

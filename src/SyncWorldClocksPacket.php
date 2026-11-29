@@ -14,19 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\types\SyncWorldClocksAddTimeMarker;
-use pocketmine\network\mcpe\protocol\types\SyncWorldClocksInitializeRegistry;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksPayload;
-use pocketmine\network\mcpe\protocol\types\SyncWorldClocksRemoveTimeMarker;
-use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
 
+#[DescribedFields]
 class SyncWorldClocksPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SYNC_WORLD_CLOCKS_PACKET;
 
-	private SyncWorldClocksPayload $payload;
+	public SyncWorldClocksPayload $payload;
 
 	/**
 	 * @generate-create-func
@@ -38,21 +34,6 @@ class SyncWorldClocksPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getPayload() : SyncWorldClocksPayload{ return $this->payload; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->payload = match(VarInt::readUnsignedInt($in)){
-			SyncWorldClocksSyncState::ID => SyncWorldClocksSyncState::read($in),
-			SyncWorldClocksInitializeRegistry::ID => SyncWorldClocksInitializeRegistry::read($in),
-			SyncWorldClocksAddTimeMarker::ID => SyncWorldClocksAddTimeMarker::read($in),
-			SyncWorldClocksRemoveTimeMarker::ID => SyncWorldClocksRemoveTimeMarker::read($in),
-			default => throw new PacketDecodeException("Unknown SyncWorldClocks type"),
-		};
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->payload->getTypeId());
-		$this->payload->write($out);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSyncWorldClocks($this);

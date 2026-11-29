@@ -14,20 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\shape\PacketShapeData;
-use function count;
 
+#[DescribedFields]
 class PrimitiveShapesPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PRIMITIVE_SHAPES_PACKET;
 
 	/**
 	 * @var PacketShapeData[]
 	 * @phpstan-var list<PacketShapeData>
 	 */
-	private array $shapes;
+	public array $shapes;
 
 	/**
 	 * @generate-create-func
@@ -45,20 +44,6 @@ class PrimitiveShapesPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<PacketShapeData>
 	 */
 	public function getShapes() : array{ return $this->shapes; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->shapes = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->shapes[] = PacketShapeData::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->shapes));
-		foreach($this->shapes as $shape){
-			$shape->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePrimitiveShapes($this);

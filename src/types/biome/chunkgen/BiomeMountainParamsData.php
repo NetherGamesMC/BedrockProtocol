@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class BiomeMountainParamsData{
 
 	public function __construct(
@@ -41,31 +36,4 @@ final class BiomeMountainParamsData{
 	public function hasEastSlopes() : bool{ return $this->eastSlopes; }
 
 	public function hasTopSlideEnabled() : bool{ return $this->topSlideEnabled; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$steepBlock = LE::readUnsignedInt($in);
-		$northSlopes = CommonTypes::getBool($in);
-		$southSlopes = CommonTypes::getBool($in);
-		$westSlopes = CommonTypes::getBool($in);
-		$eastSlopes = CommonTypes::getBool($in);
-		$topSlideEnabled = CommonTypes::getBool($in);
-
-		return new self(
-			$steepBlock,
-			$northSlopes,
-			$southSlopes,
-			$westSlopes,
-			$eastSlopes,
-			$topSlideEnabled
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeUnsignedInt($out, $this->steepBlock);
-		CommonTypes::putBool($out, $this->northSlopes);
-		CommonTypes::putBool($out, $this->southSlopes);
-		CommonTypes::putBool($out, $this->westSlopes);
-		CommonTypes::putBool($out, $this->eastSlopes);
-		CommonTypes::putBool($out, $this->topSlideEnabled);
-	}
 }

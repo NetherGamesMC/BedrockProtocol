@@ -14,16 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use function count;
-
 final class BiomeReplacementData{
 
 	/**
-	 * @param int[] $targetBiomes
+	 *  * @param int[] $targetBiomes
+	 * @phpstan-param list<int> $targetBiomes
 	 */
 	public function __construct(
 		private int $biome,
@@ -39,34 +34,11 @@ final class BiomeReplacementData{
 
 	/**
 	 * @return int[]
+	 * @phpstan-return list<int>
 	 */
 	public function getTargetBiomes() : array{ return $this->targetBiomes; }
 
 	public function getAmount() : float{ return $this->amount; }
 
 	public function getReplacementIndex() : int{ return $this->replacementIndex; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$biome = LE::readSignedShort($in);
-		$dimension = VarInt::readSignedInt($in);
-		$targetBiomes = [];
-		$targetBiomeCount = VarInt::readUnsignedInt($in);
-		for($i = 0; $i < $targetBiomeCount; ++$i){
-			$targetBiomes[] = LE::readSignedShort($in);
-		}
-		$amount = LE::readFloat($in);
-		$replacementIndex = LE::readUnsignedInt($in);
-		return new self($biome, $dimension, $targetBiomes, $amount, $replacementIndex);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeSignedShort($out, $this->biome);
-		VarInt::writeSignedInt($out, $this->dimension);
-		VarInt::writeUnsignedInt($out, count($this->targetBiomes));
-		foreach($this->targetBiomes as $biome){
-			LE::writeSignedShort($out, $biome);
-		}
-		LE::writeFloat($out, $this->amount);
-		LE::writeUnsignedInt($out, $this->replacementIndex);
-	}
 }

@@ -14,27 +14,23 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\sound\SoundDataEvent;
 
+#[DescribedFields]
 class ClientboundUpdateSoundDataPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_UPDATE_SOUND_DATA_PACKET;
 
-	/** 1.26.40 - 1.26.50: BDS binds one event member under 7 field names (Stop to Resume) */
-	private const EVENT_COPIES = 7;
-
-	private int $serverSoundHandle;
+	public int $serverSoundHandle;
 	/** >= ProtocolInfo::PROTOCOL_1_26_40 */
-	private ?SoundDataEvent $event = null;
+	public ?SoundDataEvent $event = null;
 	/**
 	 * <= ProtocolInfo::PROTOCOL_1_26_30
 	 * The 1.26.30 layout carried a single sound event string instead of the structured event above. There is no
 	 * known mapping between the two, so each is only used for the protocols that have it.
 	 */
-	private string $soundEvent = "";
+	public string $soundEvent = "";
 
 	/**
 	 * @generate-create-func
@@ -69,35 +65,6 @@ class ClientboundUpdateSoundDataPacket extends DataPacket implements Clientbound
 
 	/** <= ProtocolInfo::PROTOCOL_1_26_30 */
 	public function getSoundEvent() : string{ return $this->soundEvent; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->serverSoundHandle = LE::readUnsignedLong($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->event = SoundDataEvent::read($in, $protocolId);
-		}elseif($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			for($i = 0; $i < self::EVENT_COPIES; ++$i){
-				$this->event = SoundDataEvent::read($in, $protocolId);
-			}
-		}else{
-			$this->soundEvent = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedLong($out, $this->serverSoundHandle);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$event = $this->event ?? throw new \InvalidArgumentException("event must be set for protocols >= 1.26.40");
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-				$event->write($out, $protocolId);
-			}else{
-				for($i = 0; $i < self::EVENT_COPIES; ++$i){
-					$event->write($out, $protocolId);
-				}
-			}
-		}else{
-			CommonTypes::putString($out, $this->soundEvent);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundUpdateSoundData($this);

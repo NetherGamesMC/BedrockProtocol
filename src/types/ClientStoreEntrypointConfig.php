@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see ServerStoreInfoPacket
  */
@@ -30,16 +26,4 @@ final class ClientStoreEntrypointConfig{
 	public function getStoreId() : string{ return $this->storeId; }
 
 	public function getStoreName() : string{ return $this->storeName; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$storeId = CommonTypes::getString($in);
-		$storeName = CommonTypes::getString($in);
-
-		return new self($storeId, $storeName);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->storeId);
-		CommonTypes::putString($out, $this->storeName);
-	}
 }

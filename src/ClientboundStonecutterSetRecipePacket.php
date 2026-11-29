@@ -14,18 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientboundStonecutterSetRecipePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_STONECUTTER_SET_RECIPE_PACKET;
 
-	private int $playerActorUniqueId;
-	private int $containerId;
-	private int $recipeIndex;
+	public int $playerActorUniqueId;
+	public int $containerId;
+	public int $recipeIndex;
 
 	/**
 	 * @generate-create-func
@@ -43,18 +41,6 @@ class ClientboundStonecutterSetRecipePacket extends DataPacket implements Client
 	public function getContainerId() : int{ return $this->containerId; }
 
 	public function getRecipeIndex() : int{ return $this->recipeIndex; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->playerActorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->containerId = Byte::readUnsigned($in);
-		$this->recipeIndex = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->playerActorUniqueId);
-		Byte::writeUnsigned($out, $this->containerId);
-		VarInt::writeSignedInt($out, $this->recipeIndex);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundStonecutterSetRecipe($this);

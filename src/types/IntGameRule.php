@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-
 final class IntGameRule extends GameRule{
 	use GetTypeIdFromConstTrait;
 
@@ -34,24 +28,5 @@ final class IntGameRule extends GameRule{
 
 	public function getValue() : int{
 		return $this->value;
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId, bool $isStartGame) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			LE::writeUnsignedInt($out, $this->value);
-		}elseif($isStartGame || $protocolId < ProtocolInfo::PROTOCOL_1_21_111){
-			VarInt::writeUnsignedInt($out, $this->value);
-		}else{
-			LE::writeUnsignedInt($out, $this->value);
-		}
-	}
-
-	public static function decode(ByteBufferReader $in, int $protocolId, bool $isPlayerModifiable, bool $isStartGame) : self{
-		$value = match(true){
-			$protocolId >= ProtocolInfo::PROTOCOL_1_26_40 => LE::readUnsignedInt($in),
-			$isStartGame || $protocolId < ProtocolInfo::PROTOCOL_1_21_111 => VarInt::readUnsignedInt($in),
-			default => LE::readUnsignedInt($in),
-		};
-		return new self($value, $isPlayerModifiable);
 	}
 }

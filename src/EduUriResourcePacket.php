@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\EducationUriResource;
 
+#[DescribedFields]
 class EduUriResourcePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::EDU_URI_RESOURCE_PACKET;
 
-	private EducationUriResource $resource;
+	public EducationUriResource $resource;
 
 	/**
 	 * @generate-create-func
@@ -33,14 +34,6 @@ class EduUriResourcePacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getResource() : EducationUriResource{ return $this->resource; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->resource = EducationUriResource::read($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		$this->resource->write($out);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleEduUriResource($this);

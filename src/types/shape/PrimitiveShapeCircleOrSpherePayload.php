@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\shape;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class PrimitiveShapeCircleOrSpherePayload extends PrimitiveShapePayload{
@@ -29,13 +26,4 @@ final class PrimitiveShapeCircleOrSpherePayload extends PrimitiveShapePayload{
 	){}
 
 	public function getSegments() : int{ return $this->segments; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$segments = Byte::readUnsigned($in);
-		return new self($segments);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		Byte::writeUnsigned($out, $this->segments);
-	}
 }

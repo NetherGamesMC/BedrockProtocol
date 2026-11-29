@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -28,12 +26,4 @@ final class LabTableCombineStackRequestAction extends ItemStackRequestAction{
 	use GetTypeIdFromConstTrait;
 
 	public const ID = ItemStackRequestActionType::LAB_TABLE_COMBINE;
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		return new self;
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		//NOOP
-	}
 }

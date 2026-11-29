@@ -14,14 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class UnlockedRecipesPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UNLOCKED_RECIPES_PACKET;
 
 	public const TYPE_EMPTY = 0;
@@ -30,13 +27,17 @@ class UnlockedRecipesPacket extends DataPacket implements ClientboundPacket{
 	public const TYPE_REMOVE = 3;
 	public const TYPE_REMOVE_ALL = 4;
 
-	private int $type;
-	/** @var string[] */
-	private array $recipes;
+	public int $type;
+	/**
+	 * @var string[]
+	 * @phpstan-var list<string>
+	 */
+	public array $recipes;
 
 	/**
 	 * @generate-create-func
 	 * @param string[] $recipes
+	 * @phpstan-param list<string> $recipes
 	 */
 	public static function create(int $type, array $recipes) : self{
 		$result = new self;
@@ -51,22 +52,6 @@ class UnlockedRecipesPacket extends DataPacket implements ClientboundPacket{
 	 * @return string[]
 	 */
 	public function getRecipes() : array{ return $this->recipes; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->type = LE::readUnsignedInt($in);
-		$this->recipes = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; $i++){
-			$this->recipes[] = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedInt($out, $this->type);
-		VarInt::writeUnsignedInt($out, count($this->recipes));
-		foreach($this->recipes as $recipe){
-			CommonTypes::putString($out, $recipe);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUnlockedRecipes($this);

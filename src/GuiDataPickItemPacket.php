@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class GuiDataPickItemPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::GUI_DATA_PICK_ITEM_PACKET;
 
 	public string $itemDescription;
@@ -35,18 +34,6 @@ class GuiDataPickItemPacket extends DataPacket implements ClientboundPacket{
 		$result->itemEffects = $itemEffects;
 		$result->hotbarSlot = $hotbarSlot;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->itemDescription = CommonTypes::getString($in);
-		$this->itemEffects = CommonTypes::getString($in);
-		$this->hotbarSlot = LE::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->itemDescription);
-		CommonTypes::putString($out, $this->itemEffects);
-		LE::writeSignedInt($out, $this->hotbarSlot);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

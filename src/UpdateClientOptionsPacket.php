@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GraphicsMode;
 
+#[DescribedFields]
 class UpdateClientOptionsPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_CLIENT_OPTIONS_PACKET;
 
-	private ?GraphicsMode $graphicsMode;
-	private ?bool $filterProfanityChange;
+	public ?GraphicsMode $graphicsMode;
+	public ?bool $filterProfanityChange;
 
 	/**
 	 * @generate-create-func
@@ -39,20 +38,6 @@ class UpdateClientOptionsPacket extends DataPacket implements ServerboundPacket{
 	public function getGraphicsMode() : ?GraphicsMode{ return $this->graphicsMode; }
 
 	public function getFilterProfanityChange() : ?bool{ return $this->filterProfanityChange; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->graphicsMode = CommonTypes::readOptional($in, fn() => GraphicsMode::fromPacket(Byte::readUnsigned($in)));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->filterProfanityChange = CommonTypes::readOptional($in, CommonTypes::getBool(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeOptional($out, $this->graphicsMode, fn(ByteBufferWriter $out, GraphicsMode $v) => Byte::writeUnsigned($out, $v->value));
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			CommonTypes::writeOptional($out, $this->filterProfanityChange, CommonTypes::putBool(...));
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateClientOptions($this);

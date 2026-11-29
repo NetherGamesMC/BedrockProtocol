@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\BE;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PlayStatusPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAY_STATUS_PACKET;
 
 	public const LOGIN_SUCCESS = 0;
@@ -43,16 +43,8 @@ class PlayStatusPacket extends DataPacket implements ClientboundPacket{
 		return $result;
 	}
 
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->status = BE::readUnsignedInt($in);
-	}
-
 	public function canBeSentBeforeLogin() : bool{
 		return true;
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		BE::writeUnsignedInt($out, $this->status);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

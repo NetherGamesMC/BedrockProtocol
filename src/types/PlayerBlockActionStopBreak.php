@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferWriter;
-
 /**
  * Legacy (< 1.26.40) representation of a STOP_BREAK block action, which carried no block info.
  *
@@ -29,9 +27,5 @@ final class PlayerBlockActionStopBreak{
 
 	public function getActionType() : int{
 		return PlayerAction::STOP_BREAK;
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		//NOOP
 	}
 }

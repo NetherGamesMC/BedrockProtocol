@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SettingsCommandPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SETTINGS_COMMAND_PACKET;
 
-	private string $command;
-	private bool $suppressOutput;
+	public string $command;
+	public bool $suppressOutput;
 
 	/**
 	 * @generate-create-func
@@ -40,16 +40,6 @@ class SettingsCommandPacket extends DataPacket implements ServerboundPacket{
 
 	public function getSuppressOutput() : bool{
 		return $this->suppressOutput;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->command = CommonTypes::getString($in);
-		$this->suppressOutput = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->command);
-		CommonTypes::putBool($out, $this->suppressOutput);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

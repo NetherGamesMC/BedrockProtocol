@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PacketViolationWarningPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PACKET_VIOLATION_WARNING_PACKET;
 
 	public const TYPE_MALFORMED = 0;
@@ -28,10 +27,10 @@ class PacketViolationWarningPacket extends DataPacket implements ServerboundPack
 	public const SEVERITY_FINAL_WARNING = 1;
 	public const SEVERITY_TERMINATING_CONNECTION = 2;
 
-	private int $type;
-	private int $severity;
-	private int $packetId;
-	private string $message;
+	public int $type;
+	public int $severity;
+	public int $packetId;
+	public string $message;
 
 	/**
 	 * @generate-create-func
@@ -52,20 +51,6 @@ class PacketViolationWarningPacket extends DataPacket implements ServerboundPack
 	public function getPacketId() : int{ return $this->packetId; }
 
 	public function getMessage() : string{ return $this->message; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->type = VarInt::readSignedInt($in);
-		$this->severity = VarInt::readSignedInt($in);
-		$this->packetId = VarInt::readSignedInt($in);
-		$this->message = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->type);
-		VarInt::writeSignedInt($out, $this->severity);
-		VarInt::writeSignedInt($out, $this->packetId);
-		CommonTypes::putString($out, $this->message);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePacketViolationWarning($this);

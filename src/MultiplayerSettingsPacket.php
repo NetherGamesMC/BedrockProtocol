@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class MultiplayerSettingsPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MULTIPLAYER_SETTINGS_PACKET;
 
 	public const ACTION_ENABLE_MULTIPLAYER = 0;
 	public const ACTION_DISABLE_MULTIPLAYER = 1;
 	public const ACTION_REFRESH_JOIN_CODE = 2;
 
-	private int $action;
+	public int $action;
 
 	/**
 	 * @generate-create-func
@@ -38,14 +38,6 @@ class MultiplayerSettingsPacket extends DataPacket implements ClientboundPacket,
 
 	public function getAction() : int{
 		return $this->action;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->action = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->action);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

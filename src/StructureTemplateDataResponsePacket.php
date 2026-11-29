@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
+#[DescribedFields]
 class StructureTemplateDataResponsePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::STRUCTURE_TEMPLATE_DATA_RESPONSE_PACKET;
 
 	public const TYPE_FAILURE = 0;
@@ -42,23 +41,6 @@ class StructureTemplateDataResponsePacket extends DataPacket implements Clientbo
 		$result->nbt = $nbt;
 		$result->responseType = $responseType;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->structureTemplateName = CommonTypes::getString($in);
-		if(CommonTypes::getBool($in)){
-			$this->nbt = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-		}
-		$this->responseType = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->structureTemplateName);
-		CommonTypes::putBool($out, $this->nbt !== null);
-		if($this->nbt !== null){
-			$out->writeByteArray($this->nbt->getEncodedNbt());
-		}
-		Byte::writeUnsigned($out, $this->responseType);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

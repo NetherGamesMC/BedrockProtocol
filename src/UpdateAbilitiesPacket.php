@@ -14,18 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
 
 /**
  * Updates player abilities and permissions, such as command permissions, flying/noclip, fly speed, walk speed etc.
  * Abilities may be layered in order to combine different ability sets into a resulting set.
  */
+#[DescribedFields]
 class UpdateAbilitiesPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_ABILITIES_PACKET;
 
-	private AbilitiesData $data;
+	public AbilitiesData $data;
 
 	/**
 	 * @generate-create-func
@@ -37,14 +38,6 @@ class UpdateAbilitiesPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getData() : AbilitiesData{ return $this->data; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->data = AbilitiesData::decode($in, $protocolId);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		$this->data->encode($out, $protocolId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateAbilities($this);

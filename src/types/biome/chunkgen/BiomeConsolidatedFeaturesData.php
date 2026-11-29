@@ -14,15 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use function count;
-
 final class BiomeConsolidatedFeaturesData{
 
 	/**
-	 * @param BiomeConsolidatedFeatureData[] $features
+	 *  * @param BiomeConsolidatedFeatureData[] $features
+	 * @phpstan-param list<BiomeConsolidatedFeatureData> $features
 	 */
 	public function __construct(
 		private array $features,
@@ -30,23 +26,7 @@ final class BiomeConsolidatedFeaturesData{
 
 	/**
 	 * @return BiomeConsolidatedFeatureData[]
+	 * @phpstan-return list<BiomeConsolidatedFeatureData>
 	 */
 	public function getFeatures() : array{ return $this->features; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$features = [];
-
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$features[] = BiomeConsolidatedFeatureData::read($in);
-		}
-
-		return new self($features);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, count($this->features));
-		foreach($this->features as $feature){
-			$feature->write($out);
-		}
-	}
 }

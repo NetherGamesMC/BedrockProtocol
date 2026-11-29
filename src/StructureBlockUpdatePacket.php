@@ -14,13 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\StructureEditorData;
 
+#[DescribedFields]
 class StructureBlockUpdatePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::STRUCTURE_BLOCK_UPDATE_PACKET;
 
 	public BlockPosition $blockPosition;
@@ -38,20 +38,6 @@ class StructureBlockUpdatePacket extends DataPacket implements ServerboundPacket
 		$result->isPowered = $isPowered;
 		$result->waterlogged = $waterlogged;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->structureEditorData = CommonTypes::getStructureEditorData($in, $protocolId);
-		$this->isPowered = CommonTypes::getBool($in);
-		$this->waterlogged = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		CommonTypes::putStructureEditorData($out, $protocolId, $this->structureEditorData);
-		CommonTypes::putBool($out, $this->isPowered);
-		CommonTypes::putBool($out, $this->waterlogged);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

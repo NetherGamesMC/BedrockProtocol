@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 final class StringMetadataProperty implements MetadataProperty{
@@ -29,14 +26,6 @@ final class StringMetadataProperty implements MetadataProperty{
 	){}
 
 	public function getValue() : string{ return $this->value; }
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(CommonTypes::getString($in));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->value);
-	}
 
 	public function equals(MetadataProperty $other) : bool{
 		return $other instanceof self and $other->value === $this->value;

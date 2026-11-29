@@ -14,14 +14,13 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
 
+#[DescribedFields]
 class StructureTemplateDataRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::STRUCTURE_TEMPLATE_DATA_REQUEST_PACKET;
 
 	public const TYPE_EXPORT_FROM_SAVE_MODE = 1;
@@ -43,20 +42,6 @@ class StructureTemplateDataRequestPacket extends DataPacket implements Serverbou
 		$result->structureSettings = $structureSettings;
 		$result->requestType = $requestType;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->structureTemplateName = CommonTypes::getString($in);
-		$this->structureBlockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->structureSettings = CommonTypes::getStructureSettings($in, $protocolId);
-		$this->requestType = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->structureTemplateName);
-		CommonTypes::putBlockPosition($out, $this->structureBlockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		CommonTypes::putStructureSettings($out, $this->structureSettings, $protocolId);
-		Byte::writeUnsigned($out, $this->requestType);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

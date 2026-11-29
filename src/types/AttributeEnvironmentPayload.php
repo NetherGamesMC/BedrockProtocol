@@ -14,26 +14,10 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-
 /**
  * @see AttributeEnvironment
  */
 abstract class AttributeEnvironmentPayload{
 
 	abstract public function getTypeId() : int;
-
-	abstract public function write(ByteBufferWriter $out) : void;
-
-	public static function read(ByteBufferReader $in) : self{
-		return match(VarInt::readUnsignedInt($in)){
-			AttributeEnvironmentConstant::ID => AttributeEnvironmentConstant::read($in),
-			AttributeEnvironmentTransition::ID => AttributeEnvironmentTransition::read($in),
-			AttributeEnvironmentNoiseTransition::ID => AttributeEnvironmentNoiseTransition::read($in),
-			default => throw new PacketDecodeException("Unknown AttributeEnvironmentPayload type"),
-		};
-	}
 }

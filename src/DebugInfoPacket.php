@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class DebugInfoPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::DEBUG_INFO_PACKET;
 
-	private int $actorUniqueId;
-	private string $data;
+	public int $actorUniqueId;
+	public string $data;
 
 	/**
 	 * @generate-create-func
@@ -37,16 +37,6 @@ class DebugInfoPacket extends DataPacket implements ClientboundPacket, Serverbou
 	public function getActorUniqueId() : int{ return $this->actorUniqueId; }
 
 	public function getData() : string{ return $this->data; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->data = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putString($out, $this->data);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleDebugInfo($this);

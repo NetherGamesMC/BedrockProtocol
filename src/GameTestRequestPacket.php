@@ -14,14 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class GameTestRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::GAME_TEST_REQUEST_PACKET;
 
 	public const ROTATION_0 = 0;
@@ -29,13 +27,13 @@ class GameTestRequestPacket extends DataPacket implements ServerboundPacket{
 	public const ROTATION_180 = 2;
 	public const ROTATION_270 = 3;
 
-	private int $maxTestsPerBatch;
-	private int $repeatCount;
-	private int $rotation;
-	private bool $stopOnFailure;
-	private BlockPosition $testPosition;
-	private int $testsPerRow;
-	private string $testName;
+	public int $maxTestsPerBatch;
+	public int $repeatCount;
+	public int $rotation;
+	public bool $stopOnFailure;
+	public BlockPosition $testPosition;
+	public int $testsPerRow;
+	public string $testName;
 
 	/**
 	 * @generate-create-func
@@ -76,26 +74,6 @@ class GameTestRequestPacket extends DataPacket implements ServerboundPacket{
 	public function getTestsPerRow() : int{ return $this->testsPerRow; }
 
 	public function getTestName() : string{ return $this->testName; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->maxTestsPerBatch = VarInt::readSignedInt($in);
-		$this->repeatCount = VarInt::readSignedInt($in);
-		$this->rotation = Byte::readUnsigned($in);
-		$this->stopOnFailure = CommonTypes::getBool($in);
-		$this->testPosition = CommonTypes::getBlockPosition($in);
-		$this->testsPerRow = VarInt::readSignedInt($in);
-		$this->testName = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->maxTestsPerBatch);
-		VarInt::writeSignedInt($out, $this->repeatCount);
-		Byte::writeUnsigned($out, $this->rotation);
-		CommonTypes::putBool($out, $this->stopOnFailure);
-		CommonTypes::putBlockPosition($out, $this->testPosition);
-		VarInt::writeSignedInt($out, $this->testsPerRow);
-		CommonTypes::putString($out, $this->testName);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleGameTestRequest($this);

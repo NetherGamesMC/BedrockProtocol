@@ -14,27 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class AnimateEntityPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ANIMATE_ENTITY_PACKET;
 
-	private string $animation;
-	private string $nextState;
-	private string $stopExpression;
-	private int $stopExpressionVersion;
-	private string $controller;
-	private float $blendOutTime;
+	public string $animation;
+	public string $nextState;
+	public string $stopExpression;
+	public int $stopExpressionVersion;
+	public string $controller;
+	public float $blendOutTime;
 	/**
 	 * @var int[]
 	 * @phpstan-var list<int>
 	 */
-	private array $actorRuntimeIds;
+	public array $actorRuntimeIds;
 
 	/**
 	 * @generate-create-func
@@ -78,32 +75,6 @@ class AnimateEntityPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<int>
 	 */
 	public function getActorRuntimeIds() : array{ return $this->actorRuntimeIds; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->animation = CommonTypes::getString($in);
-		$this->nextState = CommonTypes::getString($in);
-		$this->stopExpression = CommonTypes::getString($in);
-		$this->stopExpressionVersion = LE::readSignedInt($in);
-		$this->controller = CommonTypes::getString($in);
-		$this->blendOutTime = LE::readFloat($in);
-		$this->actorRuntimeIds = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->actorRuntimeIds[] = CommonTypes::getActorRuntimeId($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->animation);
-		CommonTypes::putString($out, $this->nextState);
-		CommonTypes::putString($out, $this->stopExpression);
-		LE::writeSignedInt($out, $this->stopExpressionVersion);
-		CommonTypes::putString($out, $this->controller);
-		LE::writeFloat($out, $this->blendOutTime);
-		VarInt::writeUnsignedInt($out, count($this->actorRuntimeIds));
-		foreach($this->actorRuntimeIds as $id){
-			CommonTypes::putActorRuntimeId($out, $id);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleAnimateEntity($this);

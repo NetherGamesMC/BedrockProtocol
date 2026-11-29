@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SetTimePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_TIME_PACKET;
 
 	public int $time;
@@ -27,14 +27,6 @@ class SetTimePacket extends DataPacket implements ClientboundPacket{
 		$result = new self;
 		$result->time = $time & 0xffffffff; //avoid overflowing the field, since the packet uses an int32
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->time = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->time);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

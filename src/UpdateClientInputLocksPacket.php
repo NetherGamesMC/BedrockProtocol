@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class UpdateClientInputLocksPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_CLIENT_INPUT_LOCKS_PACKET;
 
-	private int $flags;
-	private Vector3 $position;
+	public int $flags;
+	public Vector3 $position;
 
 	/**
 	 * @generate-create-func
@@ -39,20 +38,6 @@ class UpdateClientInputLocksPacket extends DataPacket implements ClientboundPack
 	public function getFlags() : int{ return $this->flags; }
 
 	public function getPosition() : Vector3{ return $this->position; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->flags = VarInt::readUnsignedInt($in);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_0){
-			$this->position = CommonTypes::getVector3($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->flags);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_0){
-			CommonTypes::putVector3($out, $this->position);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateClientInputLocks($this);

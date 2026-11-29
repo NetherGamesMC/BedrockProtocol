@@ -14,21 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\ItemStackRequest;
-use function count;
 
+#[DescribedFields]
 class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ITEM_STACK_REQUEST_PACKET;
 
-	/** @var ItemStackRequest[] */
-	private array $requests;
+	/**
+	 * @var ItemStackRequest[]
+	 * @phpstan-var list<ItemStackRequest>
+	 */
+	public array $requests;
 
 	/**
 	 * @generate-create-func
 	 * @param ItemStackRequest[] $requests
+	 * @phpstan-param list<ItemStackRequest> $requests
 	 */
 	public static function create(array $requests) : self{
 		$result = new self;
@@ -36,22 +39,11 @@ class ItemStackRequestPacket extends DataPacket implements ServerboundPacket{
 		return $result;
 	}
 
-	/** @return ItemStackRequest[] */
+	/**
+	 * @return ItemStackRequest[]
+	 * @phpstan-return list<ItemStackRequest>
+	 */
 	public function getRequests() : array{ return $this->requests; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->requests = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->requests[] = ItemStackRequest::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->requests));
-		foreach($this->requests as $request){
-			$request->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleItemStackRequest($this);

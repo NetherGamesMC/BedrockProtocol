@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * Legacy (< 1.26.40) representation of a block action carrying block info.
  *
@@ -48,17 +43,6 @@ final class PlayerBlockActionWithBlockInfo{
 	public function getBlockPosition() : BlockPosition{ return $this->blockPosition; }
 
 	public function getFace() : int{ return $this->face; }
-
-	public static function read(ByteBufferReader $in, int $actionType) : self{
-		$blockPosition = CommonTypes::getBlockPosition($in);
-		$face = VarInt::readSignedInt($in);
-		return new self($actionType, $blockPosition, $face);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition);
-		VarInt::writeSignedInt($out, $this->face);
-	}
 
 	public static function isValidActionType(int $actionType) : bool{
 		return match($actionType){

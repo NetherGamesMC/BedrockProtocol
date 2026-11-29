@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use function count;
-
 final class SerializableVoxelShape{
 
 	/**
@@ -56,49 +50,4 @@ final class SerializableVoxelShape{
 	 * @phpstan-return list<float>
 	 */
 	public function getZCoordinates() : array{ return $this->zCoordinates; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$cells = SerializableVoxelCells::read($in);
-
-		$xCoordinates = [];
-		for($i = 0, $xCoordinatesCount = VarInt::readUnsignedInt($in); $i < $xCoordinatesCount; ++$i){
-			$xCoordinates[] = LE::readFloat($in);
-		}
-
-		$yCoordinates = [];
-		for($i = 0, $yCoordinatesCount = VarInt::readUnsignedInt($in); $i < $yCoordinatesCount; ++$i){
-			$yCoordinates[] = LE::readFloat($in);
-		}
-
-		$zCoordinates = [];
-		for($i = 0, $zCoordinatesCount = VarInt::readUnsignedInt($in); $i < $zCoordinatesCount; ++$i){
-			$zCoordinates[] = LE::readFloat($in);
-		}
-
-		return new self(
-			$cells,
-			$xCoordinates,
-			$yCoordinates,
-			$zCoordinates
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		$this->cells->write($out);
-
-		VarInt::writeUnsignedInt($out, count($this->xCoordinates));
-		foreach($this->xCoordinates as $value){
-			LE::writeFloat($out, $value);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->yCoordinates));
-		foreach($this->yCoordinates as $value){
-			LE::writeFloat($out, $value);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->zCoordinates));
-		foreach($this->zCoordinates as $value){
-			LE::writeFloat($out, $value);
-		}
-	}
 }

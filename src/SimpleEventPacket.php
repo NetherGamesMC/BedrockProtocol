@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SimpleEventPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SIMPLE_EVENT_PACKET;
 
 	public const TYPE_ENABLE_COMMANDS = 1;
@@ -34,14 +34,6 @@ class SimpleEventPacket extends DataPacket implements ClientboundPacket, Serverb
 		$result = new self;
 		$result->eventType = $eventType;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->eventType = LE::readUnsignedShort($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedShort($out, $this->eventType);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

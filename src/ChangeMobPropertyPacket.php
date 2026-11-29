@@ -14,25 +14,23 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * This appears to be some kind of debug packet. Does nothing in release mode.
  * I have no words for the structure of this packet ...
  */
+#[DescribedFields]
 class ChangeMobPropertyPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CHANGE_MOB_PROPERTY_PACKET;
 
-	private int $actorUniqueId;
-	private string $propertyName;
-	private bool $boolValue;
-	private string $stringValue;
-	private int $intValue;
-	private float $floatValue;
+	public int $actorUniqueId;
+	public string $propertyName;
+	public bool $boolValue;
+	public string $stringValue;
+	public int $intValue;
+	public float $floatValue;
 
 	/**
 	 * @generate-create-func
@@ -75,24 +73,6 @@ class ChangeMobPropertyPacket extends DataPacket implements ServerboundPacket{
 	public function getIntValue() : int{ return $this->intValue; }
 
 	public function getFloatValue() : float{ return $this->floatValue; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->propertyName = CommonTypes::getString($in);
-		$this->boolValue = CommonTypes::getBool($in);
-		$this->stringValue = CommonTypes::getString($in);
-		$this->intValue = VarInt::readSignedInt($in);
-		$this->floatValue = LE::readFloat($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putString($out, $this->propertyName);
-		CommonTypes::putBool($out, $this->boolValue);
-		CommonTypes::putString($out, $this->stringValue);
-		VarInt::writeSignedInt($out, $this->intValue);
-		LE::writeFloat($out, $this->floatValue);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleChangeMobProperty($this);

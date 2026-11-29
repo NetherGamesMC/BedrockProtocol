@@ -14,25 +14,27 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Sets the message shown on the death screen underneath "You died!"
  */
+#[DescribedFields]
 class DeathInfoPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::DEATH_INFO_PACKET;
 
-	private string $messageTranslationKey;
-	/** @var string[] */
-	private array $messageParameters;
+	public string $messageTranslationKey;
+	/**
+	 * @var string[]
+	 * @phpstan-var list<string>
+	 */
+	public array $messageParameters;
 
 	/**
 	 * @generate-create-func
 	 * @param string[] $messageParameters
+	 * @phpstan-param list<string> $messageParameters
 	 */
 	public static function create(string $messageTranslationKey, array $messageParameters) : self{
 		$result = new self;
@@ -45,24 +47,6 @@ class DeathInfoPacket extends DataPacket implements ClientboundPacket{
 
 	/** @return string[] */
 	public function getMessageParameters() : array{ return $this->messageParameters; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->messageTranslationKey = CommonTypes::getString($in);
-
-		$this->messageParameters = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; $i++){
-			$this->messageParameters[] = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->messageTranslationKey);
-
-		VarInt::writeUnsignedInt($out, count($this->messageParameters));
-		foreach($this->messageParameters as $parameter){
-			CommonTypes::putString($out, $parameter);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleDeathInfo($this);

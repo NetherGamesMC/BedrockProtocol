@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class FeatureRegistryPacketEntry{
 
 	public function __construct(
@@ -28,16 +24,4 @@ final class FeatureRegistryPacketEntry{
 	public function getFeatureName() : string{ return $this->featureName; }
 
 	public function getFeatureJson() : string{ return $this->featureJson; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$featureName = CommonTypes::getString($in);
-		$featureJson = CommonTypes::getString($in);
-
-		return new self($featureName, $featureJson);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->featureName);
-		CommonTypes::putString($out, $this->featureJson);
-	}
 }

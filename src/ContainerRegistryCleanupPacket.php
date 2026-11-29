@@ -14,21 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\FullContainerName;
-use function count;
 
+#[DescribedFields]
 class ContainerRegistryCleanupPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CONTAINER_REGISTRY_CLEANUP_PACKET;
 
-	/** @var FullContainerName[] */
-	private array $removedContainers;
+	/**
+	 * @var FullContainerName[]
+	 * @phpstan-var list<FullContainerName>
+	 */
+	public array $removedContainers;
 
 	/**
 	 * @generate-create-func
 	 * @param FullContainerName[] $removedContainers
+	 * @phpstan-param list<FullContainerName> $removedContainers
 	 */
 	public static function create(array $removedContainers) : self{
 		$result = new self;
@@ -40,20 +43,6 @@ class ContainerRegistryCleanupPacket extends DataPacket implements ClientboundPa
 	 * @return FullContainerName[]
 	 */
 	public function getRemovedContainers() : array{ return $this->removedContainers; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->removedContainers = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->removedContainers[] = FullContainerName::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->removedContainers));
-		foreach($this->removedContainers as $container){
-			$container->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleContainerRegistryCleanup($this);

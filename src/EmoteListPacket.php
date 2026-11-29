@@ -14,23 +14,25 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use Ramsey\Uuid\UuidInterface;
-use function count;
 
+#[DescribedFields]
 class EmoteListPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::EMOTE_LIST_PACKET;
 
-	private int $playerActorRuntimeId;
-	/** @var UuidInterface[] */
-	private array $emoteIds;
+	public int $playerActorRuntimeId;
+	/**
+	 * @var UuidInterface[]
+	 * @phpstan-var list<UuidInterface>
+	 */
+	public array $emoteIds;
 
 	/**
 	 * @generate-create-func
 	 * @param UuidInterface[] $emoteIds
+	 * @phpstan-param list<UuidInterface> $emoteIds
 	 */
 	public static function create(int $playerActorRuntimeId, array $emoteIds) : self{
 		$result = new self;
@@ -43,22 +45,6 @@ class EmoteListPacket extends DataPacket implements ClientboundPacket, Serverbou
 
 	/** @return UuidInterface[] */
 	public function getEmoteIds() : array{ return $this->emoteIds; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->playerActorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->emoteIds = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->emoteIds[] = CommonTypes::getUUID($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->playerActorRuntimeId);
-		VarInt::writeUnsignedInt($out, count($this->emoteIds));
-		foreach($this->emoteIds as $emoteId){
-			CommonTypes::putUUID($out, $emoteId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleEmoteList($this);

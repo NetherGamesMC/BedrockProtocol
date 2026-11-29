@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CodeBuilderPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CODE_BUILDER_PACKET;
 
-	private string $url;
-	private bool $openCodeBuilder;
+	public string $url;
+	public bool $openCodeBuilder;
 
 	/**
 	 * @generate-create-func
@@ -40,16 +40,6 @@ class CodeBuilderPacket extends DataPacket implements ClientboundPacket{
 
 	public function openCodeBuilder() : bool{
 		return $this->openCodeBuilder;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->url = CommonTypes::getString($in);
-		$this->openCodeBuilder = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->url);
-		CommonTypes::putBool($out, $this->openCodeBuilder);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

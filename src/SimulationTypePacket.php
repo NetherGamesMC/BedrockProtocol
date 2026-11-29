@@ -14,18 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SimulationTypePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SIMULATION_TYPE_PACKET;
 
 	public const GAME = 0;
 	public const EDITOR = 1;
 	public const TEST = 2;
 
-	private int $type;
+	public int $type;
 
 	/**
 	 * @generate-create-func
@@ -37,14 +37,6 @@ class SimulationTypePacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getType() : int{ return $this->type; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->type = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->type);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSimulationType($this);

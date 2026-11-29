@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ControlScheme;
 
+#[DescribedFields]
 class ClientboundControlSchemeSetPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_CONTROL_SCHEME_SET_PACKET;
 
-	private ControlScheme $scheme;
+	public ControlScheme $scheme;
 
 	/**
 	 * @generate-create-func
@@ -34,14 +34,6 @@ class ClientboundControlSchemeSetPacket extends DataPacket implements Clientboun
 	}
 
 	public function getScheme() : ControlScheme{ return $this->scheme; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->scheme = ControlScheme::fromPacket(Byte::readUnsigned($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->scheme->value);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundControlSchemeSet($this);

@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 
+#[DescribedFields]
 class CommandRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::COMMAND_REQUEST_PACKET;
 
 	public string $command;
@@ -40,28 +39,6 @@ class CommandRequestPacket extends DataPacket implements ServerboundPacket{
 		$result->version = $version;
 		$result->oldVersion = $oldVersion;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->command = CommonTypes::getString($in);
-		$this->originData = CommonTypes::getCommandOriginData($in, $protocolId);
-		$this->isInternal = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			$this->version = CommonTypes::getString($in);
-		}else{
-			$this->oldVersion = VarInt::readSignedInt($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->command);
-		CommonTypes::putCommandOriginData($out, $this->originData, $protocolId);
-		CommonTypes::putBool($out, $this->isInternal);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			CommonTypes::putString($out, $this->version);
-		}else{
-			VarInt::writeSignedInt($out, $this->oldVersion);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

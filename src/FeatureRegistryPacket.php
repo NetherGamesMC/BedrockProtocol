@@ -14,24 +14,27 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\FeatureRegistryPacketEntry;
-use function count;
 
 /**
  * Syncs world generator settings from server to client, for client-sided chunk generation.
  */
+#[DescribedFields]
 class FeatureRegistryPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::FEATURE_REGISTRY_PACKET;
 
-	/** @var FeatureRegistryPacketEntry[] */
-	private array $entries;
+	/**
+	 * @var FeatureRegistryPacketEntry[]
+	 * @phpstan-var list<FeatureRegistryPacketEntry>
+	 */
+	public array $entries;
 
 	/**
 	 * @generate-create-func
 	 * @param FeatureRegistryPacketEntry[] $entries
+	 * @phpstan-param list<FeatureRegistryPacketEntry> $entries
 	 */
 	public static function create(array $entries) : self{
 		$result = new self;
@@ -41,19 +44,6 @@ class FeatureRegistryPacket extends DataPacket implements ClientboundPacket{
 
 	/** @return FeatureRegistryPacketEntry[] */
 	public function getEntries() : array{ return $this->entries; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		for($this->entries = [], $i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; $i++){
-			$this->entries[] = FeatureRegistryPacketEntry::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->entries));
-		foreach($this->entries as $entry){
-			$entry->write($out);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleFeatureRegistry($this);

@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -41,15 +37,4 @@ final class CraftRecipeOptionalStackRequestAction extends ItemStackRequestAction
 	public function getRecipeId() : int{ return $this->recipeId; }
 
 	public function getFilterStringIndex() : int{ return $this->filterStringIndex; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$recipeId = CommonTypes::readRecipeNetId($in);
-		$filterStringIndex = LE::readSignedInt($in);
-		return new self($recipeId, $filterStringIndex);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeRecipeNetId($out, $this->recipeId);
-		LE::writeSignedInt($out, $this->filterStringIndex);
-	}
 }

@@ -14,19 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\MovementEffectType;
 
+#[DescribedFields]
 class MovementEffectPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOVEMENT_EFFECT_PACKET;
 
-	private int $actorRuntimeId;
-	private MovementEffectType $effectType;
-	private int $duration;
-	private int $tick;
+	public int $actorRuntimeId;
+	public MovementEffectType $effectType;
+	public int $duration;
+	public int $tick;
 
 	/**
 	 * @generate-create-func
@@ -47,20 +46,6 @@ class MovementEffectPacket extends DataPacket implements ClientboundPacket{
 	public function getDuration() : int{ return $this->duration; }
 
 	public function getTick() : int{ return $this->tick; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->effectType = MovementEffectType::fromPacket(VarInt::readUnsignedInt($in));
-		$this->duration = VarInt::readUnsignedInt($in);
-		$this->tick = VarInt::readUnsignedLong($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		VarInt::writeUnsignedInt($out, $this->effectType->value);
-		VarInt::writeUnsignedInt($out, $this->duration);
-		VarInt::writeUnsignedLong($out, $this->tick);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleMovementEffect($this);

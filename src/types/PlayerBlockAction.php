@@ -14,13 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * This is used for PlayerAuthInput packet when the flags include PERFORM_BLOCK_ACTIONS
  */
@@ -54,29 +47,6 @@ final class PlayerBlockAction{
 	 * For STOP_BREAK actions decoded from protocols older than 1.26.40, this is always 0.
 	 */
 	public function getFace() : int{ return $this->face; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$actionType = VarInt::readSignedInt($in);
-		if(!self::isValidActionType($actionType)){
-			//make sure we throw the correct exception type
-			throw new PacketDecodeException("Invalid action type for " . self::class);
-		}
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_30 && $actionType === PlayerAction::STOP_BREAK){
-			return self::stopBreak();
-		}
-		$blockPosition = CommonTypes::getBlockPosition($in);
-		$face = VarInt::readSignedInt($in);
-		return new self($actionType, $blockPosition, $face);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->actionType);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_30 && $this->actionType === PlayerAction::STOP_BREAK){
-			return;
-		}
-		CommonTypes::putBlockPosition($out, $this->blockPosition);
-		VarInt::writeSignedInt($out, $this->face);
-	}
 
 	public static function isValidActionType(int $actionType) : bool{
 		return match($actionType){

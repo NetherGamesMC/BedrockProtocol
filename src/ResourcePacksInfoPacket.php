@@ -14,17 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\BehaviorPackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackInfoEntry;
 use Ramsey\Uuid\UuidInterface;
-use function count;
 
+#[DescribedFields]
 class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::RESOURCE_PACKS_INFO_PACKET;
 
 	/**
@@ -32,7 +29,10 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-var list<ResourcePackInfoEntry>
 	 */
 	public array $resourcePackEntries = [];
-	/** @var BehaviorPackInfoEntry[] */
+	/**
+	 * @var BehaviorPackInfoEntry[]
+	 * @phpstan-var list<BehaviorPackInfoEntry>
+	 */
 	public array $behaviorPackEntries = [];
 	public bool $mustAccept = false; //if true, forces client to choose between accepting packs or being disconnected
 	public bool $hasAddons = false;
@@ -43,9 +43,9 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-var array<string, string>
 	 */
 	public array $cdnUrls = [];
-	private UuidInterface $worldTemplateId;
-	private string $worldTemplateVersion;
-	private bool $forceDisableVibrantVisuals;
+	public UuidInterface $worldTemplateId;
+	public string $worldTemplateVersion;
+	public bool $forceDisableVibrantVisuals;
 
 	/**
 	 * @generate-create-func
@@ -53,6 +53,7 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 	 * @param BehaviorPackInfoEntry[] $behaviorPackEntries
 	 * @param string[]                $cdnUrls
 	 * @phpstan-param list<ResourcePackInfoEntry> $resourcePackEntries
+	 * @phpstan-param list<BehaviorPackInfoEntry> $behaviorPackEntries
 	 * @phpstan-param array<string, string>       $cdnUrls
 	 */
 	public static function create(
@@ -89,84 +90,6 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 	public function isForceDisablingVibrantVisuals() : bool{ return $this->forceDisableVibrantVisuals; }
 
 	public function isForceDisableVibrantVisuals() : bool{ return $this->forceDisableVibrantVisuals; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->mustAccept = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			$this->hasAddons = CommonTypes::getBool($in);
-		}
-		$this->hasScripts = CommonTypes::getBool($in);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->forceServerPacks = CommonTypes::getBool($in);
-			$behaviorPackCount = LE::readUnsignedShort($in);
-			while($behaviorPackCount-- > 0){
-				$this->behaviorPackEntries[] = BehaviorPackInfoEntry::read($in, $protocolId);
-			}
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_90){
-				$this->forceDisableVibrantVisuals = CommonTypes::getBool($in);
-			}
-			$this->worldTemplateId = CommonTypes::getUUID($in);
-			$this->worldTemplateVersion = CommonTypes::getString($in);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->resourcePackEntries = CommonTypes::readList($in, static fn(ByteBufferReader $in) => ResourcePackInfoEntry::read($in, $protocolId));
-		}else{
-			$this->resourcePackEntries = [];
-			$resourcePackCount = LE::readUnsignedShort($in);
-			while($resourcePackCount-- > 0){
-				$this->resourcePackEntries[] = ResourcePackInfoEntry::read($in, $protocolId);
-			}
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_30 && $protocolId < ProtocolInfo::PROTOCOL_1_21_40){
-			$this->cdnUrls = [];
-			for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; $i++){
-				$packId = CommonTypes::getString($in);
-				$cdnUrl = CommonTypes::getString($in);
-				$this->cdnUrls[$packId] = $cdnUrl;
-			}
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->mustAccept);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			CommonTypes::putBool($out, $this->hasAddons);
-		}
-		CommonTypes::putBool($out, $this->hasScripts);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_21_20){
-			CommonTypes::putBool($out, $this->forceServerPacks);
-			LE::writeUnsignedShort($out, count($this->behaviorPackEntries));
-			foreach($this->behaviorPackEntries as $entry){
-				$entry->write($out, $protocolId);
-			}
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_50){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_90){
-				CommonTypes::putBool($out, $this->forceDisableVibrantVisuals);
-			}
-			CommonTypes::putUUID($out, $this->worldTemplateId);
-			CommonTypes::putString($out, $this->worldTemplateVersion);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			CommonTypes::writeList($out, $this->resourcePackEntries, static fn(ByteBufferWriter $out, ResourcePackInfoEntry $entry) => $entry->write($out, $protocolId));
-		}else{
-			LE::writeUnsignedShort($out, count($this->resourcePackEntries));
-			foreach($this->resourcePackEntries as $entry){
-				$entry->write($out, $protocolId);
-			}
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_30 && $protocolId < ProtocolInfo::PROTOCOL_1_21_40){
-			VarInt::writeUnsignedInt($out, count($this->cdnUrls));
-			foreach($this->cdnUrls as $packId => $cdnUrl){
-				CommonTypes::putString($out, $packId);
-				CommonTypes::putString($out, $cdnUrl);
-			}
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleResourcePacksInfo($this);

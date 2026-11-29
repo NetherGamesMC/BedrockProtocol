@@ -14,19 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\MatchmakingState;
 use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
 
+#[DescribedFields]
 class ClientboundMatchmakingStatePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_MATCHMAKING_STATE_PACKET;
 
-	private MatchmakingState $state;
-	private string $destinationName;
-	private ?MatchmakingStateOptions $options;
+	public MatchmakingState $state;
+	public string $destinationName;
+	public ?MatchmakingStateOptions $options;
 
 	/**
 	 * @generate-create-func
@@ -49,18 +48,6 @@ class ClientboundMatchmakingStatePacket extends DataPacket implements Clientboun
 
 	public function getOptions() : ?MatchmakingStateOptions{
 		return $this->options;
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->state->toOrdinal());
-		CommonTypes::putString($out, $this->destinationName);
-		CommonTypes::writeOptional($out, $this->options, static fn(ByteBufferWriter $out, MatchmakingStateOptions $options) => $options->write($out));
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->state = MatchmakingState::fromOrdinal(Byte::readUnsigned($in));
-		$this->destinationName = CommonTypes::getString($in);
-		$this->options = CommonTypes::readOptional($in, MatchmakingStateOptions::read(...));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class StopSoundPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::STOP_SOUND_PACKET;
 
 	public string $soundName;
@@ -34,22 +34,6 @@ class StopSoundPacket extends DataPacket implements ClientboundPacket{
 		$result->stopAll = $stopAll;
 		$result->stopLegacyMusic = $stopLegacyMusic;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->soundName = CommonTypes::getString($in);
-		$this->stopAll = CommonTypes::getBool($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$this->stopLegacyMusic = CommonTypes::getBool($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->soundName);
-		CommonTypes::putBool($out, $this->stopAll);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			CommonTypes::putBool($out, $this->stopLegacyMusic);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,28 +14,25 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector2;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CorrectPlayerMovePredictionPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CORRECT_PLAYER_MOVE_PREDICTION_PACKET;
 
 	public const PREDICTION_TYPE_PLAYER = 0;
 	public const PREDICTION_TYPE_VEHICLE = 1;
 
-	private Vector3 $position;
-	private Vector3 $delta;
-	private bool $onGround;
-	private int $tick;
-	private int $predictionType;
-	private Vector2 $vehicleRotation;
-	private ?float $vehicleAngularVelocity;
+	public Vector3 $position;
+	public Vector3 $delta;
+	public bool $onGround;
+	public int $tick;
+	public int $predictionType;
+	public Vector2 $vehicleRotation;
+	public ?float $vehicleAngularVelocity;
 
 	/**
 	 * @generate-create-func
@@ -73,46 +70,6 @@ class CorrectPlayerMovePredictionPacket extends DataPacket implements Clientboun
 	public function getVehicleRotation() : Vector2{ return $this->vehicleRotation; }
 
 	public function getVehicleAngularVelocity() : ?float{ return $this->vehicleAngularVelocity; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_80){
-			$this->predictionType = Byte::readUnsigned($in);
-		}
-		$this->position = CommonTypes::getVector3($in);
-		$this->delta = CommonTypes::getVector3($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_80 && ($this->predictionType === self::PREDICTION_TYPE_VEHICLE || $protocolId >= ProtocolInfo::PROTOCOL_1_21_100)){
-			$this->vehicleRotation = new Vector2(LE::readFloat($in), LE::readFloat($in));
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				$this->vehicleAngularVelocity = CommonTypes::readOptional($in, LE::readFloat(...));
-			}
-		}
-		$this->onGround = CommonTypes::getBool($in);
-		$this->tick = VarInt::readUnsignedLong($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_60 && $protocolId < ProtocolInfo::PROTOCOL_1_20_80){
-			$this->predictionType = Byte::readUnsigned($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_80){
-			Byte::writeUnsigned($out, $this->predictionType);
-		}
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putVector3($out, $this->delta);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_80 && ($this->predictionType === self::PREDICTION_TYPE_VEHICLE || $protocolId >= ProtocolInfo::PROTOCOL_1_21_100)){
-			LE::writeFloat($out, $this->vehicleRotation->getX());
-			LE::writeFloat($out, $this->vehicleRotation->getY());
-
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-				CommonTypes::writeOptional($out, $this->vehicleAngularVelocity, LE::writeFloat(...));
-			}
-		}
-		CommonTypes::putBool($out, $this->onGround);
-		VarInt::writeUnsignedLong($out, $this->tick);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_60 && $protocolId < ProtocolInfo::PROTOCOL_1_20_80){
-			Byte::writeUnsigned($out, $this->predictionType);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCorrectPlayerMovePrediction($this);

@@ -14,14 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\DataDecodeException;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class MoveActorDeltaPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOVE_ACTOR_DELTA_PACKET;
 
 	/** Legacy (<= 1.26.30) wire flags. From 1.26.40, these are represented by optionals and bools. */
@@ -100,110 +97,6 @@ class MoveActorDeltaPacket extends DataPacket implements ClientboundPacket{
 			($this->onGround ? self::FLAG_GROUND : 0) |
 			($this->teleport ? self::FLAG_TELEPORT : 0) |
 			($this->forceMoveLocalEntity ? self::FLAG_FORCE_MOVE_LOCAL_ENTITY : 0);
-	}
-
-	/** @throws DataDecodeException */
-	private function maybeReadCoord(ByteBufferReader $in) : ?float{
-		return CommonTypes::readOptional($in, LE::readFloat(...));
-	}
-
-	/** @throws DataDecodeException */
-	private function maybeReadRotation(ByteBufferReader $in) : ?float{
-		return CommonTypes::readOptional($in, CommonTypes::getRotationByte(...));
-	}
-
-	/** @throws DataDecodeException */
-	private static function legacyMaybeReadCoord(int $flags, int $flag, ByteBufferReader $in) : ?float{
-		if(($flags & $flag) !== 0){
-			return LE::readFloat($in);
-		}
-		return null;
-	}
-
-	/** @throws DataDecodeException */
-	private static function legacyMaybeReadRotation(int $flags, int $flag, ByteBufferReader $in) : ?float{
-		if(($flags & $flag) !== 0){
-			return CommonTypes::getRotationByte($in);
-		}
-		return null;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->xPos = $this->maybeReadCoord($in);
-			$this->yPos = $this->maybeReadCoord($in);
-			$this->zPos = $this->maybeReadCoord($in);
-			$this->pitch = $this->maybeReadRotation($in);
-			$this->yaw = $this->maybeReadRotation($in);
-			$this->headYaw = $this->maybeReadRotation($in);
-			$this->onGround = CommonTypes::getBool($in);
-			$this->teleport = CommonTypes::getBool($in);
-			$this->forceMoveLocalEntity = CommonTypes::getBool($in);
-			$this->forceCompletion = CommonTypes::getBool($in);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-				$this->ticks = VarInt::readUnsignedLong($in);
-			}
-		}else{
-			$flags = LE::readUnsignedShort($in);
-			$this->xPos = self::legacyMaybeReadCoord($flags, self::FLAG_HAS_X, $in);
-			$this->yPos = self::legacyMaybeReadCoord($flags, self::FLAG_HAS_Y, $in);
-			$this->zPos = self::legacyMaybeReadCoord($flags, self::FLAG_HAS_Z, $in);
-			$this->pitch = self::legacyMaybeReadRotation($flags, self::FLAG_HAS_PITCH, $in);
-			$this->yaw = self::legacyMaybeReadRotation($flags, self::FLAG_HAS_YAW, $in);
-			$this->headYaw = self::legacyMaybeReadRotation($flags, self::FLAG_HAS_HEAD_YAW, $in);
-			$this->onGround = ($flags & self::FLAG_GROUND) !== 0;
-			$this->teleport = ($flags & self::FLAG_TELEPORT) !== 0;
-			$this->forceMoveLocalEntity = ($flags & self::FLAG_FORCE_MOVE_LOCAL_ENTITY) !== 0;
-			$this->forceCompletion = false;
-		}
-	}
-
-	private function maybeWriteCoord(?float $val, ByteBufferWriter $out) : void{
-		CommonTypes::writeOptional($out, $val, LE::writeFloat(...));
-	}
-
-	private function maybeWriteRotation(?float $val, ByteBufferWriter $out) : void{
-		CommonTypes::writeOptional($out, $val, CommonTypes::putRotationByte(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->maybeWriteCoord($this->xPos, $out);
-			$this->maybeWriteCoord($this->yPos, $out);
-			$this->maybeWriteCoord($this->zPos, $out);
-			$this->maybeWriteRotation($this->pitch, $out);
-			$this->maybeWriteRotation($this->yaw, $out);
-			$this->maybeWriteRotation($this->headYaw, $out);
-			CommonTypes::putBool($out, $this->onGround);
-			CommonTypes::putBool($out, $this->teleport);
-			CommonTypes::putBool($out, $this->forceMoveLocalEntity);
-			CommonTypes::putBool($out, $this->forceCompletion);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-				VarInt::writeUnsignedLong($out, $this->ticks);
-			}
-		}else{
-			LE::writeUnsignedShort($out, $this->getLegacyFlags());
-			if($this->xPos !== null){
-				LE::writeFloat($out, $this->xPos);
-			}
-			if($this->yPos !== null){
-				LE::writeFloat($out, $this->yPos);
-			}
-			if($this->zPos !== null){
-				LE::writeFloat($out, $this->zPos);
-			}
-			if($this->pitch !== null){
-				CommonTypes::putRotationByte($out, $this->pitch);
-			}
-			if($this->yaw !== null){
-				CommonTypes::putRotationByte($out, $this->yaw);
-			}
-			if($this->headYaw !== null){
-				CommonTypes::putRotationByte($out, $this->headYaw);
-			}
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

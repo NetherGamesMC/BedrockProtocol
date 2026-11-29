@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PositionTrackingDBClientRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::POSITION_TRACKING_DB_CLIENT_REQUEST_PACKET;
 
 	public const ACTION_QUERY = 0;
 
-	private int $action;
-	private int $trackingId;
+	public int $action;
+	public int $trackingId;
 
 	/**
 	 * @generate-create-func
@@ -40,16 +39,6 @@ class PositionTrackingDBClientRequestPacket extends DataPacket implements Server
 	public function getAction() : int{ return $this->action; }
 
 	public function getTrackingId() : int{ return $this->trackingId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->action = Byte::readUnsigned($in);
-		$this->trackingId = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->action);
-		VarInt::writeSignedInt($out, $this->trackingId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePositionTrackingDBClientRequest($this);

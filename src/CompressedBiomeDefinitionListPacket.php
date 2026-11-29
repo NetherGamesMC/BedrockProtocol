@@ -14,9 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * One of the most cursed packets to ever exist in Minecraft Bedrock Edition.
@@ -28,10 +26,12 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
  * The data is compressed with a cursed home-brewed compression format, and it's a miracle it even works.
  * Hopefully this packet gets removed before I have to implement it...
  */
+#[DescribedFields]
 class CompressedBiomeDefinitionListPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::COMPRESSED_BIOME_DEFINITION_LIST_PACKET;
 
-	private string $payload;
+	public string $payload;
 
 	/**
 	 * @generate-create-func
@@ -43,14 +43,6 @@ class CompressedBiomeDefinitionListPacket extends DataPacket implements Clientbo
 	}
 
 	public function getPayload() : string{ return $this->payload; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->payload = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->payload);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCompressedBiomeDefinitionList($this);

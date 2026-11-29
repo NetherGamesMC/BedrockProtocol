@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -38,19 +33,4 @@ final class CreativeCreateStackRequestAction extends ItemStackRequestAction{
 	public function getCreativeItemId() : int{ return $this->creativeItemId; }
 
 	public function getRepetitions() : int{ return $this->repetitions; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$creativeItemId = CommonTypes::readCreativeItemNetId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			$repetitions = Byte::readUnsigned($in);
-		}
-		return new self($creativeItemId, $repetitions ?? 0);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeCreativeItemNetId($out, $this->creativeItemId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_20){
-			Byte::writeUnsigned($out, $this->repetitions);
-		}
-	}
 }

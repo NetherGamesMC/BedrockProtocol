@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ClientStoreEntrypointConfig;
 
+#[DescribedFields]
 class ServerStoreInfoPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVER_STORE_INFO_PACKET;
 
-	private ?ClientStoreEntrypointConfig $clientStoreEntrypointConfig;
+	public ?ClientStoreEntrypointConfig $clientStoreEntrypointConfig;
 
 	/**
 	 * @generate-create-func
@@ -34,14 +34,6 @@ class ServerStoreInfoPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getClientStoreEntrypointConfig() : ?ClientStoreEntrypointConfig{ return $this->clientStoreEntrypointConfig; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->clientStoreEntrypointConfig = CommonTypes::readOptional($in, ClientStoreEntrypointConfig::read(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeOptional($out, $this->clientStoreEntrypointConfig, fn(ByteBufferWriter $out, ClientStoreEntrypointConfig $v) => $v->write($out));
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerStoreInfo($this);

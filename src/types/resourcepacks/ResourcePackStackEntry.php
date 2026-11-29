@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\resourcepacks;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 class ResourcePackStackEntry{
 	public function __construct(
 		private string $packId,
@@ -35,18 +31,5 @@ class ResourcePackStackEntry{
 
 	public function getSubPackName() : string{
 		return $this->subPackName;
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->packId);
-		CommonTypes::putString($out, $this->version);
-		CommonTypes::putString($out, $this->subPackName);
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		$packId = CommonTypes::getString($in);
-		$version = CommonTypes::getString($in);
-		$subPackName = CommonTypes::getString($in);
-		return new self($packId, $version, $subPackName);
 	}
 }

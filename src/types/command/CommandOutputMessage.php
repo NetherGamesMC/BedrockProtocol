@@ -18,7 +18,9 @@ class CommandOutputMessage{
 
 	public bool $isInternal;
 	public string $messageId;
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 * @phpstan-var list<string>
+	 */
 	public array $parameters = [];
-
 }

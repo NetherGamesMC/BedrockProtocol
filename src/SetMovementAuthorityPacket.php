@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\ServerAuthMovementMode;
 
+#[DescribedFields]
 class SetMovementAuthorityPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_MOVEMENT_AUTHORITY_PACKET;
 
-	private ServerAuthMovementMode $mode;
+	public ServerAuthMovementMode $mode;
 
 	/**
 	 * @generate-create-func
@@ -34,14 +34,6 @@ class SetMovementAuthorityPacket extends DataPacket implements ClientboundPacket
 	}
 
 	public function getMode() : ServerAuthMovementMode{ return $this->mode; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->mode = ServerAuthMovementMode::fromPacket(Byte::readUnsigned($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->mode->value);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSetMovementAuthority($this);

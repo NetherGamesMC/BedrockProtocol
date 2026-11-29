@@ -14,21 +14,20 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\AgentActionType;
 
 /**
  * Used by code builder, exact purpose unclear
  */
+#[DescribedFields]
 class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::AGENT_ACTION_EVENT_PACKET;
 
-	private string $requestId;
-	private AgentActionType $action;
-	private string $responseJson;
+	public string $requestId;
+	public AgentActionType $action;
+	public string $responseJson;
 
 	/**
 	 * @generate-create-func
@@ -46,18 +45,6 @@ class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
 	public function getAction() : AgentActionType{ return $this->action; }
 
 	public function getResponseJson() : string{ return $this->responseJson; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->requestId = CommonTypes::getString($in);
-		$this->action = AgentActionType::fromPacket(LE::readUnsignedInt($in));
-		$this->responseJson = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->requestId);
-		LE::writeUnsignedInt($out, $this->action->value);
-		CommonTypes::putString($out, $this->responseJson);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleAgentActionEvent($this);

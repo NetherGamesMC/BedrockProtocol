@@ -14,20 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityData;
-use function count;
 
+#[DescribedFields]
 class CameraAimAssistActorPriorityPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CAMERA_AIM_ASSIST_ACTOR_PRIORITY_PACKET;
 
 	/**
 	 * @var CameraAimAssistActorPriorityData[]
 	 * @phpstan-var list<CameraAimAssistActorPriorityData>
 	 */
-	private array $priorityData;
+	public array $priorityData;
 
 	/**
 	 * @generate-create-func
@@ -45,20 +44,6 @@ class CameraAimAssistActorPriorityPacket extends DataPacket implements Clientbou
 	 * @phpstan-return list<CameraAimAssistActorPriorityData>
 	 */
 	public function getPriorityData() : array{ return $this->priorityData; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->priorityData = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->priorityData[] = CameraAimAssistActorPriorityData::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->priorityData));
-		foreach($this->priorityData as $data){
-			$data->write($out);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCameraAimAssistActorPriority($this);

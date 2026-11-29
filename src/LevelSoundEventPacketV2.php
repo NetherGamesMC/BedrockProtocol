@@ -14,17 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Useless leftover from a 1.9 refactor, does nothing
  */
+#[DescribedFields]
 class LevelSoundEventPacketV2 extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LEVEL_SOUND_EVENT_PACKET_V2;
 
 	public int $sound;
@@ -46,24 +44,6 @@ class LevelSoundEventPacketV2 extends DataPacket implements ClientboundPacket, S
 		$result->isBabyMob = $isBabyMob;
 		$result->disableRelativeVolume = $disableRelativeVolume;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->sound = Byte::readUnsigned($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->extraData = VarInt::readSignedInt($in);
-		$this->entityType = CommonTypes::getString($in);
-		$this->isBabyMob = CommonTypes::getBool($in);
-		$this->disableRelativeVolume = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->sound);
-		CommonTypes::putVector3($out, $this->position);
-		VarInt::writeSignedInt($out, $this->extraData);
-		CommonTypes::putString($out, $this->entityType);
-		CommonTypes::putBool($out, $this->isBabyMob);
-		CommonTypes::putBool($out, $this->disableRelativeVolume);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

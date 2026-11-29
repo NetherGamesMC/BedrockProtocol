@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\command;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
-
 final class CommandSoftEnum{
 
 	/**
@@ -44,24 +38,4 @@ final class CommandSoftEnum{
 	 * @phpstan-return list<string>
 	 */
 	public function getValues() : array{ return $this->values; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$name = CommonTypes::getString($in);
-
-		$values = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$values[] = CommonTypes::getString($in);
-		}
-
-		return new self($name, $values);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->name);
-
-		VarInt::writeUnsignedInt($out, count($this->values));
-		foreach($this->values as $value){
-			CommonTypes::putString($out, $value);
-		}
-	}
 }

@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-
 final class ChunkPosition{
 
 	public function __construct(
@@ -28,16 +24,4 @@ final class ChunkPosition{
 	public function getX() : int{ return $this->x; }
 
 	public function getZ() : int{ return $this->z; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$x = VarInt::readSignedInt($in);
-		$z = VarInt::readSignedInt($in);
-
-		return new self($x, $z);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedInt($out, $this->x);
-		VarInt::writeSignedInt($out, $this->z);
-	}
 }

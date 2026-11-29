@@ -14,32 +14,32 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GraphicsOverrideParameterType;
 use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
-use function count;
 
+#[DescribedFields]
 class GraphicsOverrideParameterPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::GRAPHICS_OVERRIDE_PARAMETER_PACKET;
 
-	/** @var ParameterKeyframeValue[] */
-	private array $values = [];
-	private ?float $unknownFloat;
-	private ?Vector3 $unknownVector3;
-	private string $biomeIdentifier;
-	private ?string $playerIdentifier;
-	private GraphicsOverrideParameterType $parameterType;
-	private bool $reset;
+	/**
+	 * @var ParameterKeyframeValue[]
+	 * @phpstan-var list<ParameterKeyframeValue>
+	 */
+	public array $values = [];
+	public ?float $unknownFloat;
+	public ?Vector3 $unknownVector3;
+	public string $biomeIdentifier;
+	public ?string $playerIdentifier;
+	public GraphicsOverrideParameterType $parameterType;
+	public bool $reset;
 
 	/**
 	 * @generate-create-func
 	 * @param ParameterKeyframeValue[] $values
+	 * @phpstan-param list<ParameterKeyframeValue> $values
 	 */
 	public static function create(
 		array $values,
@@ -77,40 +77,6 @@ class GraphicsOverrideParameterPacket extends DataPacket implements ClientboundP
 	public function getParameterType() : GraphicsOverrideParameterType{ return $this->parameterType; }
 
 	public function isReset() : bool{ return $this->reset; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$count = VarInt::readUnsignedInt($in);
-		for($i = 0; $i < $count; ++$i){
-			$this->values[] = ParameterKeyframeValue::read($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			$this->unknownFloat = CommonTypes::readOptional($in, LE::readFloat(...));
-			$this->unknownVector3 = CommonTypes::readOptional($in, CommonTypes::getVector3(...));
-		}
-		$this->biomeIdentifier = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			$this->playerIdentifier = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		}
-		$this->parameterType = GraphicsOverrideParameterType::fromPacket(Byte::readUnsigned($in));
-		$this->reset = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->values));
-		foreach($this->values as $value){
-			$value->write($out);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			CommonTypes::writeOptional($out, $this->unknownFloat, LE::writeFloat(...));
-			CommonTypes::writeOptional($out, $this->unknownVector3, CommonTypes::putVector3(...));
-		}
-		CommonTypes::putString($out, $this->biomeIdentifier);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-			CommonTypes::writeOptional($out, $this->playerIdentifier, CommonTypes::putString(...));
-		}
-		Byte::writeUnsigned($out, $this->parameterType->value);
-		CommonTypes::putBool($out, $this->reset);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleGraphicsOverrideParameter($this);

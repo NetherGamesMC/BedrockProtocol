@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class TrimPattern{
 
 	public function __construct(
@@ -28,15 +24,4 @@ final class TrimPattern{
 	public function getItemId() : string{ return $this->itemId; }
 
 	public function getPatternId() : string{ return $this->patternId; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$itemId = CommonTypes::getString($in);
-		$patternId = CommonTypes::getString($in);
-		return new self($itemId, $patternId);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->itemId);
-		CommonTypes::putString($out, $this->patternId);
-	}
 }

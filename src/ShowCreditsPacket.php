@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ShowCreditsPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SHOW_CREDITS_PACKET;
 
 	public const STATUS_START_CREDITS = 0;
@@ -36,16 +35,6 @@ class ShowCreditsPacket extends DataPacket implements ClientboundPacket, Serverb
 		$result->playerActorRuntimeId = $playerActorRuntimeId;
 		$result->status = $status;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->playerActorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->status = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->playerActorRuntimeId);
-		VarInt::writeSignedInt($out, $this->status);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

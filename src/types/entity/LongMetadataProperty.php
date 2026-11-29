@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 use const PHP_INT_MAX;
 use const PHP_INT_MIN;
@@ -33,13 +30,5 @@ final class LongMetadataProperty implements MetadataProperty{
 
 	protected function max() : int{
 		return PHP_INT_MAX;
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		return new self(VarInt::readSignedLong($in));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedLong($out, $this->value);
 	}
 }

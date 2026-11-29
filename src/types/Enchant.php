@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-
 final class Enchant{
 	public function __construct(
 		private int $id,
@@ -29,23 +23,4 @@ final class Enchant{
 	public function getId() : int{ return $this->id; }
 
 	public function getLevel() : int{ return $this->level; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$id = VarInt::readUnsignedInt($in);
-		}else{
-			$id = Byte::readUnsigned($in);
-		}
-		$level = Byte::readUnsigned($in);
-		return new self($id, $level);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			VarInt::writeUnsignedInt($out, $this->id);
-		}else{
-			Byte::writeUnsigned($out, $this->id);
-		}
-		Byte::writeUnsigned($out, $this->level);
-	}
 }

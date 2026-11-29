@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see AttributeEnvironment
  */
@@ -45,19 +41,4 @@ final class AttributeValueBool extends AttributeValue{
 	public function getValue() : bool{ return $this->value; }
 
 	public function getOperation() : string{ return $this->operation; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$value = CommonTypes::getBool($in);
-		$operation = CommonTypes::getString($in);
-
-		return new self(
-			$value,
-			$operation
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putBool($out, $this->value);
-		CommonTypes::putString($out, $this->operation);
-	}
 }

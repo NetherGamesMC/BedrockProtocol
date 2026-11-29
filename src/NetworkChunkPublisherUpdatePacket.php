@@ -14,21 +14,21 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\ChunkPosition;
-use function count;
 
+#[DescribedFields]
 class NetworkChunkPublisherUpdatePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::NETWORK_CHUNK_PUBLISHER_UPDATE_PACKET;
 
 	public BlockPosition $blockPosition;
 	public int $radius;
-	/** @var ChunkPosition[] */
+	/**
+	 * @var ChunkPosition[]
+	 * @phpstan-var list<ChunkPosition>
+	 */
 	public array $savedChunks = [];
 
 	public const MAX_SAVED_CHUNKS = 9216;
@@ -36,6 +36,7 @@ class NetworkChunkPublisherUpdatePacket extends DataPacket implements Clientboun
 	/**
 	 * @generate-create-func
 	 * @param ChunkPosition[] $savedChunks
+	 * @phpstan-param list<ChunkPosition> $savedChunks
 	 */
 	public static function create(BlockPosition $blockPosition, int $radius, array $savedChunks) : self{
 		$result = new self;
@@ -43,29 +44,6 @@ class NetworkChunkPublisherUpdatePacket extends DataPacket implements Clientboun
 		$result->radius = $radius;
 		$result->savedChunks = $savedChunks;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in);
-		$this->radius = VarInt::readUnsignedInt($in);
-
-		$count = LE::readUnsignedInt($in);
-		if($count > self::MAX_SAVED_CHUNKS){
-			throw new PacketDecodeException("Expected at most " . self::MAX_SAVED_CHUNKS . " saved chunks, got " . $count);
-		}
-		for($i = 0, $this->savedChunks = []; $i < $count; $i++){
-			$this->savedChunks[] = ChunkPosition::read($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition);
-		VarInt::writeUnsignedInt($out, $this->radius);
-
-		LE::writeUnsignedInt($out, count($this->savedChunks));
-		foreach($this->savedChunks as $chunk){
-			$chunk->write($out);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

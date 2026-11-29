@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\entity\MetadataProperty;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 
+#[DescribedFields]
 class AddItemActorPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ADD_ITEM_ACTOR_PACKET;
 
 	public int $actorUniqueId;
@@ -59,26 +59,6 @@ class AddItemActorPacket extends DataPacket implements ClientboundPacket{
 		$result->metadata = $metadata;
 		$result->isFromFishing = $isFromFishing;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorUniqueId = CommonTypes::getActorUniqueId($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->item = CommonTypes::getItemStackWrapper($in, $protocolId);
-		$this->position = CommonTypes::getVector3($in);
-		$this->motion = CommonTypes::getVector3($in);
-		$this->metadata = CommonTypes::getEntityMetadata($in, $protocolId);
-		$this->isFromFishing = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorUniqueId($out, $this->actorUniqueId);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putItemStackWrapper($out, $protocolId, $this->item);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putVector3Nullable($out, $this->motion);
-		CommonTypes::putEntityMetadata($out, $protocolId, $this->metadata);
-		CommonTypes::putBool($out, $this->isFromFishing);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

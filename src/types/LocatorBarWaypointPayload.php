@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use Ramsey\Uuid\UuidInterface;
 
 /**
@@ -35,22 +31,4 @@ final class LocatorBarWaypointPayload{
 	public function getWaypoint() : LocatorBarWaypoint{ return $this->waypoint; }
 
 	public function getAction() : int{ return $this->action; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$group = CommonTypes::getUUID($in);
-		$waypoint = LocatorBarWaypoint::read($in, $protocolId);
-		$action = Byte::readUnsigned($in);
-
-		return new self(
-			$group,
-			$waypoint,
-			$action
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putUUID($out, $this->group);
-		$this->waypoint->write($out, $protocolId);
-		Byte::writeUnsigned($out, $this->action);
-	}
 }

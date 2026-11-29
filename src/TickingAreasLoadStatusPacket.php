@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class TickingAreasLoadStatusPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::TICKING_AREAS_LOAD_STATUS_PACKET;
 
-	private bool $waitingForPreload;
+	public bool $waitingForPreload;
 
 	/**
 	 * @generate-create-func
@@ -33,14 +33,6 @@ class TickingAreasLoadStatusPacket extends DataPacket implements ClientboundPack
 	}
 
 	public function isWaitingForPreload() : bool{ return $this->waitingForPreload; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->waitingForPreload = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->waitingForPreload);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleTickingAreasLoadStatus($this);

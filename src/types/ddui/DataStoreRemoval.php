@@ -14,9 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\ddui;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -32,16 +29,4 @@ final class DataStoreRemoval implements DataStoreOperation{
 	){}
 
 	public function getName() : string{ return $this->name; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$name = CommonTypes::getString($in);
-
-		return new self(
-			$name,
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->name);
-	}
 }

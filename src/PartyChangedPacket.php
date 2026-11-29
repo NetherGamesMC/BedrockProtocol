@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\PlayerPartyInfo;
 
+#[DescribedFields]
 class PartyChangedPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PARTY_CHANGED_PACKET;
 
-	private ?PlayerPartyInfo $partyInfo;
+	public ?PlayerPartyInfo $partyInfo;
 
 	/**
 	 * @generate-create-func
@@ -41,30 +41,6 @@ class PartyChangedPacket extends DataPacket implements ServerboundPacket{
 
 	/** Kept for BC */
 	public function isPartyLeader() : bool{ return $this->partyInfo?->isPartyLeader() ?? false; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			$this->partyInfo = CommonTypes::readOptional($in, PlayerPartyInfo::read(...));
-		}else{
-			$partyId = CommonTypes::getString($in);
-			$partyLeader = false;
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-				$partyLeader = CommonTypes::getBool($in);
-			}
-			$this->partyInfo = new PlayerPartyInfo($partyId, $partyLeader);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_60){
-			CommonTypes::writeOptional($out, $this->partyInfo, static fn(ByteBufferWriter $out, PlayerPartyInfo $info) => $info->write($out));
-		}else{
-			CommonTypes::putString($out, $this->getPartyId());
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-				CommonTypes::putBool($out, $this->isPartyLeader());
-			}
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePartyChanged($this);

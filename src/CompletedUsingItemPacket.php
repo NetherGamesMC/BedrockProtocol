@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class CompletedUsingItemPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::COMPLETED_USING_ITEM_PACKET;
 
 	public const ACTION_UNKNOWN = -1;
@@ -50,16 +50,6 @@ class CompletedUsingItemPacket extends DataPacket implements ClientboundPacket{
 		$result->itemId = $itemId;
 		$result->action = $action;
 		return $result;
-	}
-
-	public function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->itemId = LE::readSignedShort($in);
-		$this->action = LE::readSignedInt($in);
-	}
-
-	public function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedShort($out, $this->itemId);
-		LE::writeSignedInt($out, $this->action);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

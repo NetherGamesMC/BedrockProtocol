@@ -14,20 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\camera;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
-
 final class CameraAimAssistPresetExclusionDefinition{
 
 	/**
 	 * @param string[] $blocks
+	 * @phpstan-param list<string> $blocks
 	 * @param string[] $entities
+	 * @phpstan-param list<string> $entities
 	 * @param string[] $blockTags
+	 * @phpstan-param list<string> $blockTags
 	 * @param string[] $entityTypeFamilies
+	 * @phpstan-param list<string> $entityTypeFamilies
 	 */
 	public function __construct(
 		private array $blocks,
@@ -38,80 +35,25 @@ final class CameraAimAssistPresetExclusionDefinition{
 
 	/**
 	 * @return string[]
+	 * @phpstan-return list<string>
 	 */
 	public function getBlocks() : array{ return $this->blocks; }
 
 	/**
 	 * @return string[]
+	 * @phpstan-return list<string>
 	 */
 	public function getEntities() : array{ return $this->entities; }
 
 	/**
 	 * @return string[]
+	 * @phpstan-return list<string>
 	 */
 	public function getBlockTags() : array{ return $this->blockTags; }
 
 	/**
 	 * @return string[]
+	 * @phpstan-return list<string>
 	 */
 	public function getEntityTypeFamilies() : array{ return $this->entityTypeFamilies; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$blocks = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$blocks[] = CommonTypes::getString($in);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			$entities = [];
-			for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-				$entities[] = CommonTypes::getString($in);
-			}
-
-			$blockTags = [];
-			for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-				$blockTags[] = CommonTypes::getString($in);
-			}
-
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-				$entityTypeFamilies = [];
-				for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-					$entityTypeFamilies[] = CommonTypes::getString($in);
-				}
-			}
-		}
-
-		return new self(
-			$blocks,
-			$entities ?? [],
-			$blockTags ?? [],
-			$entityTypeFamilies ?? []
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->blocks));
-		foreach($this->blocks as $block){
-			CommonTypes::putString($out, $block);
-		}
-
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_130){
-			VarInt::writeUnsignedInt($out, count($this->entities));
-			foreach($this->entities as $entity){
-				CommonTypes::putString($out, $entity);
-			}
-
-			VarInt::writeUnsignedInt($out, count($this->blockTags));
-			foreach($this->blockTags as $blockTag){
-				CommonTypes::putString($out, $blockTag);
-			}
-
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-				VarInt::writeUnsignedInt($out, count($this->entityTypeFamilies));
-				foreach($this->entityTypeFamilies as $entityTypeFamily){
-					CommonTypes::putString($out, $entityTypeFamily);
-				}
-			}
-		}
-	}
 }

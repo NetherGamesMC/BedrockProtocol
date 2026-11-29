@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 /**
@@ -57,59 +52,4 @@ final class GatheringJoinInfo{
 	public function getScenarioId() : ?string{ return $this->scenarioId; }
 
 	public function getServerId() : ?string{ return $this->serverId; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$experienceId = CommonTypes::getUUID($in);
-		$experienceName = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$experienceWorldId = CommonTypes::readOptional($in, CommonTypes::getUUID(...));
-			$experienceWorldName = CommonTypes::readOptional($in, CommonTypes::getString(...));
-			$creatorId = CommonTypes::getString($in);
-			$targetId = CommonTypes::readOptional($in, CommonTypes::getUUID(...));
-			$scenarioId = CommonTypes::readOptional($in, CommonTypes::getString(...));
-			$serverId = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		}else{
-			$experienceWorldId = CommonTypes::getUUID($in);
-			$experienceWorldName = CommonTypes::getString($in);
-			$creatorId = CommonTypes::getString($in);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-				$targetId = CommonTypes::getUUID($in);
-				$scenarioId = CommonTypes::getString($in);
-				$serverId = CommonTypes::getString($in);
-			}
-		}
-
-		return new self(
-			$experienceId,
-			$experienceName,
-			$experienceWorldId,
-			$experienceWorldName,
-			$creatorId,
-			$targetId ?? null,
-			$scenarioId ?? null,
-			$serverId ?? null,
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putUUID($out, $this->experienceId);
-		CommonTypes::putString($out, $this->experienceName);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			CommonTypes::writeOptional($out, $this->experienceWorldId, CommonTypes::putUUID(...));
-			CommonTypes::writeOptional($out, $this->experienceWorldName, CommonTypes::putString(...));
-			CommonTypes::putString($out, $this->creatorId);
-			CommonTypes::writeOptional($out, $this->targetId, CommonTypes::putUUID(...));
-			CommonTypes::writeOptional($out, $this->scenarioId, CommonTypes::putString(...));
-			CommonTypes::writeOptional($out, $this->serverId, CommonTypes::putString(...));
-		}else{
-			CommonTypes::putUUID($out, $this->experienceWorldId ?? Uuid::fromString(Uuid::NIL));
-			CommonTypes::putString($out, $this->experienceWorldName ?? "");
-			CommonTypes::putString($out, $this->creatorId);
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-				CommonTypes::putUUID($out, $this->targetId ?? Uuid::fromString(Uuid::NIL));
-				CommonTypes::putString($out, $this->scenarioId ?? "");
-				CommonTypes::putString($out, $this->serverId ?? "");
-			}
-		}
-	}
 }

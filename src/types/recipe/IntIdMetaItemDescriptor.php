@@ -13,10 +13,6 @@
 declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 /**
  * Only used by protocols older than 1.26.40.
  */
@@ -38,22 +34,4 @@ final class IntIdMetaItemDescriptor implements ItemDescriptor{
 	public function getId() : int{ return $this->id; }
 
 	public function getMeta() : int{ return $this->meta; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$id = LE::readSignedShort($in);
-		if($id !== 0){
-			$meta = LE::readSignedShort($in);
-		}else{
-			$meta = 0;
-		}
-
-		return new self($id, $meta);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedShort($out, $this->id);
-		if($this->id !== 0){
-			LE::writeSignedShort($out, $this->meta);
-		}
-	}
 }

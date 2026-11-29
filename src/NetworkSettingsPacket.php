@@ -14,11 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CompressionAlgorithm;
 
 /**
@@ -26,17 +22,19 @@ use pocketmine\network\mcpe\protocol\types\CompressionAlgorithm;
  * protocol versions are a match). It includes values for things like which compression algorithm to use, size threshold
  * for compressing packets, and more.
  */
+#[DescribedFields]
 class NetworkSettingsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::NETWORK_SETTINGS_PACKET;
 
 	public const COMPRESS_NOTHING = 0;
 	public const COMPRESS_EVERYTHING = 1;
 
-	private int $compressionThreshold;
-	private CompressionAlgorithm $compressionAlgorithm;
-	private bool $enableClientThrottling;
-	private int $clientThrottleThreshold;
-	private float $clientThrottleScalar;
+	public int $compressionThreshold;
+	public CompressionAlgorithm $compressionAlgorithm;
+	public bool $enableClientThrottling;
+	public int $clientThrottleThreshold;
+	public float $clientThrottleScalar;
 
 	/**
 	 * @generate-create-func
@@ -66,22 +64,6 @@ class NetworkSettingsPacket extends DataPacket implements ClientboundPacket{
 	public function getClientThrottleThreshold() : int{ return $this->clientThrottleThreshold; }
 
 	public function getClientThrottleScalar() : float{ return $this->clientThrottleScalar; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->compressionThreshold = LE::readUnsignedShort($in);
-		$this->compressionAlgorithm = CompressionAlgorithm::fromPacket(LE::readUnsignedShort($in));
-		$this->enableClientThrottling = CommonTypes::getBool($in);
-		$this->clientThrottleThreshold = Byte::readUnsigned($in);
-		$this->clientThrottleScalar = LE::readFloat($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedShort($out, $this->compressionThreshold);
-		LE::writeUnsignedShort($out, $this->compressionAlgorithm->value);
-		CommonTypes::putBool($out, $this->enableClientThrottling);
-		Byte::writeUnsigned($out, $this->clientThrottleThreshold);
-		LE::writeFloat($out, $this->clientThrottleScalar);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleNetworkSettings($this);

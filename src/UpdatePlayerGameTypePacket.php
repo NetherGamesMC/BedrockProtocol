@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GameMode;
 
+#[DescribedFields]
 class UpdatePlayerGameTypePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_PLAYER_GAME_TYPE_PACKET;
 
-	private GameMode $gameMode;
-	private int $playerActorUniqueId;
-	private int $tick;
+	public GameMode $gameMode;
+	public int $playerActorUniqueId;
+	public int $tick;
 
 	/**
 	 * @generate-create-func
@@ -43,26 +42,6 @@ class UpdatePlayerGameTypePacket extends DataPacket implements ClientboundPacket
 	public function getPlayerActorUniqueId() : int{ return $this->playerActorUniqueId; }
 
 	public function getTick() : int{ return $this->tick; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->gameMode = GameMode::fromPacket(VarInt::readSignedInt($in));
-		$this->playerActorUniqueId = CommonTypes::getActorUniqueId($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_40){
-			$this->tick = VarInt::readUnsignedLong($in);
-		}elseif($protocolId >= ProtocolInfo::PROTOCOL_1_20_80){
-			$this->tick = VarInt::readUnsignedInt($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->gameMode->value);
-		CommonTypes::putActorUniqueId($out, $this->playerActorUniqueId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_40){
-			VarInt::writeUnsignedLong($out, $this->tick);
-		}elseif($protocolId >= ProtocolInfo::PROTOCOL_1_20_80){
-			VarInt::writeUnsignedInt($out, $this->tick);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdatePlayerGameType($this);

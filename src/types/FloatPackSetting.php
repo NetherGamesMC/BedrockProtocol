@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 final class FloatPackSetting extends PackSetting{
 	public const ID = PackSettingType::FLOAT;
 
@@ -34,13 +30,5 @@ final class FloatPackSetting extends PackSetting{
 
 	public function getTypeId() : PackSettingType{
 		return self::ID;
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->value);
-	}
-
-	public static function read(ByteBufferReader $in, string $name) : self{
-		return new self($name, LE::readFloat($in));
 	}
 }

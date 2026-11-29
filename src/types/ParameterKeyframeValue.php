@@ -14,11 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 final class ParameterKeyframeValue{
 
@@ -30,19 +26,4 @@ final class ParameterKeyframeValue{
 	public function getTime() : float{ return $this->time; }
 
 	public function getValue() : Vector3{ return $this->value; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$time = LE::readFloat($in);
-		$value = CommonTypes::getVector3($in);
-
-		return new self(
-			$time,
-			$value
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->time);
-		CommonTypes::putVector3($out, $this->value);
-	}
 }

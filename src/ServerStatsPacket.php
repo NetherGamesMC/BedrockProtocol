@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
 /**
  * Relays server performance statistics to the client.
  * It's currently unclear what the purpose of this packet is - probably to power some fancy debug screen.
  */
+#[DescribedFields]
 class ServerStatsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVER_STATS_PACKET;
 
-	private float $serverTime;
-	private float $networkTime;
+	public float $serverTime;
+	public float $networkTime;
 
 	/**
 	 * @generate-create-func
@@ -41,16 +41,6 @@ class ServerStatsPacket extends DataPacket implements ClientboundPacket{
 	public function getServerTime() : float{ return $this->serverTime; }
 
 	public function getNetworkTime() : float{ return $this->networkTime; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->serverTime = LE::readFloat($in);
-		$this->networkTime = LE::readFloat($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeFloat($out, $this->serverTime);
-		LE::writeFloat($out, $this->networkTime);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerStats($this);

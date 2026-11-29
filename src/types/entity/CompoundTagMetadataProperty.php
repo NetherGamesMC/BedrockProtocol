@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\entity;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
@@ -45,16 +41,5 @@ final class CompoundTagMetadataProperty implements MetadataProperty{
 
 	public function equals(MetadataProperty $other) : bool{
 		return $other instanceof self and $other->value->getRoot()->equals($this->value->getRoot());
-	}
-
-	/**
-	 * @throws PacketDecodeException
-	 */
-	public static function read(ByteBufferReader $in) : self{
-		return new self(new CacheableNbt(CommonTypes::getNbtCompoundRoot($in)));
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		$out->writeByteArray($this->value->getEncodedNbt());
 	}
 }

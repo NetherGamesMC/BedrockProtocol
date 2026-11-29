@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PartyDestinationCookieResponsePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PARTY_DESTINATION_COOKIE_RESPONSE_PACKET;
 
-	private string $cookie;
-	private bool $accepted;
+	public string $cookie;
+	public bool $accepted;
 
 	/**
 	 * @generate-create-func
@@ -37,16 +37,6 @@ class PartyDestinationCookieResponsePacket extends DataPacket implements Serverb
 	public function getCookie() : string{ return $this->cookie; }
 
 	public function isAccepted() : bool{ return $this->accepted; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->cookie = CommonTypes::getString($in);
-		$this->accepted = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->cookie);
-		CommonTypes::putBool($out, $this->accepted);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePartyDestinationCookieResponse($this);

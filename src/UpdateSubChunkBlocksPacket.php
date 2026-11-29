@@ -14,28 +14,34 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
-use function count;
 
+#[DescribedFields]
 class UpdateSubChunkBlocksPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_SUB_CHUNK_BLOCKS_PACKET;
 
-	private BlockPosition $baseBlockPosition;
+	public BlockPosition $baseBlockPosition;
 
-	/** @var UpdateSubChunkBlocksPacketEntry[] */
-	private array $layer0Updates;
-	/** @var UpdateSubChunkBlocksPacketEntry[] */
-	private array $layer1Updates;
+	/**
+	 * @var UpdateSubChunkBlocksPacketEntry[]
+	 * @phpstan-var list<UpdateSubChunkBlocksPacketEntry>
+	 */
+	public array $layer0Updates;
+	/**
+	 * @var UpdateSubChunkBlocksPacketEntry[]
+	 * @phpstan-var list<UpdateSubChunkBlocksPacketEntry>
+	 */
+	public array $layer1Updates;
 
 	/**
 	 * @generate-create-func
 	 * @param UpdateSubChunkBlocksPacketEntry[] $layer0Updates
+	 * @phpstan-param list<UpdateSubChunkBlocksPacketEntry> $layer0Updates
 	 * @param UpdateSubChunkBlocksPacketEntry[] $layer1Updates
+	 * @phpstan-param list<UpdateSubChunkBlocksPacketEntry> $layer1Updates
 	 */
 	public static function create(BlockPosition $baseBlockPosition, array $layer0Updates, array $layer1Updates) : self{
 		$result = new self;
@@ -47,35 +53,17 @@ class UpdateSubChunkBlocksPacket extends DataPacket implements ClientboundPacket
 
 	public function getBaseBlockPosition() : BlockPosition{ return $this->baseBlockPosition; }
 
-	/** @return UpdateSubChunkBlocksPacketEntry[] */
+	/**
+	 * @return UpdateSubChunkBlocksPacketEntry[]
+	 * @phpstan-return list<UpdateSubChunkBlocksPacketEntry>
+	 */
 	public function getLayer0Updates() : array{ return $this->layer0Updates; }
 
-	/** @return UpdateSubChunkBlocksPacketEntry[] */
+	/**
+	 * @return UpdateSubChunkBlocksPacketEntry[]
+	 * @phpstan-return list<UpdateSubChunkBlocksPacketEntry>
+	 */
 	public function getLayer1Updates() : array{ return $this->layer1Updates; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->baseBlockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->layer0Updates = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->layer0Updates[] = UpdateSubChunkBlocksPacketEntry::read($in, $protocolId);
-		}
-		$this->layer1Updates = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->layer1Updates[] = UpdateSubChunkBlocksPacketEntry::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->baseBlockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeUnsignedInt($out, count($this->layer0Updates));
-		foreach($this->layer0Updates as $update){
-			$update->write($out, $protocolId);
-		}
-		VarInt::writeUnsignedInt($out, count($this->layer1Updates));
-		foreach($this->layer1Updates as $update){
-			$update->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleUpdateSubChunkBlocks($this);

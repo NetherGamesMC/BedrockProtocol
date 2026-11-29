@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-
 /**
  * @see AttributeEnvironment
  */
@@ -39,24 +35,4 @@ final class AttributeEnvironmentTransition extends AttributeEnvironmentPayload{
 	public function getToAttribute() : AttributeValue{ return $this->toAttribute; }
 
 	public function getSettings() : AttributeEnvironmentTransitionSettings{ return $this->settings; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$fromAttribute = AttributeValue::read($in);
-		$toAttribute = AttributeValue::read($in);
-		$settings = AttributeEnvironmentTransitionSettings::read($in);
-
-		return new self(
-			$fromAttribute,
-			$toAttribute,
-			$settings
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, $this->fromAttribute->getTypeId());
-		$this->fromAttribute->write($out);
-		VarInt::writeUnsignedInt($out, $this->toAttribute->getTypeId());
-		$this->toAttribute->write($out);
-		$this->settings->write($out);
-	}
 }

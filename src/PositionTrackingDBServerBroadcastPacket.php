@@ -14,24 +14,22 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
+#[DescribedFields]
 class PositionTrackingDBServerBroadcastPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::POSITION_TRACKING_DB_SERVER_BROADCAST_PACKET;
 
 	public const ACTION_UPDATE = 0;
 	public const ACTION_DESTROY = 1;
 	public const ACTION_NOT_FOUND = 2;
 
-	private int $action;
-	private int $trackingId;
+	public int $action;
+	public int $trackingId;
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
-	private CacheableNbt $nbt;
+	public CacheableNbt $nbt;
 
 	/**
 	 * @generate-create-func
@@ -51,18 +49,6 @@ class PositionTrackingDBServerBroadcastPacket extends DataPacket implements Clie
 
 	/** @phpstan-return CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
 	public function getNbt() : CacheableNbt{ return $this->nbt; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->action = Byte::readUnsigned($in);
-		$this->trackingId = VarInt::readSignedInt($in);
-		$this->nbt = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->action);
-		VarInt::writeSignedInt($out, $this->trackingId);
-		$out->writeByteArray($this->nbt->getEncodedNbt());
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePositionTrackingDBServerBroadcast($this);

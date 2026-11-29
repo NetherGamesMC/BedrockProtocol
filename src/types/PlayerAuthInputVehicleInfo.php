@@ -14,12 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector2;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 final class PlayerAuthInputVehicleInfo{
 
@@ -34,32 +29,4 @@ final class PlayerAuthInputVehicleInfo{
 	public function getVehicleRotation() : Vector2{ return $this->vehicleRotation; }
 
 	public function getPredictedVehicleActorUniqueId() : int{ return $this->predictedVehicleActorUniqueId; }
-
-	/**
-	 * Legacy (< 1.26.40) encoding. From 1.26.40, the rotation and actor ID are separate double optionals in
-	 * PlayerAuthInputPacket.
-	 * @internal
-	 */
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			$vehicleRotationX = LE::readFloat($in);
-			$vehicleRotationZ = LE::readFloat($in);
-		}
-		$predictedVehicleActorUniqueId = CommonTypes::getActorUniqueId($in);
-
-		return new self(new Vector2($vehicleRotationX ?? 0.0, $vehicleRotationZ ?? 0.0), $predictedVehicleActorUniqueId);
-	}
-
-	/**
-	 * Legacy (< 1.26.40) encoding. From 1.26.40, the rotation and actor ID are separate double optionals in
-	 * PlayerAuthInputPacket.
-	 * @internal
-	 */
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_70){
-			LE::writeFloat($out, $this->vehicleRotation->getX());
-			LE::writeFloat($out, $this->vehicleRotation->getY());
-		}
-		CommonTypes::putActorUniqueId($out, $this->predictedVehicleActorUniqueId);
-	}
 }

@@ -14,13 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\command\raw;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use function count;
-
 final class CommandEnumConstraintRawData{
 
 	/**
@@ -42,30 +35,4 @@ final class CommandEnumConstraintRawData{
 	 * @phpstan-return list<int>
 	 */
 	public function getConstraints() : array{ return $this->constraints; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$affectedValueIndex = LE::readUnsignedInt($in);
-		$enumIndex = LE::readUnsignedInt($in);
-
-		$constraints = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$constraints[] = Byte::readUnsigned($in);
-		}
-
-		return new self(
-			affectedValueIndex: $affectedValueIndex,
-			enumIndex: $enumIndex,
-			constraints: $constraints
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeUnsignedInt($out, $this->affectedValueIndex);
-		LE::writeUnsignedInt($out, $this->enumIndex);
-
-		VarInt::writeUnsignedInt($out, count($this->constraints));
-		foreach($this->constraints as $constraint){
-			Byte::writeUnsigned($out, $constraint);
-		}
-	}
 }

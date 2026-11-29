@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class BlockPickRequestPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::BLOCK_PICK_REQUEST_PACKET;
 
 	public BlockPosition $blockPosition;
@@ -36,18 +35,6 @@ class BlockPickRequestPacket extends DataPacket implements ServerboundPacket{
 		$result->addUserData = $addUserData;
 		$result->hotbarSlot = $hotbarSlot;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in);
-		$this->addUserData = CommonTypes::getBool($in);
-		$this->hotbarSlot = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition);
-		CommonTypes::putBool($out, $this->addUserData);
-		Byte::writeUnsigned($out, $this->hotbarSlot);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

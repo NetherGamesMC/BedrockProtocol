@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\recipe;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 final class SmithingTrimRecipe{
 
 	public function __construct(
@@ -40,31 +36,4 @@ final class SmithingTrimRecipe{
 	public function getBlockName() : string{ return $this->blockName; }
 
 	public function getRecipeNetId() : int{ return $this->recipeNetId; }
-
-	public static function decode(ByteBufferReader $in, int $protocolId) : self{
-		$recipeId = CommonTypes::getString($in);
-		$template = CommonTypes::getRecipeIngredient($in, $protocolId);
-		$input = CommonTypes::getRecipeIngredient($in, $protocolId);
-		$addition = CommonTypes::getRecipeIngredient($in, $protocolId);
-		$blockName = CommonTypes::getString($in);
-		$recipeNetId = CommonTypes::readRecipeNetId($in);
-
-		return new self(
-			$recipeId,
-			$template,
-			$input,
-			$addition,
-			$blockName,
-			$recipeNetId
-		);
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->recipeId);
-		CommonTypes::putRecipeIngredient($out, $protocolId, $this->template);
-		CommonTypes::putRecipeIngredient($out, $protocolId, $this->input);
-		CommonTypes::putRecipeIngredient($out, $protocolId, $this->addition);
-		CommonTypes::putString($out, $this->blockName);
-		CommonTypes::writeRecipeNetId($out, $this->recipeNetId);
-	}
 }

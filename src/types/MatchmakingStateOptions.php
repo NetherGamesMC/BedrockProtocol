@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * @see ClientboundMatchmakingStatePacket
  */
@@ -30,16 +26,4 @@ final class MatchmakingStateOptions{
 	public function getTriggeringPlayerName() : ?string{ return $this->triggeringPlayerName; }
 
 	public function getTriggeredByLocalPlayer() : ?bool{ return $this->triggeredByLocalPlayer; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$triggeringPlayerName = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$triggeredByLocalPlayer = CommonTypes::readOptional($in, CommonTypes::getBool(...));
-
-		return new self($triggeringPlayerName, $triggeredByLocalPlayer);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::writeOptional($out, $this->triggeringPlayerName, CommonTypes::putString(...));
-		CommonTypes::writeOptional($out, $this->triggeredByLocalPlayer, CommonTypes::putBool(...));
-	}
 }

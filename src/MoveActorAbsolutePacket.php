@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class MoveActorAbsolutePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::MOVE_ACTOR_ABSOLUTE_PACKET;
 
 	public const FLAG_GROUND = 0x01;
@@ -47,24 +46,6 @@ class MoveActorAbsolutePacket extends DataPacket implements ClientboundPacket, S
 		$result->headYaw = $headYaw;
 		$result->flags = $flags;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->flags = Byte::readUnsigned($in);
-		$this->position = CommonTypes::getVector3($in);
-		$this->pitch = CommonTypes::getRotationByte($in);
-		$this->yaw = CommonTypes::getRotationByte($in);
-		$this->headYaw = CommonTypes::getRotationByte($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		Byte::writeUnsigned($out, $this->flags);
-		CommonTypes::putVector3($out, $this->position);
-		CommonTypes::putRotationByte($out, $this->pitch);
-		CommonTypes::putRotationByte($out, $this->yaw);
-		CommonTypes::putRotationByte($out, $this->headYaw);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

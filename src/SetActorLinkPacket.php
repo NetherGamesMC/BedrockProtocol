@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
 
+#[DescribedFields]
 class SetActorLinkPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_ACTOR_LINK_PACKET;
 
 	public EntityLink $link;
@@ -31,14 +31,6 @@ class SetActorLinkPacket extends DataPacket implements ClientboundPacket, Server
 		$result = new self;
 		$result->link = $link;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->link = CommonTypes::getEntityLink($in, $protocolId);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putEntityLink($out, $protocolId, $this->link);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

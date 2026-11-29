@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientToServerHandshakePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENT_TO_SERVER_HANDSHAKE_PACKET;
 
 	/**
@@ -29,14 +30,6 @@ class ClientToServerHandshakePacket extends DataPacket implements ServerboundPac
 
 	public function canBeSentBeforeLogin() : bool{
 		return true;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		//No payload
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		//No payload
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

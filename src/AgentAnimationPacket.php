@@ -14,19 +14,18 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class AgentAnimationPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::AGENT_ANIMATION_PACKET;
 
 	public const TYPE_ARM_SWING = 0;
 	public const TYPE_SHRUG = 1;
 
-	private int $animationType;
-	private int $actorRuntimeId;
+	public int $animationType;
+	public int $actorRuntimeId;
 
 	/**
 	 * @generate-create-func
@@ -41,16 +40,6 @@ class AgentAnimationPacket extends DataPacket implements ClientboundPacket{
 	public function getAnimationType() : int{ return $this->animationType; }
 
 	public function getActorRuntimeId() : int{ return $this->actorRuntimeId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->animationType = Byte::readUnsigned($in);
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->animationType);
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleAgentAnimation($this);

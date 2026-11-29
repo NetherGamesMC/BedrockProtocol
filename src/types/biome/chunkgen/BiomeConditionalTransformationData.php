@@ -14,16 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use function count;
-
 final class BiomeConditionalTransformationData{
 
 	/**
-	 * @param BiomeWeightedData[] $weightedBiomes
+	 *  * @param BiomeWeightedData[] $weightedBiomes
+	 * @phpstan-param list<BiomeWeightedData> $weightedBiomes
 	 */
 	public function __construct(
 		private array $weightedBiomes,
@@ -33,36 +28,11 @@ final class BiomeConditionalTransformationData{
 
 	/**
 	 * @return BiomeWeightedData[]
+	 * @phpstan-return list<BiomeWeightedData>
 	 */
 	public function getWeightedBiomes() : array{ return $this->weightedBiomes; }
 
 	public function getConditionJSON() : int{ return $this->conditionJSON; }
 
 	public function getMinPassingNeighbors() : int{ return $this->minPassingNeighbors; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$weightedBiomes = [];
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$weightedBiomes[] = BiomeWeightedData::read($in);
-		}
-
-		$conditionJSON = LE::readSignedShort($in);
-		$minPassingNeighbors = LE::readUnsignedInt($in);
-
-		return new self(
-			$weightedBiomes,
-			$conditionJSON,
-			$minPassingNeighbors,
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeUnsignedInt($out, count($this->weightedBiomes));
-		foreach($this->weightedBiomes as $biome){
-			$biome->write($out);
-		}
-
-		LE::writeSignedShort($out, $this->conditionJSON);
-		LE::writeUnsignedInt($out, $this->minPassingNeighbors);
-	}
 }

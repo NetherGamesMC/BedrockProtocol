@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class LecternUpdatePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LECTERN_UPDATE_PACKET;
 
 	public int $page;
@@ -38,24 +37,6 @@ class LecternUpdatePacket extends DataPacket implements ServerboundPacket{
 		$result->blockPosition = $blockPosition;
 		$result->dropBook = $dropBook;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->page = Byte::readUnsigned($in);
-		$this->totalPages = Byte::readUnsigned($in);
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_20_60){
-			$this->dropBook = CommonTypes::getBool($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->page);
-		Byte::writeUnsigned($out, $this->totalPages);
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_20_60){
-			CommonTypes::putBool($out, $this->dropBook);
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

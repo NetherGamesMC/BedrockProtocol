@@ -14,11 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\camera;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 final class CameraSplineRotationKeyFrame{
 
@@ -33,22 +29,4 @@ final class CameraSplineRotationKeyFrame{
 	public function getTime() : float{ return $this->time; }
 
 	public function getEaseType() : ?CameraSetInstructionEaseType{ return $this->easeType; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$rotation = CommonTypes::getVector3($in);
-		$time = LE::readFloat($in);
-		$easeType = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => CameraSetInstructionEaseType::fromPacket(CommonTypes::getString($in)));
-
-		return new self(
-			$rotation,
-			$time,
-			$easeType
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putVector3($out, $this->rotation);
-		LE::writeFloat($out, $this->time);
-		CommonTypes::writeOptional($out, $this->easeType, static fn(ByteBufferWriter $out, CameraSetInstructionEaseType $v) => CommonTypes::putString($out, $v->value));
-	}
 }

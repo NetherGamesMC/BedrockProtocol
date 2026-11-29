@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
@@ -23,14 +21,6 @@ class NormalTransactionData extends TransactionData{
 	use GetTypeIdFromConstTrait;
 
 	public const ID = InventoryTransactionPacket::TYPE_NORMAL;
-
-	protected function decodeData(ByteBufferReader $in, int $protocolId) : void{
-
-	}
-
-	protected function encodeData(ByteBufferWriter $out, int $protocolId) : void{
-
-	}
 
 	/**
 	 * @param NetworkInventoryAction[] $actions

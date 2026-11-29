@@ -45,5 +45,4 @@ final class SelfSignedJwtBody extends JwtBodyRfc7519{
 	public string $pname;
 
 	public string $xid;
-
 }

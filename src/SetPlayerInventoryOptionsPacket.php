@@ -14,22 +14,21 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\inventory\InventoryLayout;
 use pocketmine\network\mcpe\protocol\types\inventory\InventoryLeftTab;
 use pocketmine\network\mcpe\protocol\types\inventory\InventoryRightTab;
 
+#[DescribedFields]
 class SetPlayerInventoryOptionsPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_PLAYER_INVENTORY_OPTIONS_PACKET;
 
-	private InventoryLeftTab $leftTab;
-	private InventoryRightTab $rightTab;
-	private bool $filtering;
-	private InventoryLayout $inventoryLayout;
-	private InventoryLayout $craftingLayout;
+	public InventoryLeftTab $leftTab;
+	public InventoryRightTab $rightTab;
+	public bool $filtering;
+	public InventoryLayout $inventoryLayout;
+	public InventoryLayout $craftingLayout;
 
 	/**
 	 * @generate-create-func
@@ -53,22 +52,6 @@ class SetPlayerInventoryOptionsPacket extends DataPacket implements ClientboundP
 	public function getInventoryLayout() : InventoryLayout{ return $this->inventoryLayout; }
 
 	public function getCraftingLayout() : InventoryLayout{ return $this->craftingLayout; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->leftTab = InventoryLeftTab::fromPacket(VarInt::readSignedInt($in));
-		$this->rightTab = InventoryRightTab::fromPacket(VarInt::readSignedInt($in));
-		$this->filtering = CommonTypes::getBool($in);
-		$this->inventoryLayout = InventoryLayout::fromPacket(VarInt::readSignedInt($in));
-		$this->craftingLayout = InventoryLayout::fromPacket(VarInt::readSignedInt($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->leftTab->value);
-		VarInt::writeSignedInt($out, $this->rightTab->value);
-		CommonTypes::putBool($out, $this->filtering);
-		VarInt::writeSignedInt($out, $this->inventoryLayout->value);
-		VarInt::writeSignedInt($out, $this->craftingLayout->value);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSetPlayerInventoryOptions($this);

@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 /**
  * @see AttributeLayerSettings
  */
@@ -33,16 +29,4 @@ final class AttributeLayerSettingsWeightFloat extends AttributeLayerSettingsWeig
 	}
 
 	public function getValue() : float{ return $this->value; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$value = LE::readFloat($in);
-
-		return new self(
-			$value
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeFloat($out, $this->value);
-	}
 }

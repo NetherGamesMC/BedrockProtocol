@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActionType;
 
+#[DescribedFields]
 class ClientCameraAimAssistPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENT_CAMERA_AIM_ASSIST_PACKET;
 
-	private string $presetId;
-	private CameraAimAssistActionType $actionType;
-	private bool $allowAimAssist;
+	public string $presetId;
+	public CameraAimAssistActionType $actionType;
+	public bool $allowAimAssist;
 
 	/**
 	 * @generate-create-func
@@ -43,18 +42,6 @@ class ClientCameraAimAssistPacket extends DataPacket implements ServerboundPacke
 	public function getActionType() : CameraAimAssistActionType{ return $this->actionType; }
 
 	public function getAllowAimAssist() : bool{ return $this->allowAimAssist; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->presetId = CommonTypes::getString($in);
-		$this->actionType = CameraAimAssistActionType::fromPacket(Byte::readUnsigned($in));
-		$this->allowAimAssist = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->presetId);
-		Byte::writeUnsigned($out, $this->actionType->value);
-		CommonTypes::putBool($out, $this->allowAimAssist);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientCameraAimAssist($this);

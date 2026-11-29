@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\sound\AudioContentRegistrationEntry;
 
+#[DescribedFields]
 final class ServerboundRegisterAudioContentPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_REGISTER_AUDIO_CONTENT_PACKET;
 
 	/**
 	 * @var AudioContentRegistrationEntry[]
 	 * @phpstan-var list<AudioContentRegistrationEntry>
 	 */
-	private array $registrations;
+	public array $registrations;
 
 	/**
 	 * @generate-create-func
@@ -45,14 +45,6 @@ final class ServerboundRegisterAudioContentPacket extends DataPacket implements 
 	 */
 	public function getRegistrations() : array{
 		return $this->registrations;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->registrations = CommonTypes::readList($in, AudioContentRegistrationEntry::read(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeList($out, $this->registrations, static fn(ByteBufferWriter $out, AudioContentRegistrationEntry $entry) => $entry->write($out));
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

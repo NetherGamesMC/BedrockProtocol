@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class SetDisplayObjectivePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_DISPLAY_OBJECTIVE_PACKET;
 
 	public const DISPLAY_SLOT_LIST = "list";
@@ -46,22 +45,6 @@ class SetDisplayObjectivePacket extends DataPacket implements ClientboundPacket{
 		$result->criteriaName = $criteriaName;
 		$result->sortOrder = $sortOrder;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->displaySlot = CommonTypes::getString($in);
-		$this->objectiveName = CommonTypes::getString($in);
-		$this->displayName = CommonTypes::getString($in);
-		$this->criteriaName = CommonTypes::getString($in);
-		$this->sortOrder = VarInt::readSignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->displaySlot);
-		CommonTypes::putString($out, $this->objectiveName);
-		CommonTypes::putString($out, $this->displayName);
-		CommonTypes::putString($out, $this->criteriaName);
-		VarInt::writeSignedInt($out, $this->sortOrder);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

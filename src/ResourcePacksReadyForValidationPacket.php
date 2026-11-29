@@ -14,10 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ResourcePacksReadyForValidationPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::RESOURCE_PACKS_READY_FOR_VALIDATION_PACKET;
 
 	/**
@@ -25,14 +26,6 @@ class ResourcePacksReadyForValidationPacket extends DataPacket implements Server
 	 */
 	public static function create() : self{
 		return new self;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

@@ -14,24 +14,22 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class EmotePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::EMOTE_PACKET;
 
 	public const FLAG_SERVER = 1 << 0;
 	public const FLAG_MUTE_ANNOUNCEMENT = 1 << 1;
 
-	private int $actorRuntimeId;
-	private string $emoteId;
-	private int $emoteLengthTicks;
-	private string $xboxUserId;
-	private string $platformChatId;
-	private int $flags;
+	public int $actorRuntimeId;
+	public string $emoteId;
+	public int $emoteLengthTicks;
+	public string $xboxUserId;
+	public string $platformChatId;
+	public int $flags;
 
 	/**
 	 * @generate-create-func
@@ -63,28 +61,6 @@ class EmotePacket extends DataPacket implements ClientboundPacket, ServerboundPa
 
 	public function getFlags() : int{
 		return $this->flags;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->emoteId = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_30){
-			$this->emoteLengthTicks = VarInt::readUnsignedInt($in);
-		}
-		$this->xboxUserId = CommonTypes::getString($in);
-		$this->platformChatId = CommonTypes::getString($in);
-		$this->flags = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
-		CommonTypes::putString($out, $this->emoteId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_30){
-			VarInt::writeUnsignedInt($out, $this->emoteLengthTicks);
-		}
-		CommonTypes::putString($out, $this->xboxUserId);
-		CommonTypes::putString($out, $this->platformChatId);
-		Byte::writeUnsigned($out, $this->flags);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

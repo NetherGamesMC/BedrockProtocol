@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\command\raw;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
-
 final class ChainedSubCommandRawData{
 
 	/**
@@ -38,25 +32,4 @@ final class ChainedSubCommandRawData{
 	 * @phpstan-return list<ChainedSubCommandValueRawData>
 	 */
 	public function getValueData() : array{ return $this->valueData; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$name = CommonTypes::getString($in);
-
-		$valueData = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$valueData[] = ChainedSubCommandValueRawData::read($in, $protocolId);
-		}
-
-		return new self($name, $valueData);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->name);
-
-		VarInt::writeUnsignedInt($out, count($this->valueData));
-		foreach($this->valueData as $valueDatum){
-			$valueDatum->write($out, $protocolId);
-		}
-	}
-
 }

@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GameRule;
 
+#[DescribedFields]
 class GameRulesChangedPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::GAME_RULES_CHANGED_PACKET;
 
 	/**
@@ -37,14 +37,6 @@ class GameRulesChangedPacket extends DataPacket implements ClientboundPacket{
 		$result = new self;
 		$result->gameRules = $gameRules;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->gameRules = CommonTypes::getGameRules($in, $protocolId, false);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putGameRules($out, $protocolId, $this->gameRules, false);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

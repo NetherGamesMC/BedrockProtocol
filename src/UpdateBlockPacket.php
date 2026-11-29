@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class UpdateBlockPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_BLOCK_PACKET;
 
 	public const FLAG_NONE = 0b0000;
@@ -52,20 +51,6 @@ class UpdateBlockPacket extends DataPacket implements ClientboundPacket{
 		$result->flags = $flags;
 		$result->dataLayerId = $dataLayerId;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->blockRuntimeId = VarInt::readUnsignedInt($in);
-		$this->flags = VarInt::readUnsignedInt($in);
-		$this->dataLayerId = VarInt::readUnsignedInt($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeUnsignedInt($out, $this->blockRuntimeId);
-		VarInt::writeUnsignedInt($out, $this->flags);
-		VarInt::writeUnsignedInt($out, $this->dataLayerId);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

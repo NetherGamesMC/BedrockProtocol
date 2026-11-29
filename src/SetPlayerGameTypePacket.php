@@ -14,12 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\GameMode;
 
+#[DescribedFields]
 class SetPlayerGameTypePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SET_PLAYER_GAME_TYPE_PACKET;
 
 	public GameMode $gamemode;
@@ -31,14 +31,6 @@ class SetPlayerGameTypePacket extends DataPacket implements ClientboundPacket, S
 		$result = new self;
 		$result->gamemode = $gamemode;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->gamemode = GameMode::fromPacket(VarInt::readSignedInt($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->gamemode->value);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

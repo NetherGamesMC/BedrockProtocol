@@ -14,12 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\camera;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 final class CameraRotationOption{
 
@@ -34,26 +29,4 @@ final class CameraRotationOption{
 	public function getTime() : float{ return $this->time; }
 
 	public function getEaseType() : CameraSetInstructionEaseType{ return $this->easeType; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$value = CommonTypes::getVector3($in);
-		$time = LE::readFloat($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			$ease = CameraSetInstructionEaseType::fromPacket(CommonTypes::getString($in));
-		}
-
-		return new self(
-			$value,
-			$time,
-			$ease ?? CameraSetInstructionEaseType::LINEAR //not sent before 1.26.0
-		);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putVector3($out, $this->value);
-		LE::writeFloat($out, $this->time);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			CommonTypes::putString($out, $this->easeType->value);
-		}
-	}
 }

@@ -14,14 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use function count;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class UpdateSoftEnumPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::UPDATE_SOFT_ENUM_PACKET;
 
 	public const TYPE_ADD = 0;
@@ -29,13 +26,17 @@ class UpdateSoftEnumPacket extends DataPacket implements ClientboundPacket{
 	public const TYPE_SET = 2;
 
 	public string $enumName;
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 * @phpstan-var list<string>
+	 */
 	public array $values = [];
 	public int $type;
 
 	/**
 	 * @generate-create-func
 	 * @param string[] $values
+	 * @phpstan-param list<string> $values
 	 */
 	public static function create(string $enumName, array $values, int $type) : self{
 		$result = new self;
@@ -43,23 +44,6 @@ class UpdateSoftEnumPacket extends DataPacket implements ClientboundPacket{
 		$result->values = $values;
 		$result->type = $type;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->enumName = CommonTypes::getString($in);
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->values[] = CommonTypes::getString($in);
-		}
-		$this->type = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->enumName);
-		VarInt::writeUnsignedInt($out, count($this->values));
-		foreach($this->values as $v){
-			CommonTypes::putString($out, $v);
-		}
-		Byte::writeUnsigned($out, $this->type);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

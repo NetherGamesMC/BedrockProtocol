@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
+#[DescribedFields]
 class SyncActorPropertyPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SYNC_ACTOR_PROPERTY_PACKET;
 
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
-	private CacheableNbt $nbt;
+	public CacheableNbt $nbt;
 
 	/**
 	 * @generate-create-func
@@ -37,14 +37,6 @@ class SyncActorPropertyPacket extends DataPacket implements ClientboundPacket{
 
 	/** @phpstan-return CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
 	public function getNbt() : CacheableNbt{ return $this->nbt; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->nbt = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		$out->writeByteArray($this->nbt->getEncodedNbt());
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleSyncActorProperty($this);

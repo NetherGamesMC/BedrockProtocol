@@ -14,17 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PlayerVideoCapturePacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_VIDEO_CAPTURE_PACKET;
 
-	private bool $recording;
-	private ?int $frameRate;
-	private ?string $filePrefix;
+	public bool $recording;
+	public ?int $frameRate = null;
+	public ?string $filePrefix = null;
 
 	/**
 	 * @generate-create-func
@@ -50,30 +49,6 @@ class PlayerVideoCapturePacket extends DataPacket implements ClientboundPacket{
 	public function getFrameRate() : ?int{ return $this->frameRate; }
 
 	public function getFilePrefix() : ?string{ return $this->filePrefix; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->recording = CommonTypes::getBool($in);
-		if($this->recording){
-			$this->frameRate = LE::readUnsignedInt($in);
-			$this->filePrefix = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->recording);
-		if($this->recording){
-			if($this->frameRate === null){ // this should never be the case
-				throw new \LogicException("PlayerUpdateEntityOverridesPacket with recording=true require a frame rate to be provided");
-			}
-
-			if($this->filePrefix === null){ // this should never be the case
-				throw new \LogicException("PlayerUpdateEntityOverridesPacket with recording=true require a file prefix to be provided");
-			}
-
-			LE::writeUnsignedInt($out, $this->frameRate);
-			CommonTypes::putString($out, $this->filePrefix);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePlayerVideoCapture($this);

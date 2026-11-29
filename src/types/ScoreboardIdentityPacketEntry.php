@@ -18,5 +18,4 @@ class ScoreboardIdentityPacketEntry{
 
 	public int $scoreboardId;
 	public ?int $actorUniqueId = null;
-
 }

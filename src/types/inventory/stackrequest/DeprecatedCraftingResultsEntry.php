@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\recipe\MolangItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\StringIdMetaItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor;
@@ -45,20 +40,4 @@ final class DeprecatedCraftingResultsEntry{
 	public function getBlockRuntimeId() : int{ return $this->blockRuntimeId; }
 
 	public function getRawExtraData() : string{ return $this->rawExtraData; }
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$descriptor = CommonTypes::readItemDescriptorNormal($in, $protocolId);
-		$count = LE::readUnsignedShort($in);
-		$blockRuntimeId = VarInt::readUnsignedInt($in);
-		$rawExtraData = CommonTypes::getString($in);
-
-		return new self($descriptor, $count, $blockRuntimeId, $rawExtraData);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::writeItemDescriptorNormal($out, $protocolId, $this->descriptor);
-		LE::writeUnsignedShort($out, $this->count);
-		VarInt::writeUnsignedInt($out, $this->blockRuntimeId);
-		CommonTypes::putString($out, $this->rawExtraData);
-	}
 }

@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferWriter;
-
 abstract class GameRule{
 	public function __construct(
 		private bool $isPlayerModifiable
@@ -24,6 +22,4 @@ abstract class GameRule{
 	public function isPlayerModifiable() : bool{ return $this->isPlayerModifiable; }
 
 	abstract public function getTypeId() : int;
-
-	abstract public function encode(ByteBufferWriter $out, int $protocolId, bool $isStartGame) : void;
 }

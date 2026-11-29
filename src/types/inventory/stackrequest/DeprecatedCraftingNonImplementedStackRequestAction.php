@@ -14,8 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -27,12 +25,4 @@ final class DeprecatedCraftingNonImplementedStackRequestAction extends ItemStack
 	use GetTypeIdFromConstTrait;
 
 	public const ID = ItemStackRequestActionType::CRAFTING_NON_IMPLEMENTED_DEPRECATED_ASK_TY_LAING;
-
-	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		return new self;
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		//NOOP
-	}
 }

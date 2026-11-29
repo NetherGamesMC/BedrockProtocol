@@ -14,20 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\LocatorBarWaypointPayload;
-use function count;
 
+#[DescribedFields]
 class LocatorBarPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LOCATOR_BAR_PACKET;
 
 	/**
 	 * @var LocatorBarWaypointPayload[]
 	 * @phpstan-var list<LocatorBarWaypointPayload>
 	 */
-	private array $waypoints;
+	public array $waypoints;
 
 	/**
 	 * @generate-create-func
@@ -45,20 +44,6 @@ class LocatorBarPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return list<LocatorBarWaypointPayload>
 	 */
 	public function getWaypoints() : array{ return $this->waypoints; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->waypoints = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->waypoints[] = LocatorBarWaypointPayload::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->waypoints));
-		foreach($this->waypoints as $waypoint){
-			$waypoint->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleLocatorBar($this);

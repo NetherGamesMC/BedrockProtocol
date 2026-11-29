@@ -14,19 +14,19 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
 /**
  * Sent by the server to open the sign GUI for a sign.
  */
+#[DescribedFields]
 class OpenSignPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::OPEN_SIGN_PACKET;
 
-	private BlockPosition $blockPosition;
-	private bool $front;
+	public BlockPosition $blockPosition;
+	public bool $front;
 
 	/**
 	 * @generate-create-func
@@ -41,16 +41,6 @@ class OpenSignPacket extends DataPacket implements ClientboundPacket{
 	public function getBlockPosition() : BlockPosition{ return $this->blockPosition; }
 
 	public function isFront() : bool{ return $this->front; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->front = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		CommonTypes::putBool($out, $this->front);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleOpenSign($this);

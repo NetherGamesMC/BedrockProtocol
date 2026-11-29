@@ -14,33 +14,32 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionData;
 use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use function array_map;
 use function count;
 
+#[DescribedFields]
 class BiomeDefinitionListPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::BIOME_DEFINITION_LIST_PACKET;
 
 	/**
 	 * @var BiomeDefinitionData[]
 	 * @phpstan-var list<BiomeDefinitionData>
 	 */
-	private ?array $definitionData;
+	public ?array $definitionData = null;
 	/**
 	 * @var string[]
 	 * @phpstan-var list<string>
 	 */
-	private ?array $strings = [];
+	public ?array $strings = null;
 
 	/** @phpstan-var CacheableNbt<CompoundTag> */
-	private ?CacheableNbt $legacyDefinitions;
+	public ?CacheableNbt $legacyDefinitions = null;
 
 	/**
 	 * @generate-create-func
@@ -168,48 +167,6 @@ class BiomeDefinitionListPacket extends DataPacket implements ClientboundPacket{
 	 * @phpstan-return CacheableNbt<CompoundTag>|null
 	 */
 	public function getLegacyDefinitions() : ?CacheableNbt{ return $this->legacyDefinitions; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId < ProtocolInfo::PROTOCOL_1_21_80){
-			$this->legacyDefinitions = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-			$this->definitionData = null;
-			$this->strings = null;
-			return;
-		}
-
-		$this->legacyDefinitions = null;
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->definitionData[] = BiomeDefinitionData::read($in, $protocolId);
-		}
-
-		for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-			$this->strings[] = CommonTypes::getString($in);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId < ProtocolInfo::PROTOCOL_1_21_80){
-			if($this->legacyDefinitions === null){
-				throw new \LogicException("Legacy definitions not set");
-			}
-			$out->writeByteArray($this->legacyDefinitions->getEncodedNbt());
-			return;
-		}
-
-		if($this->definitionData === null || $this->strings === null){
-			throw new \LogicException("Definition data not set");
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->definitionData));
-		foreach($this->definitionData as $data){
-			$data->write($out, $protocolId);
-		}
-
-		VarInt::writeUnsignedInt($out, count($this->strings));
-		foreach($this->strings as $string){
-			CommonTypes::putString($out, $string);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleBiomeDefinitionList($this);

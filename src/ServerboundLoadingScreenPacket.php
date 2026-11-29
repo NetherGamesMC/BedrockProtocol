@@ -14,18 +14,16 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\hud\LoadingScreenType;
 
+#[DescribedFields]
 class ServerboundLoadingScreenPacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SERVERBOUND_LOADING_SCREEN_PACKET;
 
-	private LoadingScreenType $loadingScreenType;
-	private ?int $loadingScreenId = null;
+	public LoadingScreenType $loadingScreenType;
+	public ?int $loadingScreenId = null;
 
 	/**
 	 * @generate-create-func
@@ -40,16 +38,6 @@ class ServerboundLoadingScreenPacket extends DataPacket implements ServerboundPa
 	public function getLoadingScreenType() : LoadingScreenType{ return $this->loadingScreenType; }
 
 	public function getLoadingScreenId() : ?int{ return $this->loadingScreenId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->loadingScreenType = LoadingScreenType::fromPacket(VarInt::readSignedInt($in));
-		$this->loadingScreenId = CommonTypes::readOptional($in, LE::readUnsignedInt(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeSignedInt($out, $this->loadingScreenType->value);
-		CommonTypes::writeOptional($out, $this->loadingScreenId, LE::writeUnsignedInt(...));
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleServerboundLoadingScreen($this);

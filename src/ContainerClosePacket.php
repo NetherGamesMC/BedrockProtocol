@@ -14,12 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ContainerClosePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CONTAINER_CLOSE_PACKET;
 
 	public int $windowId;
@@ -35,22 +34,6 @@ class ContainerClosePacket extends DataPacket implements ClientboundPacket, Serv
 		$result->windowType = $windowType;
 		$result->server = $server;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->windowId = Byte::readUnsigned($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_0){
-			$this->windowType = Byte::readUnsigned($in);
-		}
-		$this->server = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->windowId);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_0){
-			Byte::writeUnsigned($out, $this->windowType);
-		}
-		CommonTypes::putBool($out, $this->server);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

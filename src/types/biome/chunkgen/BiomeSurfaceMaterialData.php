@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\biome\chunkgen;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-
 final class BiomeSurfaceMaterialData{
 
 	public function __construct(
@@ -40,31 +36,4 @@ final class BiomeSurfaceMaterialData{
 	public function getSeaBlock() : int{ return $this->seaBlock; }
 
 	public function getSeaFloorDepth() : int{ return $this->seaFloorDepth; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$topBlock = LE::readUnsignedInt($in);
-		$midBlock = LE::readUnsignedInt($in);
-		$seaFloorBlock = LE::readUnsignedInt($in);
-		$foundationBlock = LE::readUnsignedInt($in);
-		$seaBlock = LE::readUnsignedInt($in);
-		$seaFloorDepth = LE::readSignedInt($in);
-
-		return new self(
-			$topBlock,
-			$midBlock,
-			$seaFloorBlock,
-			$foundationBlock,
-			$seaBlock,
-			$seaFloorDepth
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		LE::writeUnsignedInt($out, $this->topBlock);
-		LE::writeUnsignedInt($out, $this->midBlock);
-		LE::writeUnsignedInt($out, $this->seaFloorBlock);
-		LE::writeUnsignedInt($out, $this->foundationBlock);
-		LE::writeUnsignedInt($out, $this->seaBlock);
-		LE::writeSignedInt($out, $this->seaFloorDepth);
-	}
 }

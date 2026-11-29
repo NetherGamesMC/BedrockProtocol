@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-
 /**
  * @see PlayerArmorDamagePacket
  */
@@ -32,19 +27,4 @@ final class ArmorSlotAndDamagePair{
 	public function getSlot() : ArmorSlot{ return $this->slot; }
 
 	public function getDamage() : int{ return $this->damage; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$slot = ArmorSlot::fromPacket(VarInt::readSignedInt($in));
-		$damage = LE::readUnsignedShort($in);
-
-		return new self(
-			$slot,
-			$damage
-		);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedInt($out, $this->slot->value);
-		LE::writeUnsignedShort($out, $this->damage);
-	}
 }

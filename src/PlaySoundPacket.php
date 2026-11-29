@@ -14,14 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-use pocketmine\network\mcpe\protocol\types\BlockPosition;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class PlaySoundPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAY_SOUND_PACKET;
 
 	public string $soundName;
@@ -65,47 +62,6 @@ class PlaySoundPacket extends DataPacket implements ClientboundPacket{
 		$result->serverSoundHandle = $serverSoundHandle;
 		$result->playbackPositionSeconds = $playbackPositionSeconds;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->soundName = CommonTypes::getString($in);
-		$blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->x = $blockPosition->getX() / 8;
-		$this->y = $blockPosition->getY() / 8;
-		$this->z = $blockPosition->getZ() / 8;
-		$this->volume = LE::readFloat($in);
-		$this->pitch = LE::readFloat($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->loopCount = VarInt::readSignedInt($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			$this->bypassListenerRangeCheck = CommonTypes::getBool($in);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			$this->serverSoundHandle = CommonTypes::readOptional($in, LE::readUnsignedLong(...));
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			$this->playbackPositionSeconds = CommonTypes::readOptional($in, LE::readFloat(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->soundName);
-		CommonTypes::putBlockPosition($out, new BlockPosition((int) ($this->x * 8), (int) ($this->y * 8), (int) ($this->z * 8)), $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		LE::writeFloat($out, $this->volume);
-		LE::writeFloat($out, $this->pitch);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			VarInt::writeSignedInt($out, $this->loopCount);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			CommonTypes::putBool($out, $this->bypassListenerRangeCheck);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
-			CommonTypes::writeOptional($out, $this->serverSoundHandle, LE::writeUnsignedLong(...));
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_50){
-			CommonTypes::writeOptional($out, $this->playbackPositionSeconds, LE::writeFloat(...));
-		}
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

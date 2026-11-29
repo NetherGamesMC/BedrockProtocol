@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory\stackrequest;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -36,15 +32,4 @@ final class CraftReservedStackRequestAction extends ItemStackRequestAction{
 	public function getReservedId() : string{ return $this->reservedId; }
 
 	public function getNumCrafts() : int{ return $this->numCrafts; }
-
-	public static function read(ByteBufferReader $in) : self{
-		$reservedId = CommonTypes::getString($in);
-		$numCrafts = Byte::readUnsigned($in);
-		return new self($reservedId, $numCrafts);
-	}
-
-	public function write(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->reservedId);
-		Byte::writeUnsigned($out, $this->numCrafts);
-	}
 }

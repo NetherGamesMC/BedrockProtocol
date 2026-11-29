@@ -14,12 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\PacketDecodeException;
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
-
 final class AbilitiesLayer{
 
 	public const LAYER_CACHE = 0;
@@ -42,8 +36,8 @@ final class AbilitiesLayer{
 	public const ABILITY_ALLOW_FLIGHT = 10;
 	public const ABILITY_INFINITE_RESOURCES = 11; //in vanilla they call this "instabuild", which is a bad name
 	public const ABILITY_LIGHTNING = 12; //???
-	private const ABILITY_FLY_SPEED = 13;
-	private const ABILITY_WALK_SPEED = 14;
+	public const ABILITY_FLY_SPEED = 13;
+	public const ABILITY_WALK_SPEED = 14;
 	public const ABILITY_MUTED = 15;
 	public const ABILITY_WORLD_BUILDER = 16;
 	public const ABILITY_NO_CLIP = 17;
@@ -78,71 +72,4 @@ final class AbilitiesLayer{
 	public function getVerticalFlySpeed() : ?float{ return $this->verticalFlySpeed; }
 
 	public function getWalkSpeed() : ?float{ return $this->walkSpeed; }
-
-	public static function decode(ByteBufferReader $in, int $protocolId) : self{
-		$layerId = LE::readUnsignedShort($in);
-		$setAbilities = LE::readUnsignedInt($in);
-		$setAbilityValues = LE::readUnsignedInt($in);
-		$flySpeed = LE::readFloat($in);
-		$verticalFlySpeed = $protocolId >= ProtocolInfo::PROTOCOL_1_21_60 ? LE::readFloat($in) : 0.0;
-		$walkSpeed = LE::readFloat($in);
-
-		$boolAbilities = [];
-		for($i = 0; $i < self::NUMBER_OF_ABILITIES; $i++){
-			if($i === self::ABILITY_FLY_SPEED || $i === self::ABILITY_WALK_SPEED){
-				continue;
-			}
-			if(($setAbilities & (1 << $i)) !== 0){
-				$boolAbilities[$i] = ($setAbilityValues & (1 << $i)) !== 0;
-			}
-		}
-		if(($setAbilities & (1 << self::ABILITY_FLY_SPEED)) === 0){
-			if($flySpeed !== 0.0){
-				throw new PacketDecodeException("Fly speed should be zero if the layer does not set it");
-			}
-			$flySpeed = null;
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60 && ($setAbilities & (1 << self::ABILITY_VERTICAL_FLY_SPEED)) === 0){
-			if($verticalFlySpeed !== 0.0){
-				throw new PacketDecodeException("Vertical fly speed should be zero if the layer does not set it");
-			}
-			$verticalFlySpeed = null;
-		}
-		if(($setAbilities & (1 << self::ABILITY_WALK_SPEED)) === 0){
-			if($walkSpeed !== 0.0){
-				throw new PacketDecodeException("Walk speed should be zero if the layer does not set it");
-			}
-			$walkSpeed = null;
-		}
-
-		return new self($layerId, $boolAbilities, $flySpeed, $verticalFlySpeed, $walkSpeed);
-	}
-
-	public function encode(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeUnsignedShort($out, $this->layerId);
-
-		$setAbilities = 0;
-		$setAbilityValues = 0;
-		foreach($this->boolAbilities as $ability => $value){
-			$setAbilities |= (1 << $ability);
-			$setAbilityValues |= ($value ? 1 << $ability : 0);
-		}
-		if($this->flySpeed !== null){
-			$setAbilities |= (1 << self::ABILITY_FLY_SPEED);
-		}
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60 && $this->verticalFlySpeed !== null){
-			$setAbilities |= (1 << self::ABILITY_VERTICAL_FLY_SPEED);
-		}
-		if($this->walkSpeed !== null){
-			$setAbilities |= (1 << self::ABILITY_WALK_SPEED);
-		}
-
-		LE::writeUnsignedInt($out, $setAbilities);
-		LE::writeUnsignedInt($out, $setAbilityValues);
-		LE::writeFloat($out, $this->flySpeed ?? 0);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			LE::writeFloat($out, $this->verticalFlySpeed ?? 0);
-		}
-		LE::writeFloat($out, $this->walkSpeed ?? 0);
-	}
 }

@@ -14,25 +14,25 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\EducationSettingsAgentCapabilities;
 use pocketmine\network\mcpe\protocol\types\EducationSettingsExternalLinkSettings;
 
+#[DescribedFields]
 class EducationSettingsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::EDUCATION_SETTINGS_PACKET;
 
-	private string $codeBuilderDefaultUri;
-	private string $codeBuilderTitle;
-	private bool $canResizeCodeBuilder;
-	private bool $disableLegacyTitleBar;
-	private string $postProcessFilter;
-	private string $screenshotBorderResourcePath;
-	private ?EducationSettingsAgentCapabilities $agentCapabilities;
-	private ?string $codeBuilderOverrideUri;
-	private bool $hasQuiz;
-	private ?EducationSettingsExternalLinkSettings $linkSettings;
+	public string $codeBuilderDefaultUri;
+	public string $codeBuilderTitle;
+	public bool $canResizeCodeBuilder;
+	public bool $disableLegacyTitleBar;
+	public string $postProcessFilter;
+	public string $screenshotBorderResourcePath;
+	public ?EducationSettingsAgentCapabilities $agentCapabilities;
+	public ?string $codeBuilderOverrideUri;
+	public bool $hasQuiz;
+	public ?EducationSettingsExternalLinkSettings $linkSettings;
 
 	/**
 	 * @generate-create-func
@@ -92,32 +92,6 @@ class EducationSettingsPacket extends DataPacket implements ClientboundPacket{
 	}
 
 	public function getLinkSettings() : ?EducationSettingsExternalLinkSettings{ return $this->linkSettings; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->codeBuilderDefaultUri = CommonTypes::getString($in);
-		$this->codeBuilderTitle = CommonTypes::getString($in);
-		$this->canResizeCodeBuilder = CommonTypes::getBool($in);
-		$this->disableLegacyTitleBar = CommonTypes::getBool($in);
-		$this->postProcessFilter = CommonTypes::getString($in);
-		$this->screenshotBorderResourcePath = CommonTypes::getString($in);
-		$this->agentCapabilities = CommonTypes::readOptional($in, EducationSettingsAgentCapabilities::read(...));
-		$this->codeBuilderOverrideUri = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$this->hasQuiz = CommonTypes::getBool($in);
-		$this->linkSettings = CommonTypes::readOptional($in, EducationSettingsExternalLinkSettings::read(...));
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putString($out, $this->codeBuilderDefaultUri);
-		CommonTypes::putString($out, $this->codeBuilderTitle);
-		CommonTypes::putBool($out, $this->canResizeCodeBuilder);
-		CommonTypes::putBool($out, $this->disableLegacyTitleBar);
-		CommonTypes::putString($out, $this->postProcessFilter);
-		CommonTypes::putString($out, $this->screenshotBorderResourcePath);
-		CommonTypes::writeOptional($out, $this->agentCapabilities, fn(ByteBufferWriter $out, EducationSettingsAgentCapabilities $v) => $v->write($out));
-		CommonTypes::writeOptional($out, $this->codeBuilderOverrideUri, CommonTypes::putString(...));
-		CommonTypes::putBool($out, $this->hasQuiz);
-		CommonTypes::writeOptional($out, $this->linkSettings, fn(ByteBufferWriter $out, EducationSettingsExternalLinkSettings $v) => $v->write($out));
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleEducationSettings($this);

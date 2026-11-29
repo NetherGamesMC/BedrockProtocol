@@ -14,10 +14,6 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\sound;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
-
 /**
  * The three content fields are SignedAudioContent in the spec: a compact JWT each.
  */
@@ -45,21 +41,5 @@ final class AudioContentRegistrationEntry{
 
 	public function getPlaybackContent() : string{
 		return $this->playbackContent;
-	}
-
-	public static function read(ByteBufferReader $in) : self{
-		$audioContentId = CommonTypes::getString($in);
-		$sharedMetadata = CommonTypes::getString($in);
-		$serverContent = CommonTypes::getString($in);
-		$playbackContent = CommonTypes::getString($in);
-
-		return new self($audioContentId, $sharedMetadata, $serverContent, $playbackContent);
-	}
-
-	public function write(ByteBufferWriter $out) : void{
-		CommonTypes::putString($out, $this->audioContentId);
-		CommonTypes::putString($out, $this->sharedMetadata);
-		CommonTypes::putString($out, $this->serverContent);
-		CommonTypes::putString($out, $this->playbackContent);
 	}
 }

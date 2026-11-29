@@ -14,15 +14,14 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class ClientboundDataDrivenUICloseScreenPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_DATA_DRIVEN_UI_CLOSE_SCREEN_PACKET;
 
-	private ?int $formId;
+	public ?int $formId;
 
 	/**
 	 * @generate-create-func
@@ -34,18 +33,6 @@ class ClientboundDataDrivenUICloseScreenPacket extends DataPacket implements Cli
 	}
 
 	public function getFormId() : ?int{ return $this->formId; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			$this->formId = CommonTypes::readOptional($in, LE::readUnsignedInt(...));
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_10){
-			CommonTypes::writeOptional($out, $this->formId, LE::writeUnsignedInt(...));
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleClientboundDataDrivenUICloseScreen($this);

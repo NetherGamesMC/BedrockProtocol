@@ -14,14 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class CommandBlockUpdatePacket extends DataPacket implements ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::COMMAND_BLOCK_UPDATE_PACKET;
 
 	public bool $isBlock;
@@ -40,53 +38,6 @@ class CommandBlockUpdatePacket extends DataPacket implements ServerboundPacket{
 	public bool $shouldTrackOutput;
 	public int $tickDelay;
 	public bool $executeOnFirstTick;
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->isBlock = CommonTypes::getBool($in);
-
-		if($this->isBlock){
-			$this->blockPosition = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-			$this->commandBlockMode = VarInt::readUnsignedInt($in);
-			$this->isRedstoneMode = CommonTypes::getBool($in);
-			$this->isConditional = CommonTypes::getBool($in);
-		}else{
-			//Minecart with command block
-			$this->minecartActorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		}
-
-		$this->command = CommonTypes::getString($in);
-		$this->lastOutput = CommonTypes::getString($in);
-		$this->name = CommonTypes::getString($in);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			$this->filteredName = CommonTypes::getString($in);
-		}
-		$this->shouldTrackOutput = CommonTypes::getBool($in);
-		$this->tickDelay = LE::readUnsignedInt($in);
-		$this->executeOnFirstTick = CommonTypes::getBool($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		CommonTypes::putBool($out, $this->isBlock);
-
-		if($this->isBlock){
-			CommonTypes::putBlockPosition($out, $this->blockPosition, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-			VarInt::writeUnsignedInt($out, $this->commandBlockMode);
-			CommonTypes::putBool($out, $this->isRedstoneMode);
-			CommonTypes::putBool($out, $this->isConditional);
-		}else{
-			CommonTypes::putActorRuntimeId($out, $this->minecartActorRuntimeId);
-		}
-
-		CommonTypes::putString($out, $this->command);
-		CommonTypes::putString($out, $this->lastOutput);
-		CommonTypes::putString($out, $this->name);
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_60){
-			CommonTypes::putString($out, $this->filteredName);
-		}
-		CommonTypes::putBool($out, $this->shouldTrackOutput);
-		LE::writeUnsignedInt($out, $this->tickDelay);
-		CommonTypes::putBool($out, $this->executeOnFirstTick);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleCommandBlockUpdate($this);

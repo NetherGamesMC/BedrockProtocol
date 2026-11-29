@@ -14,13 +14,12 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\Byte;
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
+#[DescribedFields]
 class LabTablePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::LAB_TABLE_PACKET;
 
 	public const TYPE_START_COMBINE = 0;
@@ -40,18 +39,6 @@ class LabTablePacket extends DataPacket implements ClientboundPacket, Serverboun
 		$result->blockPosition = $blockPosition;
 		$result->reactionType = $reactionType;
 		return $result;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->actionType = Byte::readUnsigned($in);
-		$this->blockPosition = CommonTypes::getBlockPosition($in);
-		$this->reactionType = Byte::readUnsigned($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		Byte::writeUnsigned($out, $this->actionType);
-		CommonTypes::putBlockPosition($out, $this->blockPosition);
-		Byte::writeUnsigned($out, $this->reactionType);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

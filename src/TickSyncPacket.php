@@ -14,15 +14,15 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\LE;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 
+#[DescribedFields]
 class TickSyncPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::TICK_SYNC_PACKET;
 
-	private int $clientSendTime;
-	private int $serverReceiveTime;
+	public int $clientSendTime;
+	public int $serverReceiveTime;
 
 	/**
 	 * @generate-create-func
@@ -48,16 +48,6 @@ class TickSyncPacket extends DataPacket implements ClientboundPacket, Serverboun
 
 	public function getServerReceiveTime() : int{
 		return $this->serverReceiveTime;
-	}
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->clientSendTime = LE::readSignedLong($in);
-		$this->serverReceiveTime = LE::readSignedLong($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		LE::writeSignedLong($out, $this->clientSendTime);
-		LE::writeSignedLong($out, $this->serverReceiveTime);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

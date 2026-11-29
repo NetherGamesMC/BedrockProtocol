@@ -14,21 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\EnchantOption;
-use function count;
 
+#[DescribedFields]
 class PlayerEnchantOptionsPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_ENCHANT_OPTIONS_PACKET;
 
-	/** @var EnchantOption[] */
-	private array $options;
+	/**
+	 * @var EnchantOption[]
+	 * @phpstan-var list<EnchantOption>
+	 */
+	public array $options;
 
 	/**
 	 * @generate-create-func
 	 * @param EnchantOption[] $options
+	 * @phpstan-param list<EnchantOption> $options
 	 */
 	public static function create(array $options) : self{
 		$result = new self;
@@ -40,20 +43,6 @@ class PlayerEnchantOptionsPacket extends DataPacket implements ClientboundPacket
 	 * @return EnchantOption[]
 	 */
 	public function getOptions() : array{ return $this->options; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->options = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->options[] = EnchantOption::read($in, $protocolId);
-		}
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, count($this->options));
-		foreach($this->options as $option){
-			$option->write($out, $protocolId);
-		}
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handlePlayerEnchantOptions($this);

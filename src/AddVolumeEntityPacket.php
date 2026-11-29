@@ -14,25 +14,24 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol;
 
-use pmmp\encoding\ByteBufferReader;
-use pmmp\encoding\ByteBufferWriter;
-use pmmp\encoding\VarInt;
-use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 
+#[DescribedFields]
 class AddVolumeEntityPacket extends DataPacket implements ClientboundPacket{
+	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::ADD_VOLUME_ENTITY_PACKET;
 
-	private int $entityNetId;
+	public int $entityNetId;
 	/** @phpstan-var CacheableNbt<\pocketmine\nbt\tag\CompoundTag> */
-	private CacheableNbt $data;
-	private string $jsonIdentifier;
-	private string $instanceName;
-	private BlockPosition $minBound;
-	private BlockPosition $maxBound;
-	private int $dimension;
-	private string $engineVersion;
+	public CacheableNbt $data;
+	public string $jsonIdentifier;
+	public string $instanceName;
+	public BlockPosition $minBound;
+	public BlockPosition $maxBound;
+	public int $dimension;
+	public string $engineVersion;
 
 	/**
 	 * @generate-create-func
@@ -76,28 +75,6 @@ class AddVolumeEntityPacket extends DataPacket implements ClientboundPacket{
 	public function getDimension() : int{ return $this->dimension; }
 
 	public function getEngineVersion() : string{ return $this->engineVersion; }
-
-	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->entityNetId = VarInt::readUnsignedInt($in);
-		$this->data = new CacheableNbt(CommonTypes::getNbtCompoundRoot($in));
-		$this->jsonIdentifier = CommonTypes::getString($in);
-		$this->instanceName = CommonTypes::getString($in);
-		$this->minBound = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->maxBound = CommonTypes::getBlockPosition($in, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		$this->dimension = VarInt::readSignedInt($in);
-		$this->engineVersion = CommonTypes::getString($in);
-	}
-
-	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
-		VarInt::writeUnsignedInt($out, $this->entityNetId);
-		$out->writeByteArray($this->data->getEncodedNbt());
-		CommonTypes::putString($out, $this->jsonIdentifier);
-		CommonTypes::putString($out, $this->instanceName);
-		CommonTypes::putBlockPosition($out, $this->minBound, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		CommonTypes::putBlockPosition($out, $this->maxBound, $protocolId >= ProtocolInfo::PROTOCOL_1_26_10);
-		VarInt::writeSignedInt($out, $this->dimension);
-		CommonTypes::putString($out, $this->engineVersion);
-	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
 		return $handler->handleAddVolumeEntity($this);
