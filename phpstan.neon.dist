@@ -1,6 +1,7 @@
 includes:
 	- tests/phpstan/configs/architectural-issues.neon
 	- tests/phpstan/configs/phpstan-bugs.neon
+	- tests/phpstan/configs/layout-rules.neon
 	- vendor/phpstan/phpstan-phpunit/extension.neon
 	- vendor/phpstan/phpstan-phpunit/rules.neon
 	- vendor/phpstan/phpstan-strict-rules/rules.neon
@@ -14,6 +15,7 @@ parameters:
 		- src
 		- tests/phpunit
 		- tests/phpstan/DummyPacketHandler.php
+		- tests/phpstan/rules
 	stubFiles:
 		- tests/phpstan/stubs/JsonMapper.stub
 	reportUnmatchedIgnoredErrors: false #no other way to silence platform-specific non-warnings

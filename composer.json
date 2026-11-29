@@ -25,7 +25,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "pocketmine\\network\\mcpe\\protocol\\": "tests/phpunit/"
+            "pocketmine\\network\\mcpe\\protocol\\": "tests/phpunit/",
+            "pocketmine\\network\\mcpe\\protocol\\phpstan\\rules\\": "tests/phpstan/rules/"
         }
     },
     "license": "LGPL-3.0",

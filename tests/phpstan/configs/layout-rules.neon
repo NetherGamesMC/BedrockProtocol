@@ -1,0 +1,9 @@
+services:
+	-
+		class: pocketmine\network\mcpe\protocol\phpstan\rules\DescribedFieldWriteRule
+		tags:
+			- phpstan.rules.rule
+	-
+		class: pocketmine\network\mcpe\protocol\phpstan\rules\DescribedFieldShapeRule
+		tags:
+			- phpstan.rules.rule
