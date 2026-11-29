@@ -67,6 +67,13 @@ use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityData;
+use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstruction;
+use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionColor;
+use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionTime;
+use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
+use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
+use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEase;
+use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
 use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
@@ -174,6 +181,13 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
 	 * @phpstan-param TypeLayout<ByteMetadataProperty> $byteMetadataProperty
 	 * @phpstan-param TypeLayout<CameraAimAssistActorPriorityData> $cameraAimAssistActorPriorityData
+	 * @phpstan-param TypeLayout<CameraFadeInstruction> $cameraFadeInstruction
+	 * @phpstan-param TypeLayout<CameraFadeInstructionColor> $cameraFadeInstructionColor
+	 * @phpstan-param TypeLayout<CameraFadeInstructionTime> $cameraFadeInstructionTime
+	 * @phpstan-param TypeLayout<CameraPreset> $cameraPreset
+	 * @phpstan-param TypeLayout<CameraSetInstruction> $cameraSetInstruction
+	 * @phpstan-param TypeLayout<CameraSetInstructionEase> $cameraSetInstructionEase
+	 * @phpstan-param TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation
 	 * @phpstan-param TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData
 	 * @phpstan-param TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData
 	 * @phpstan-param TypeLayout<ChunkCacheBlob> $chunkCacheBlob
@@ -321,6 +335,13 @@ final class CommonLayouts{
 		public readonly TypeLayout $blockPositionIntLE,
 		public readonly TypeLayout $byteMetadataProperty,
 		public readonly TypeLayout $cameraAimAssistActorPriorityData,
+		public readonly TypeLayout $cameraFadeInstruction,
+		public readonly TypeLayout $cameraFadeInstructionColor,
+		public readonly TypeLayout $cameraFadeInstructionTime,
+		public readonly TypeLayout $cameraPreset,
+		public readonly TypeLayout $cameraSetInstruction,
+		public readonly TypeLayout $cameraSetInstructionEase,
+		public readonly TypeLayout $cameraSetInstructionRotation,
 		public readonly TypeLayout $chainedSubCommandRawData,
 		public readonly TypeLayout $chainedSubCommandValueRawData,
 		public readonly TypeLayout $chunkCacheBlob,
