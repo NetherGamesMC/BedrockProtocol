@@ -45,6 +45,7 @@ use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
 use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
 use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
+use pocketmine\network\mcpe\protocol\types\PlayerAuthInputVehicleInfo;
 use pocketmine\network\mcpe\protocol\types\PlayerBlockAction;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
@@ -272,6 +273,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PlaceStackRequestAction> $placeStackRequestAction
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $playerAuthInputInventoryAction
 	 * @phpstan-param TypeLayout<UseItemTransactionData> $playerAuthInputUseItemTransactionData
+	 * @phpstan-param TypeLayout<PlayerAuthInputVehicleInfo> $playerAuthInputVehicleInfo
 	 * @phpstan-param TypeLayout<PlayerBlockAction> $playerBlockAction
 	 * @phpstan-param TypeLayout<PlayerListEntry> $playerListEntry
 	 * @phpstan-param TypeLayout<PlayerMovementSettings> $playerMovementSettings
@@ -426,6 +428,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $placeStackRequestAction,
 		public readonly TypeLayout $playerAuthInputInventoryAction,
 		public readonly TypeLayout $playerAuthInputUseItemTransactionData,
+		public readonly TypeLayout $playerAuthInputVehicleInfo,
 		public readonly TypeLayout $playerBlockAction,
 		public readonly TypeLayout $playerListEntry,
 		public readonly TypeLayout $playerMovementSettings,
