@@ -148,6 +148,7 @@ use pocketmine\network\mcpe\protocol\types\recipe\MultiRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\PotionContainerChangeRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\PotionTypeRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient;
+use pocketmine\network\mcpe\protocol\types\recipe\RecipeUnlockingRequirement;
 use pocketmine\network\mcpe\protocol\types\recipe\ShapedRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\ShapelessRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\SmithingTransformRecipe;
@@ -282,6 +283,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PotionTypeRecipe> $potionTypeRecipe
 	 * @phpstan-param TypeLayout<PropertySyncData> $propertySyncData
 	 * @phpstan-param TypeLayout<RecipeIngredient> $recipeIngredient
+	 * @phpstan-param TypeLayout<RecipeUnlockingRequirement> $recipeUnlockingRequirement
 	 * @phpstan-param TypeLayout<ReleaseItemTransactionData> $releaseItemTransactionData
 	 * @phpstan-param TypeLayout<ResourcePackInfoEntry> $resourcePackInfoEntry
 	 * @phpstan-param TypeLayout<ResourcePackStackEntry> $resourcePackStackEntry
@@ -437,6 +439,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $potionTypeRecipe,
 		public readonly TypeLayout $propertySyncData,
 		public readonly TypeLayout $recipeIngredient,
+		public readonly TypeLayout $recipeUnlockingRequirement,
 		public readonly TypeLayout $releaseItemTransactionData,
 		public readonly TypeLayout $resourcePackInfoEntry,
 		public readonly TypeLayout $resourcePackStackEntry,
