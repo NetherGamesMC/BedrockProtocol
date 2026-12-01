@@ -16,6 +16,7 @@ namespace pocketmine\network\mcpe\protocol;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
+use pmmp\encoding\DataDecodeException;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
@@ -27,6 +28,8 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 	public const TYPE_DELETE_PAGE = 2;
 	public const TYPE_SWAP_PAGES = 3;
 	public const TYPE_SIGN_BOOK = 4;
+
+	private const MAX_PAGES = 50;
 
 	public int $type;
 	public int $inventorySlot;
@@ -45,16 +48,16 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 		switch($this->type){
 			case self::TYPE_REPLACE_PAGE:
 			case self::TYPE_ADD_PAGE:
-				$this->pageNumber = VarInt::readSignedInt($in);
+				$this->pageNumber = self::readPageNumber($in);
 				$this->text = CommonTypes::getString($in);
 				$this->photoName = CommonTypes::getString($in);
 				break;
 			case self::TYPE_DELETE_PAGE:
-				$this->pageNumber = VarInt::readSignedInt($in);
+				$this->pageNumber = self::readPageNumber($in);
 				break;
 			case self::TYPE_SWAP_PAGES:
-				$this->pageNumber = VarInt::readSignedInt($in);
-				$this->secondaryPageNumber = VarInt::readSignedInt($in);
+				$this->pageNumber = self::readPageNumber($in);
+				$this->secondaryPageNumber = self::readPageNumber($in);
 				break;
 			case self::TYPE_SIGN_BOOK:
 				$this->title = CommonTypes::getString($in);
@@ -64,6 +67,18 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 			default:
 				throw new PacketDecodeException("Unknown book edit type $this->type!");
 		}
+	}
+
+	/**
+	 * @throws PacketDecodeException
+	 * @throws DataDecodeException
+	 */
+	private static function readPageNumber(ByteBufferReader $in) : int{
+		$pageNumber = VarInt::readSignedInt($in);
+		if($pageNumber < 0 || $pageNumber >= self::MAX_PAGES){
+			throw new PacketDecodeException("Page number $pageNumber is out of range (expected 0 to " . (self::MAX_PAGES - 1) . ")");
+		}
+		return $pageNumber;
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
