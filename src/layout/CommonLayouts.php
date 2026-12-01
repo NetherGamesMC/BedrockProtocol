@@ -75,6 +75,7 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEase;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
+use pocketmine\network\mcpe\protocol\types\camera\CameraTargetInstruction;
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
 use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
@@ -190,6 +191,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CameraSetInstruction> $cameraSetInstruction
 	 * @phpstan-param TypeLayout<CameraSetInstructionEase> $cameraSetInstructionEase
 	 * @phpstan-param TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation
+	 * @phpstan-param TypeLayout<CameraTargetInstruction> $cameraTargetInstruction
 	 * @phpstan-param TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData
 	 * @phpstan-param TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData
 	 * @phpstan-param TypeLayout<ChunkCacheBlob> $chunkCacheBlob
@@ -217,6 +219,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<DestroyStackRequestAction> $destroyStackRequestAction
 	 * @phpstan-param TypeLayout<DimensionData> $dimensionDefinition
 	 * @phpstan-param TypeLayout<DropStackRequestAction> $dropStackRequestAction
+	 * @phpstan-param TypeLayout<FullContainerName> $dynamicIdContainerName
 	 * @phpstan-param TypeLayout<EducationSettingsAgentCapabilities> $educationSettingsAgentCapabilities
 	 * @phpstan-param TypeLayout<EducationSettingsExternalLinkSettings> $educationSettingsExternalLinkSettings
 	 * @phpstan-param TypeLayout<EducationUriResource> $educationUriResource
@@ -346,6 +349,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $cameraSetInstruction,
 		public readonly TypeLayout $cameraSetInstructionEase,
 		public readonly TypeLayout $cameraSetInstructionRotation,
+		public readonly TypeLayout $cameraTargetInstruction,
 		public readonly TypeLayout $chainedSubCommandRawData,
 		public readonly TypeLayout $chainedSubCommandValueRawData,
 		public readonly TypeLayout $chunkCacheBlob,
@@ -373,6 +377,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $destroyStackRequestAction,
 		public readonly TypeLayout $dimensionDefinition,
 		public readonly TypeLayout $dropStackRequestAction,
+		public readonly TypeLayout $dynamicIdContainerName,
 		public readonly TypeLayout $educationSettingsAgentCapabilities,
 		public readonly TypeLayout $educationSettingsExternalLinkSettings,
 		public readonly TypeLayout $educationUriResource,

@@ -67,6 +67,7 @@ use pocketmine\network\mcpe\protocol\CraftingDataPacket;
 use pocketmine\network\mcpe\protocol\CraftingEventPacket;
 use pocketmine\network\mcpe\protocol\CreatePhotoPacket;
 use pocketmine\network\mcpe\protocol\CreativeContentPacket;
+use pocketmine\network\mcpe\protocol\CurrentStructureFeaturePacket;
 use pocketmine\network\mcpe\protocol\DeathInfoPacket;
 use pocketmine\network\mcpe\protocol\DebugInfoPacket;
 use pocketmine\network\mcpe\protocol\DimensionDataPacket;
@@ -89,6 +90,7 @@ use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 use pocketmine\network\mcpe\protocol\ItemRegistryPacket;
 use pocketmine\network\mcpe\protocol\ItemStackRequestPacket;
 use pocketmine\network\mcpe\protocol\ItemStackResponsePacket;
+use pocketmine\network\mcpe\protocol\JigsawStructureDataPacket;
 use pocketmine\network\mcpe\protocol\LabTablePacket;
 use pocketmine\network\mcpe\protocol\LecternUpdatePacket;
 use pocketmine\network\mcpe\protocol\LegacyTelemetryEventPacket;
@@ -159,6 +161,8 @@ use pocketmine\network\mcpe\protocol\ServerSettingsRequestPacket;
 use pocketmine\network\mcpe\protocol\ServerSettingsResponsePacket;
 use pocketmine\network\mcpe\protocol\ServerStatsPacket;
 use pocketmine\network\mcpe\protocol\ServerToClientHandshakePacket;
+use pocketmine\network\mcpe\protocol\ServerboundDiagnosticsPacket;
+use pocketmine\network\mcpe\protocol\ServerboundLoadingScreenPacket;
 use pocketmine\network\mcpe\protocol\SetActorDataPacket;
 use pocketmine\network\mcpe\protocol\SetActorLinkPacket;
 use pocketmine\network\mcpe\protocol\SetActorMotionPacket;
@@ -237,6 +241,7 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEase;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
+use pocketmine\network\mcpe\protocol\types\camera\CameraTargetInstruction;
 use pocketmine\network\mcpe\protocol\types\command\raw\ChainedSubCommandRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\ChainedSubCommandValueRawData;
 use pocketmine\network\mcpe\protocol\types\entity\BlockPosMetadataProperty;
@@ -248,6 +253,7 @@ use pocketmine\network\mcpe\protocol\types\entity\LongMetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\ShortMetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\Vec3MetadataProperty;
+use pocketmine\network\mcpe\protocol\types\inventory\FullContainerName;
 use pocketmine\network\mcpe\protocol\types\inventory\MismatchTransactionData;
 use pocketmine\network\mcpe\protocol\types\inventory\NormalTransactionData;
 use pocketmine\network\mcpe\protocol\types\inventory\ReleaseItemTransactionData;
@@ -656,6 +662,36 @@ use pocketmine\network\mcpe\protocol\version\v1_21_0\layout\TextLayout as V1_21_
 use pocketmine\network\mcpe\protocol\version\v1_21_0\layout\common\RecipeUnlockingRequirementLayout;
 use pocketmine\network\mcpe\protocol\version\v1_21_0\layout\common\ShapedRecipeLayout as V1_21_0ShapedRecipeLayout;
 use pocketmine\network\mcpe\protocol\version\v1_21_0\layout\common\ShapelessRecipeLayout as V1_21_0ShapelessRecipeLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\CameraInstructionLayout as V1_21_20CameraInstructionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\ChangeDimensionLayout as V1_21_20ChangeDimensionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\CorrectPlayerMovePredictionLayout as V1_21_20CorrectPlayerMovePredictionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\CurrentStructureFeatureLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\DisconnectLayout as V1_21_20DisconnectLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\EditorNetworkLayout as V1_21_20EditorNetworkLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\InventoryContentLayout as V1_21_20InventoryContentLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\InventorySlotLayout as V1_21_20InventorySlotLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\JigsawStructureDataLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\MobArmorEquipmentLayout as V1_21_20MobArmorEquipmentLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\PlayerArmorDamageLayout as V1_21_20PlayerArmorDamageLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\ServerboundDiagnosticsLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\ServerboundLoadingScreenLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\SetTitleLayout as V1_21_20SetTitleLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\StopSoundLayout as V1_21_20StopSoundLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\BehaviorPackInfoEntryLayout as V1_21_20BehaviorPackInfoEntryLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CameraPresetLayout as V1_21_20CameraPresetLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CameraSetInstructionLayout as V1_21_20CameraSetInstructionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CameraTargetInstructionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CraftRecipeAutoStackRequestActionLayout as V1_21_20CraftRecipeAutoStackRequestActionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CraftRecipeStackRequestActionLayout as V1_21_20CraftRecipeStackRequestActionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\CreativeCreateStackRequestActionLayout as V1_21_20CreativeCreateStackRequestActionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\DynamicIdContainerNameLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\EntityLinkLayout as V1_21_20EntityLinkLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\FullContainerNameLayout as V1_21_20FullContainerNameLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\GrindstoneStackRequestActionLayout as V1_21_20GrindstoneStackRequestActionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\LoomStackRequestActionLayout as V1_21_20LoomStackRequestActionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\PlayerAuthInputUseItemTransactionDataLayout as V1_21_20PlayerAuthInputUseItemTransactionDataLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\ResourcePackInfoEntryLayout as V1_21_20ResourcePackInfoEntryLayout;
+use pocketmine\network\mcpe\protocol\version\v1_21_20\layout\common\UseItemTransactionDataLayout as V1_21_20UseItemTransactionDataLayout;
 use pocketmine\network\mcpe\protocol\version\v1_21_2\layout\ClientboundCloseFormLayout;
 
 /** @var array<string, \Closure() : Protocol> the protocols by key; each is built on demand, per thread */
@@ -687,6 +723,8 @@ return [
 		$cameraSetInstructionEase = MissingLayout::create('cameraSetInstructionEase', '1.20.0');
 		/** @var TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation */
 		$cameraSetInstructionRotation = MissingLayout::create('cameraSetInstructionRotation', '1.20.0');
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.0');
 		/** @var TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData */
 		$chainedSubCommandRawData = MissingLayout::create('chainedSubCommandRawData', '1.20.0');
 		/** @var TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData */
@@ -716,6 +754,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.0');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -1081,6 +1121,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -1108,6 +1149,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -1245,6 +1287,8 @@ return [
 		$cameraSetInstructionEase = MissingLayout::create('cameraSetInstructionEase', '1.20.10');
 		/** @var TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation */
 		$cameraSetInstructionRotation = MissingLayout::create('cameraSetInstructionRotation', '1.20.10');
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.10');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -1272,6 +1316,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.10');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -1638,6 +1684,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -1665,6 +1712,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -1795,6 +1843,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.30');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -1822,6 +1872,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.30');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -2189,6 +2241,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -2216,6 +2269,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -2346,6 +2400,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.40');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -2373,6 +2429,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.40');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -2740,6 +2798,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -2767,6 +2826,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -2897,6 +2957,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.50');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -2924,6 +2986,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.50');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -3293,6 +3357,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -3320,6 +3385,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -3450,6 +3516,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.60');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -3477,6 +3545,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.60');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -3847,6 +3917,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -3874,6 +3945,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -4004,6 +4076,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.70');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -4031,6 +4105,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.70');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -4401,6 +4477,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -4428,6 +4505,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -4558,6 +4636,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.20.80');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -4585,6 +4665,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.20.80');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -4955,6 +5037,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -4982,6 +5065,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -5112,6 +5196,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.21.0');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -5139,6 +5225,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.21.0');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -5509,6 +5597,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -5536,6 +5625,7 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
@@ -5666,6 +5756,8 @@ return [
 		$cameraSetInstruction = new CameraSetInstructionLayout();
 		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
 		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		/** @var TypeLayout<CameraTargetInstruction> $cameraTargetInstruction */
+		$cameraTargetInstruction = MissingLayout::create('cameraTargetInstruction', '1.21.2');
 		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
 		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
 		$chunkCacheBlob = new ChunkCacheBlobLayout();
@@ -5693,6 +5785,8 @@ return [
 		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
 		$dimensionDefinition = new DimensionDefinitionLayout();
 		$dropStackRequestAction = new DropStackRequestActionLayout();
+		/** @var TypeLayout<FullContainerName> $dynamicIdContainerName */
+		$dynamicIdContainerName = MissingLayout::create('dynamicIdContainerName', '1.21.2');
 		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
 		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
 		$educationUriResource = new EducationUriResourceLayout();
@@ -6064,6 +6158,7 @@ return [
 			cameraSetInstruction: $cameraSetInstruction,
 			cameraSetInstructionEase: $cameraSetInstructionEase,
 			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
 			chainedSubCommandRawData: $chainedSubCommandRawData,
 			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
 			chunkCacheBlob: $chunkCacheBlob,
@@ -6091,6 +6186,570 @@ return [
 			destroyStackRequestAction: $destroyStackRequestAction,
 			dimensionDefinition: $dimensionDefinition,
 			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
+			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
+			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
+			educationUriResource: $educationUriResource,
+			enchant: $enchant,
+			enchantOption: $enchantOption,
+			entityLink: $entityLink,
+			experiments: $experiments,
+			featureRegistryPacketEntry: $featureRegistryPacketEntry,
+			floatMetadataProperty: $floatMetadataProperty,
+			fullContainerName: $fullContainerName,
+			furnaceOptions: $furnaceOptions,
+			furnaceRecipe: $furnaceRecipe,
+			furnaceRecipeWithData: $furnaceRecipeWithData,
+			gameRule: $gameRule,
+			gatheringJoinInfo: $gatheringJoinInfo,
+			grindstoneStackRequestAction: $grindstoneStackRequestAction,
+			intIdMetaItemDescriptor: $intIdMetaItemDescriptor,
+			intMetadataProperty: $intMetadataProperty,
+			inventoryTransactionChangedSlotsHack: $inventoryTransactionChangedSlotsHack,
+			itemInteractionData: $itemInteractionData,
+			itemStackRequest: $itemStackRequest,
+			itemStackRequestAction: $itemStackRequestAction,
+			itemStackRequestSlotInfo: $itemStackRequestSlotInfo,
+			itemStackResponse: $itemStackResponse,
+			itemStackResponseContainerInfo: $itemStackResponseContainerInfo,
+			itemStackResponseSlotInfo: $itemStackResponseSlotInfo,
+			itemStackWithoutStackId: $itemStackWithoutStackId,
+			itemStackWrapper: $itemStackWrapper,
+			itemTypeEntry: $itemTypeEntry,
+			labTableCombineStackRequestAction: $labTableCombineStackRequestAction,
+			legacyColorString: $legacyColorString,
+			legacySkinColorString: $legacySkinColorString,
+			levelSettings: $levelSettings,
+			longMetadataProperty: $longMetadataProperty,
+			loomStackRequestAction: $loomStackRequestAction,
+			mapDecoration: $mapDecoration,
+			mapInfoRequestPacketClientPixel: $mapInfoRequestPacketClientPixel,
+			mapTrackedObject: $mapTrackedObject,
+			matchmakingStateOptions: $matchmakingStateOptions,
+			materialReducerRecipe: $materialReducerRecipe,
+			materialReducerRecipeOutput: $materialReducerRecipeOutput,
+			metadataProperty: $metadataProperty,
+			mineBlockStackRequestAction: $mineBlockStackRequestAction,
+			mismatchTransactionData: $mismatchTransactionData,
+			molangItemDescriptor: $molangItemDescriptor,
+			multiRecipe: $multiRecipe,
+			networkInventoryAction: $networkInventoryAction,
+			networkPermissions: $networkPermissions,
+			normalTransactionData: $normalTransactionData,
+			parameterKeyframeValue: $parameterKeyframeValue,
+			passengerOfBlockData: $passengerOfBlockData,
+			personaPieceTintColor: $personaPieceTintColor,
+			personaSkinPiece: $personaSkinPiece,
+			placeIntoBundleStackRequestAction: $placeIntoBundleStackRequestAction,
+			placeStackRequestAction: $placeStackRequestAction,
+			playerAuthInputInventoryAction: $playerAuthInputInventoryAction,
+			playerAuthInputUseItemTransactionData: $playerAuthInputUseItemTransactionData,
+			playerAuthInputVehicleInfo: $playerAuthInputVehicleInfo,
+			playerBlockAction: $playerBlockAction,
+			playerListEntry: $playerListEntry,
+			playerMovementSettings: $playerMovementSettings,
+			playerPartyInfo: $playerPartyInfo,
+			potionContainerChangeRecipe: $potionContainerChangeRecipe,
+			potionTypeRecipe: $potionTypeRecipe,
+			propertySyncData: $propertySyncData,
+			recipeIngredient: $recipeIngredient,
+			recipeUnlockingRequirement: $recipeUnlockingRequirement,
+			releaseItemTransactionData: $releaseItemTransactionData,
+			resourcePackInfoEntry: $resourcePackInfoEntry,
+			resourcePackStackEntry: $resourcePackStackEntry,
+			shapedRecipe: $shapedRecipe,
+			shapelessRecipe: $shapelessRecipe,
+			shortMetadataProperty: $shortMetadataProperty,
+			skinAnimation: $skinAnimation,
+			skinData: $skinData,
+			skinImage: $skinImage,
+			smithingTransformRecipe: $smithingTransformRecipe,
+			smithingTrimRecipe: $smithingTrimRecipe,
+			spawnSettings: $spawnSettings,
+			stackRequestIngredient: $stackRequestIngredient,
+			startGameGameRule: $startGameGameRule,
+			stringIdMetaItemDescriptor: $stringIdMetaItemDescriptor,
+			stringMetadataProperty: $stringMetadataProperty,
+			structureEditorData: $structureEditorData,
+			structureSettings: $structureSettings,
+			subChunkPacketHeightMapInfo: $subChunkPacketHeightMapInfo,
+			subChunkPositionOffset: $subChunkPositionOffset,
+			subChunkPositionVarInts: $subChunkPositionVarInts,
+			swapStackRequestAction: $swapStackRequestAction,
+			syncWorldClockData: $syncWorldClockData,
+			syncWorldClockMarkerData: $syncWorldClockMarkerData,
+			syncWorldClockStateData: $syncWorldClockStateData,
+			syncWorldClocksAddTimeMarker: $syncWorldClocksAddTimeMarker,
+			syncWorldClocksInitializeRegistry: $syncWorldClocksInitializeRegistry,
+			syncWorldClocksPayload: $syncWorldClocksPayload,
+			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
+			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			tagItemDescriptor: $tagItemDescriptor,
+			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
+			takeStackRequestAction: $takeStackRequestAction,
+			transactionData: $transactionData,
+			trimMaterial: $trimMaterial,
+			trimPattern: $trimPattern,
+			updateAttribute: $updateAttribute,
+			updateSubChunkBlocksPacketEntry: $updateSubChunkBlocksPacketEntry,
+			useItemOnEntityTransactionData: $useItemOnEntityTransactionData,
+			useItemTransactionData: $useItemTransactionData,
+			vec3MetadataProperty: $vec3MetadataProperty,
+		), new VarIntFrameLayout(), new ConnectionFormat(BatchEnvelope::ALGORITHM_ID, CompressionFormat::RAW_DEFLATE, CipherSuite::AES_CTR, HandshakeFormat::SIGNED_TOKEN), [11]);
+	},
+	'1.21.20' => static function() : Protocol{
+		$abilitiesData = new AbilitiesDataLayout();
+		$abilitiesLayer = new AbilitiesLayerLayout();
+		$attribute = new AttributeLayout();
+		$attributeModifier = new AttributeModifierLayout();
+		$audioContentRegistrationEntry = new AudioContentRegistrationEntryLayout();
+		$beaconPaymentStackRequestAction = new BeaconPaymentStackRequestActionLayout();
+		$behaviorPackInfoEntry = new V1_21_20BehaviorPackInfoEntryLayout();
+		$blockPaletteEntry = new BlockPaletteEntryLayout();
+		$blockPosMetadataProperty = new BlockPosMetadataPropertyLayout();
+		$blockPositionIntLE = new BlockPositionIntLELayout();
+		$byteMetadataProperty = new ByteMetadataPropertyLayout();
+		$cameraAimAssistActorPriorityData = new CameraAimAssistActorPriorityDataLayout();
+		$cameraFadeInstruction = new CameraFadeInstructionLayout();
+		$cameraFadeInstructionColor = new CameraFadeInstructionColorLayout();
+		$cameraFadeInstructionTime = new CameraFadeInstructionTimeLayout();
+		$cameraPreset = new V1_21_20CameraPresetLayout();
+		$cameraSetInstruction = new V1_21_20CameraSetInstructionLayout();
+		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
+		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		$cameraTargetInstruction = new CameraTargetInstructionLayout();
+		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
+		$chainedSubCommandValueRawData = new ChainedSubCommandValueRawDataLayout();
+		$chunkCacheBlob = new ChunkCacheBlobLayout();
+		$chunkPosition = new ChunkPositionLayout();
+		$clientStoreEntrypointConfig = new ClientStoreEntrypointConfigLayout();
+		$commandEnumConstraintRawData = new CommandEnumConstraintRawDataLayout();
+		$commandOriginData = new CommandOriginDataLayout();
+		$commandOutputMessage = new CommandOutputMessageLayout();
+		$commandOverloadRawData = new V1_20_10CommandOverloadRawDataLayout();
+		$commandParameterRawData = new V1_20_70CommandParameterRawDataLayout();
+		$commandRawData = new V1_20_10CommandRawDataLayout();
+		$commandSoftEnum = new CommandSoftEnumLayout();
+		$complexAliasItemDescriptor = new ComplexAliasItemDescriptorLayout();
+		$compoundTagMetadataProperty = new CompoundTagMetadataPropertyLayout();
+		$craftRecipeAutoStackRequestAction = new V1_21_20CraftRecipeAutoStackRequestActionLayout();
+		$craftRecipeOptionalStackRequestAction = new CraftRecipeOptionalStackRequestActionLayout();
+		$craftRecipeStackRequestAction = new V1_21_20CraftRecipeStackRequestActionLayout();
+		$craftingConsumeInputStackRequestAction = new CraftingConsumeInputStackRequestActionLayout();
+		$craftingCreateSpecificResultStackRequestAction = new CraftingCreateSpecificResultStackRequestActionLayout();
+		$creativeCreateStackRequestAction = new V1_21_20CreativeCreateStackRequestActionLayout();
+		$creativeItemEntry = new CreativeItemEntryLayout();
+		$debugMarkerData = new DebugMarkerDataLayout();
+		$deprecatedCraftingNonImplementedStackRequestAction = new DeprecatedCraftingNonImplementedStackRequestActionLayout();
+		$deprecatedCraftingResultsStackRequestAction = new DeprecatedCraftingResultsStackRequestActionLayout();
+		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
+		$dimensionDefinition = new DimensionDefinitionLayout();
+		$dropStackRequestAction = new DropStackRequestActionLayout();
+		$dynamicIdContainerName = new DynamicIdContainerNameLayout();
+		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
+		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
+		$educationUriResource = new EducationUriResourceLayout();
+		$enchant = new EnchantLayout();
+		$enchantOption = new EnchantOptionLayout();
+		$entityLink = new V1_21_20EntityLinkLayout();
+		$experiments = new ExperimentsLayout();
+		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
+		$floatMetadataProperty = new FloatMetadataPropertyLayout();
+		$fullContainerName = new V1_21_20FullContainerNameLayout();
+		$furnaceOptions = new FurnaceOptionsLayout();
+		$furnaceRecipe = new FurnaceRecipeLayout();
+		$furnaceRecipeWithData = new FurnaceRecipeWithDataLayout();
+		$gameRule = new GameRuleLayout();
+		$gatheringJoinInfo = new GatheringJoinInfoLayout();
+		$grindstoneStackRequestAction = new V1_21_20GrindstoneStackRequestActionLayout();
+		$intIdMetaItemDescriptor = new IntIdMetaItemDescriptorLayout();
+		$intMetadataProperty = new IntMetadataPropertyLayout();
+		$inventoryTransactionChangedSlotsHack = new InventoryTransactionChangedSlotsHackLayout();
+		$itemInteractionData = new ItemInteractionDataLayout();
+		$itemStackRequest = new ItemStackRequestLayout();
+		$itemStackRequestSlotInfo = new ItemStackRequestSlotInfoLayout();
+		$itemStackResponse = new ItemStackResponseLayout();
+		$itemStackResponseContainerInfo = new ItemStackResponseContainerInfoLayout();
+		$itemStackResponseSlotInfo = new ItemStackResponseSlotInfoLayout();
+		$itemStackWithoutStackId = new ItemStackWithoutStackIdLayout();
+		$itemStackWrapper = new ItemStackWrapperLayout();
+		$itemTypeEntry = new ItemTypeEntryLayout();
+		$labTableCombineStackRequestAction = new LabTableCombineStackRequestActionLayout();
+		$legacyColorString = new LegacyColorStringLayout();
+		$legacySkinColorString = new LegacySkinColorStringLayout();
+		$levelSettings = new V1_20_80LevelSettingsLayout();
+		$longMetadataProperty = new LongMetadataPropertyLayout();
+		$loomStackRequestAction = new V1_21_20LoomStackRequestActionLayout();
+		$mapDecoration = new MapDecorationLayout();
+		$mapInfoRequestPacketClientPixel = new MapInfoRequestPacketClientPixelLayout();
+		$mapTrackedObject = new MapTrackedObjectLayout();
+		$matchmakingStateOptions = new MatchmakingStateOptionsLayout();
+		$materialReducerRecipe = new MaterialReducerRecipeLayout();
+		$materialReducerRecipeOutput = new MaterialReducerRecipeOutputLayout();
+		$mineBlockStackRequestAction = new MineBlockStackRequestActionLayout();
+		$mismatchTransactionData = new MismatchTransactionDataLayout();
+		$molangItemDescriptor = new MolangItemDescriptorLayout();
+		$multiRecipe = new MultiRecipeLayout();
+		$networkInventoryAction = new NetworkInventoryActionLayout();
+		$networkPermissions = new NetworkPermissionsLayout();
+		$normalTransactionData = new NormalTransactionDataLayout();
+		$parameterKeyframeValue = new ParameterKeyframeValueLayout();
+		$passengerOfBlockData = new PassengerOfBlockDataLayout();
+		$personaPieceTintColor = new PersonaPieceTintColorLayout();
+		$personaSkinPiece = new PersonaSkinPieceLayout();
+		$placeIntoBundleStackRequestAction = new PlaceIntoBundleStackRequestActionLayout();
+		$placeStackRequestAction = new PlaceStackRequestActionLayout();
+		$playerAuthInputInventoryAction = new PlayerAuthInputInventoryActionLayout();
+		$playerAuthInputUseItemTransactionData = new V1_21_20PlayerAuthInputUseItemTransactionDataLayout();
+		$playerAuthInputVehicleInfo = new V1_20_70PlayerAuthInputVehicleInfoLayout();
+		$playerBlockAction = new PlayerBlockActionLayout();
+		$playerListEntry = new V1_20_60PlayerListEntryLayout();
+		$playerMovementSettings = new PlayerMovementSettingsLayout();
+		$playerPartyInfo = new PlayerPartyInfoLayout();
+		$potionContainerChangeRecipe = new PotionContainerChangeRecipeLayout();
+		$potionTypeRecipe = new PotionTypeRecipeLayout();
+		$propertySyncData = new PropertySyncDataLayout();
+		$recipeIngredient = new RecipeIngredientLayout();
+		$recipeUnlockingRequirement = new RecipeUnlockingRequirementLayout();
+		$releaseItemTransactionData = new ReleaseItemTransactionDataLayout();
+		$resourcePackInfoEntry = new V1_21_20ResourcePackInfoEntryLayout();
+		$resourcePackStackEntry = new ResourcePackStackEntryLayout();
+		$shapedRecipe = new V1_21_0ShapedRecipeLayout();
+		$shapelessRecipe = new V1_21_0ShapelessRecipeLayout();
+		$shortMetadataProperty = new ShortMetadataPropertyLayout();
+		$skinAnimation = new SkinAnimationLayout();
+		$skinData = new SkinDataLayout();
+		$skinImage = new SkinImageLayout();
+		$smithingTransformRecipe = new SmithingTransformRecipeLayout();
+		$smithingTrimRecipe = new SmithingTrimRecipeLayout();
+		$spawnSettings = new SpawnSettingsLayout();
+		$stackRequestIngredient = new StackRequestIngredientLayout();
+		$startGameGameRule = new StartGameGameRuleLayout();
+		$stringIdMetaItemDescriptor = new StringIdMetaItemDescriptorLayout();
+		$stringMetadataProperty = new StringMetadataPropertyLayout();
+		$structureEditorData = new StructureEditorDataLayout();
+		$structureSettings = new StructureSettingsLayout();
+		$subChunkPacketHeightMapInfo = new SubChunkPacketHeightMapInfoLayout();
+		$subChunkPositionOffset = new SubChunkPositionOffsetLayout();
+		$subChunkPositionVarInts = new SubChunkPositionVarIntsLayout();
+		$swapStackRequestAction = new SwapStackRequestActionLayout();
+		$syncWorldClockData = new SyncWorldClockDataLayout();
+		$syncWorldClockMarkerData = new SyncWorldClockMarkerDataLayout();
+		$syncWorldClockStateData = new SyncWorldClockStateDataLayout();
+		$syncWorldClocksAddTimeMarker = new SyncWorldClocksAddTimeMarkerLayout();
+		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
+		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
+		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		$tagItemDescriptor = new TagItemDescriptorLayout();
+		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
+		$takeStackRequestAction = new TakeStackRequestActionLayout();
+		$trimMaterial = new TrimMaterialLayout();
+		$trimPattern = new TrimPatternLayout();
+		$updateAttribute = new UpdateAttributeLayout();
+		$updateSubChunkBlocksPacketEntry = new UpdateSubChunkBlocksPacketEntryLayout();
+		$useItemOnEntityTransactionData = new UseItemOnEntityTransactionDataLayout();
+		$useItemTransactionData = new V1_21_20UseItemTransactionDataLayout();
+		$vec3MetadataProperty = new Vec3MetadataPropertyLayout();
+		$itemStackRequestAction = new VariantLayout(ItemStackRequestActionLayout::describeId(...), [
+			new Variant(0, TakeStackRequestAction::class, $takeStackRequestAction),
+			new Variant(1, PlaceStackRequestAction::class, $placeStackRequestAction),
+			new Variant(2, SwapStackRequestAction::class, $swapStackRequestAction),
+			new Variant(3, DropStackRequestAction::class, $dropStackRequestAction),
+			new Variant(4, DestroyStackRequestAction::class, $destroyStackRequestAction),
+			new Variant(5, CraftingConsumeInputStackRequestAction::class, $craftingConsumeInputStackRequestAction),
+			new Variant(6, CraftingCreateSpecificResultStackRequestAction::class, $craftingCreateSpecificResultStackRequestAction),
+			new Variant(1007, PlaceIntoBundleStackRequestAction::class, $placeIntoBundleStackRequestAction),
+			new Variant(1008, TakeFromBundleStackRequestAction::class, $takeFromBundleStackRequestAction),
+			new Variant(7, LabTableCombineStackRequestAction::class, $labTableCombineStackRequestAction),
+			new Variant(8, BeaconPaymentStackRequestAction::class, $beaconPaymentStackRequestAction),
+			new Variant(9, MineBlockStackRequestAction::class, $mineBlockStackRequestAction),
+			new Variant(10, CraftRecipeStackRequestAction::class, $craftRecipeStackRequestAction),
+			new Variant(11, CraftRecipeAutoStackRequestAction::class, $craftRecipeAutoStackRequestAction),
+			new Variant(12, CreativeCreateStackRequestAction::class, $creativeCreateStackRequestAction),
+			new Variant(13, CraftRecipeOptionalStackRequestAction::class, $craftRecipeOptionalStackRequestAction),
+			new Variant(14, GrindstoneStackRequestAction::class, $grindstoneStackRequestAction),
+			new Variant(15, LoomStackRequestAction::class, $loomStackRequestAction),
+			new Variant(17, DeprecatedCraftingNonImplementedStackRequestAction::class, $deprecatedCraftingNonImplementedStackRequestAction),
+			new Variant(18, DeprecatedCraftingResultsStackRequestAction::class, $deprecatedCraftingResultsStackRequestAction),
+		]);
+		$metadataProperty = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, ByteMetadataProperty::class, $byteMetadataProperty),
+			new Variant(1, ShortMetadataProperty::class, $shortMetadataProperty),
+			new Variant(2, IntMetadataProperty::class, $intMetadataProperty),
+			new Variant(3, FloatMetadataProperty::class, $floatMetadataProperty),
+			new Variant(4, StringMetadataProperty::class, $stringMetadataProperty),
+			new Variant(5, CompoundTagMetadataProperty::class, $compoundTagMetadataProperty),
+			new Variant(6, BlockPosMetadataProperty::class, $blockPosMetadataProperty),
+			new Variant(7, LongMetadataProperty::class, $longMetadataProperty),
+			new Variant(8, Vec3MetadataProperty::class, $vec3MetadataProperty),
+		]);
+		$syncWorldClocksPayload = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, SyncWorldClocksSyncState::class, $syncWorldClocksSyncState),
+			new Variant(1, SyncWorldClocksInitializeRegistry::class, $syncWorldClocksInitializeRegistry),
+			new Variant(2, SyncWorldClocksAddTimeMarker::class, $syncWorldClocksAddTimeMarker),
+			new Variant(3, SyncWorldClocksRemoveTimeMarker::class, $syncWorldClocksRemoveTimeMarker),
+		]);
+		$transactionData = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, NormalTransactionData::class, $normalTransactionData),
+			new Variant(1, MismatchTransactionData::class, $mismatchTransactionData),
+			new Variant(2, UseItemTransactionData::class, $useItemTransactionData),
+			new Variant(3, UseItemOnEntityTransactionData::class, $useItemOnEntityTransactionData),
+			new Variant(4, ReleaseItemTransactionData::class, $releaseItemTransactionData),
+		]);
+
+		return new Protocol('1.21.20', 712, '1.21.20', [
+			new LoginLayout(0x01, LoginPacket::class),
+			new PlayStatusLayout(0x02, PlayStatusPacket::class),
+			new ServerToClientHandshakeLayout(0x03, ServerToClientHandshakePacket::class),
+			new ClientToServerHandshakeLayout(0x04, ClientToServerHandshakePacket::class),
+			new V1_21_20DisconnectLayout(0x05, DisconnectPacket::class),
+			new V1_20_70ResourcePacksInfoLayout(0x06, ResourcePacksInfoPacket::class),
+			new V1_20_80ResourcePackStackLayout(0x07, ResourcePackStackPacket::class),
+			new ResourcePackClientResponseLayout(0x08, ResourcePackClientResponsePacket::class),
+			new V1_21_0TextLayout(0x09, TextPacket::class),
+			new SetTimeLayout(0x0a, SetTimePacket::class),
+			new V1_21_0StartGameLayout(0x0b, StartGamePacket::class),
+			new AddPlayerLayout(0x0c, AddPlayerPacket::class),
+			new AddActorLayout(0x0d, AddActorPacket::class),
+			new RemoveActorLayout(0x0e, RemoveActorPacket::class),
+			new AddItemActorLayout(0x0f, AddItemActorPacket::class),
+			new ServerPlayerPostMovePositionLayout(0x10, ServerPlayerPostMovePositionPacket::class),
+			new TakeItemActorLayout(0x11, TakeItemActorPacket::class),
+			new MoveActorAbsoluteLayout(0x12, MoveActorAbsolutePacket::class),
+			new MovePlayerLayout(0x13, MovePlayerPacket::class),
+			new PassengerJumpLayout(0x14, PassengerJumpPacket::class),
+			new UpdateBlockLayout(0x15, UpdateBlockPacket::class),
+			new AddPaintingLayout(0x16, AddPaintingPacket::class),
+			new TickSyncLayout(0x17, TickSyncPacket::class),
+			new LevelSoundEventV1Layout(0x18, LevelSoundEventPacketV1::class),
+			new V1_20_60LevelEventLayout(0x19, LevelEventPacket::class),
+			new BlockEventLayout(0x1a, BlockEventPacket::class),
+			new ActorEventLayout(0x1b, ActorEventPacket::class),
+			new V1_20_70MobEffectLayout(0x1c, MobEffectPacket::class),
+			new UpdateAttributesLayout(0x1d, UpdateAttributesPacket::class),
+			new InventoryTransactionLayout(0x1e, InventoryTransactionPacket::class),
+			new MobEquipmentLayout(0x1f, MobEquipmentPacket::class),
+			new V1_21_20MobArmorEquipmentLayout(0x20, MobArmorEquipmentPacket::class),
+			new InteractLayout(0x21, InteractPacket::class),
+			new BlockPickRequestLayout(0x22, BlockPickRequestPacket::class),
+			new ActorPickRequestLayout(0x23, ActorPickRequestPacket::class),
+			new PlayerActionLayout(0x24, PlayerActionPacket::class),
+			new HurtArmorLayout(0x26, HurtArmorPacket::class),
+			new SetActorDataLayout(0x27, SetActorDataPacket::class),
+			new V1_20_70SetActorMotionLayout(0x28, SetActorMotionPacket::class),
+			new SetActorLinkLayout(0x29, SetActorLinkPacket::class),
+			new SetHealthLayout(0x2a, SetHealthPacket::class),
+			new SetSpawnPositionLayout(0x2b, SetSpawnPositionPacket::class),
+			new AnimateLayout(0x2c, AnimatePacket::class),
+			new RespawnLayout(0x2d, RespawnPacket::class),
+			new ContainerOpenLayout(0x2e, ContainerOpenPacket::class),
+			new V1_21_0ContainerCloseLayout(0x2f, ContainerClosePacket::class),
+			new PlayerHotbarLayout(0x30, PlayerHotbarPacket::class),
+			new V1_21_20InventoryContentLayout(0x31, InventoryContentPacket::class),
+			new V1_21_20InventorySlotLayout(0x32, InventorySlotPacket::class),
+			new ContainerSetDataLayout(0x33, ContainerSetDataPacket::class),
+			new CraftingDataLayout(0x34, CraftingDataPacket::class),
+			new CraftingEventLayout(0x35, CraftingEventPacket::class),
+			new GuiDataPickItemLayout(0x36, GuiDataPickItemPacket::class),
+			new BlockActorDataLayout(0x38, BlockActorDataPacket::class),
+			new PlayerInputLayout(0x39, PlayerInputPacket::class),
+			new V1_20_60LevelChunkLayout(0x3a, LevelChunkPacket::class),
+			new SetCommandsEnabledLayout(0x3b, SetCommandsEnabledPacket::class),
+			new SetDifficultyLayout(0x3c, SetDifficultyPacket::class),
+			new V1_21_20ChangeDimensionLayout(0x3d, ChangeDimensionPacket::class),
+			new SetPlayerGameTypeLayout(0x3e, SetPlayerGameTypePacket::class),
+			new PlayerListLayout(0x3f, PlayerListPacket::class),
+			new SimpleEventLayout(0x40, SimpleEventPacket::class),
+			new LegacyTelemetryEventLayout(0x41, LegacyTelemetryEventPacket::class),
+			new SpawnExperienceOrbLayout(0x42, SpawnExperienceOrbPacket::class),
+			new ClientboundMapItemDataLayout(0x43, ClientboundMapItemDataPacket::class),
+			new MapInfoRequestLayout(0x44, MapInfoRequestPacket::class),
+			new RequestChunkRadiusLayout(0x45, RequestChunkRadiusPacket::class),
+			new ChunkRadiusUpdatedLayout(0x46, ChunkRadiusUpdatedPacket::class),
+			new GameRulesChangedLayout(0x48, GameRulesChangedPacket::class),
+			new CameraLayout(0x49, CameraPacket::class),
+			new BossEventLayout(0x4a, BossEventPacket::class),
+			new ShowCreditsLayout(0x4b, ShowCreditsPacket::class),
+			new V1_20_10AvailableCommandsLayout(0x4c, AvailableCommandsPacket::class),
+			new CommandRequestLayout(0x4d, CommandRequestPacket::class),
+			new CommandBlockUpdateLayout(0x4e, CommandBlockUpdatePacket::class),
+			new CommandOutputLayout(0x4f, CommandOutputPacket::class),
+			new UpdateTradeLayout(0x50, UpdateTradePacket::class),
+			new UpdateEquipLayout(0x51, UpdateEquipPacket::class),
+			new ResourcePackDataInfoLayout(0x52, ResourcePackDataInfoPacket::class),
+			new ResourcePackChunkDataLayout(0x53, ResourcePackChunkDataPacket::class),
+			new ResourcePackChunkRequestLayout(0x54, ResourcePackChunkRequestPacket::class),
+			new TransferLayout(0x55, TransferPacket::class),
+			new PlaySoundLayout(0x56, PlaySoundPacket::class),
+			new V1_21_20StopSoundLayout(0x57, StopSoundPacket::class),
+			new V1_21_20SetTitleLayout(0x58, SetTitlePacket::class),
+			new AddBehaviorTreeLayout(0x59, AddBehaviorTreePacket::class),
+			new StructureBlockUpdateLayout(0x5a, StructureBlockUpdatePacket::class),
+			new V1_20_50ShowStoreOfferLayout(0x5b, ShowStoreOfferPacket::class),
+			new PurchaseReceiptLayout(0x5c, PurchaseReceiptPacket::class),
+			new PlayerSkinLayout(0x5d, PlayerSkinPacket::class),
+			new SubClientLoginLayout(0x5e, SubClientLoginPacket::class),
+			new AutomationClientConnectLayout(0x5f, AutomationClientConnectPacket::class),
+			new SetLastHurtByLayout(0x60, SetLastHurtByPacket::class),
+			new BookEditLayout(0x61, BookEditPacket::class),
+			new NpcRequestLayout(0x62, NpcRequestPacket::class),
+			new PhotoTransferLayout(0x63, PhotoTransferPacket::class),
+			new ModalFormRequestLayout(0x64, ModalFormRequestPacket::class),
+			new ModalFormResponseLayout(0x65, ModalFormResponsePacket::class),
+			new ServerSettingsRequestLayout(0x66, ServerSettingsRequestPacket::class),
+			new ServerSettingsResponseLayout(0x67, ServerSettingsResponsePacket::class),
+			new ShowProfileLayout(0x68, ShowProfilePacket::class),
+			new SetDefaultGameTypeLayout(0x69, SetDefaultGameTypePacket::class),
+			new RemoveObjectiveLayout(0x6a, RemoveObjectivePacket::class),
+			new SetDisplayObjectiveLayout(0x6b, SetDisplayObjectivePacket::class),
+			new SetScoreLayout(0x6c, SetScorePacket::class),
+			new LabTableLayout(0x6d, LabTablePacket::class),
+			new UpdateBlockSyncedLayout(0x6e, UpdateBlockSyncedPacket::class),
+			new MoveActorDeltaLayout(0x6f, MoveActorDeltaPacket::class),
+			new SetScoreboardIdentityLayout(0x70, SetScoreboardIdentityPacket::class),
+			new SetLocalPlayerAsInitializedLayout(0x71, SetLocalPlayerAsInitializedPacket::class),
+			new UpdateSoftEnumLayout(0x72, UpdateSoftEnumPacket::class),
+			new NetworkStackLatencyLayout(0x73, NetworkStackLatencyPacket::class),
+			new SpawnParticleEffectLayout(0x76, SpawnParticleEffectPacket::class),
+			new AvailableActorIdentifiersLayout(0x77, AvailableActorIdentifiersPacket::class),
+			new LevelSoundEventV2Layout(0x78, LevelSoundEventPacketV2::class),
+			new NetworkChunkPublisherUpdateLayout(0x79, NetworkChunkPublisherUpdatePacket::class),
+			new BiomeDefinitionListLayout(0x7a, BiomeDefinitionListPacket::class),
+			new LevelSoundEventLayout(0x7b, LevelSoundEventPacket::class),
+			new LevelEventGenericLayout(0x7c, LevelEventGenericPacket::class),
+			new V1_20_70LecternUpdateLayout(0x7d, LecternUpdatePacket::class),
+			new ClientCacheStatusLayout(0x81, ClientCacheStatusPacket::class),
+			new OnScreenTextureAnimationLayout(0x82, OnScreenTextureAnimationPacket::class),
+			new MapCreateLockedCopyLayout(0x83, MapCreateLockedCopyPacket::class),
+			new StructureTemplateDataRequestLayout(0x84, StructureTemplateDataRequestPacket::class),
+			new StructureTemplateDataResponseLayout(0x85, StructureTemplateDataResponsePacket::class),
+			new ClientCacheBlobStatusLayout(0x87, ClientCacheBlobStatusPacket::class),
+			new ClientCacheMissResponseLayout(0x88, ClientCacheMissResponsePacket::class),
+			new EducationSettingsLayout(0x89, EducationSettingsPacket::class),
+			new EmoteLayout(0x8a, EmotePacket::class),
+			new MultiplayerSettingsLayout(0x8b, MultiplayerSettingsPacket::class),
+			new SettingsCommandLayout(0x8c, SettingsCommandPacket::class),
+			new AnvilDamageLayout(0x8d, AnvilDamagePacket::class),
+			new CompletedUsingItemLayout(0x8e, CompletedUsingItemPacket::class),
+			new NetworkSettingsLayout(0x8f, NetworkSettingsPacket::class),
+			new V1_20_60PlayerAuthInputLayout(0x90, PlayerAuthInputPacket::class),
+			new CreativeContentLayout(0x91, CreativeContentPacket::class),
+			new PlayerEnchantOptionsLayout(0x92, PlayerEnchantOptionsPacket::class),
+			new V1_20_0ItemStackRequestLayout(0x93, ItemStackRequestPacket::class),
+			new V1_20_0ItemStackResponseLayout(0x94, ItemStackResponsePacket::class),
+			new V1_21_20PlayerArmorDamageLayout(0x95, PlayerArmorDamagePacket::class),
+			new CodeBuilderLayout(0x96, CodeBuilderPacket::class),
+			new V1_20_80UpdatePlayerGameTypeLayout(0x97, UpdatePlayerGameTypePacket::class),
+			new EmoteListLayout(0x98, EmoteListPacket::class),
+			new PositionTrackingDBServerBroadcastLayout(0x99, PositionTrackingDBServerBroadcastPacket::class),
+			new PositionTrackingDBClientRequestLayout(0x9a, PositionTrackingDBClientRequestPacket::class),
+			new DebugInfoLayout(0x9b, DebugInfoPacket::class),
+			new PacketViolationWarningLayout(0x9c, PacketViolationWarningPacket::class),
+			new MotionPredictionHintsLayout(0x9d, MotionPredictionHintsPacket::class),
+			new AnimateEntityLayout(0x9e, AnimateEntityPacket::class),
+			new CameraShakeLayout(0x9f, CameraShakePacket::class),
+			new PlayerFogLayout(0xa0, PlayerFogPacket::class),
+			new V1_21_20CorrectPlayerMovePredictionLayout(0xa1, CorrectPlayerMovePredictionPacket::class),
+			new ItemRegistryLayout(0xa2, ItemRegistryPacket::class),
+			new ClientboundDebugRendererLayout(0xa4, ClientboundDebugRendererPacket::class),
+			new SyncActorPropertyLayout(0xa5, SyncActorPropertyPacket::class),
+			new AddVolumeEntityLayout(0xa6, AddVolumeEntityPacket::class),
+			new RemoveVolumeEntityLayout(0xa7, RemoveVolumeEntityPacket::class),
+			new SimulationTypeLayout(0xa8, SimulationTypePacket::class),
+			new NpcDialogueLayout(0xa9, NpcDialoguePacket::class),
+			new EduUriResourceLayout(0xaa, EduUriResourcePacket::class),
+			new CreatePhotoLayout(0xab, CreatePhotoPacket::class),
+			new UpdateSubChunkBlocksLayout(0xac, UpdateSubChunkBlocksPacket::class),
+			new SubChunkLayout(0xae, SubChunkPacket::class),
+			new SubChunkRequestLayout(0xaf, SubChunkRequestPacket::class),
+			new PlayerStartItemCooldownLayout(0xb0, PlayerStartItemCooldownPacket::class),
+			new ScriptMessageLayout(0xb1, ScriptMessagePacket::class),
+			new V1_21_0CodeBuilderSourceLayout(0xb2, CodeBuilderSourcePacket::class),
+			new TickingAreasLoadStatusLayout(0xb3, TickingAreasLoadStatusPacket::class),
+			new DimensionDataLayout(0xb4, DimensionDataPacket::class),
+			new AgentActionEventLayout(0xb5, AgentActionEventPacket::class),
+			new ChangeMobPropertyLayout(0xb6, ChangeMobPropertyPacket::class),
+			new LessonProgressLayout(0xb7, LessonProgressPacket::class),
+			new RequestAbilityLayout(0xb8, RequestAbilityPacket::class),
+			new RequestPermissionsLayout(0xb9, RequestPermissionsPacket::class),
+			new ToastRequestLayout(0xba, ToastRequestPacket::class),
+			new UpdateAbilitiesLayout(0xbb, UpdateAbilitiesPacket::class),
+			new UpdateAdventureSettingsLayout(0xbc, UpdateAdventureSettingsPacket::class),
+			new DeathInfoLayout(0xbd, DeathInfoPacket::class),
+			new V1_21_20EditorNetworkLayout(0xbe, EditorNetworkPacket::class),
+			new FeatureRegistryLayout(0xbf, FeatureRegistryPacket::class),
+			new ServerStatsLayout(0xc0, ServerStatsPacket::class),
+			new RequestNetworkSettingsLayout(0xc1, RequestNetworkSettingsPacket::class),
+			new GameTestRequestLayout(0xc2, GameTestRequestPacket::class),
+			new GameTestResultsLayout(0xc3, GameTestResultsPacket::class),
+			new UpdateClientInputLocksLayout(0xc4, UpdateClientInputLocksPacket::class),
+			new V1_20_30CameraPresetsLayout(0xc6, CameraPresetsPacket::class),
+			new UnlockedRecipesLayout(0xc7, UnlockedRecipesPacket::class),
+			new V1_21_20CameraInstructionLayout(0x12c, CameraInstructionPacket::class),
+			new CompressedBiomeDefinitionListLayout(0x12d, CompressedBiomeDefinitionListPacket::class),
+			new TrimDataLayout(0x12e, TrimDataPacket::class),
+			new OpenSignLayout(0x12f, OpenSignPacket::class),
+			new AgentAnimationLayout(0x130, AgentAnimationPacket::class),
+			new RefreshEntitlementsLayout(0x131, RefreshEntitlementsPacket::class),
+			new PlayerToggleCrafterSlotRequestLayout(0x132, PlayerToggleCrafterSlotRequestPacket::class),
+			new SetPlayerInventoryOptionsLayout(0x133, SetPlayerInventoryOptionsPacket::class),
+			new SetHudLayout(0x134, SetHudPacket::class),
+			new AwardAchievementLayout(0x135, AwardAchievementPacket::class),
+			new ClientboundCloseFormLayout(0x136, ClientboundCloseFormPacket::class),
+			new ServerboundLoadingScreenLayout(0x138, ServerboundLoadingScreenPacket::class),
+			new JigsawStructureDataLayout(0x139, JigsawStructureDataPacket::class),
+			new CurrentStructureFeatureLayout(0x13a, CurrentStructureFeaturePacket::class),
+			new ServerboundDiagnosticsLayout(0x13b, ServerboundDiagnosticsPacket::class),
+			new ClientMovementPredictionSyncLayout(0x142, ClientMovementPredictionSyncPacket::class),
+		], new CommonLayouts(
+			abilitiesData: $abilitiesData,
+			abilitiesLayer: $abilitiesLayer,
+			attribute: $attribute,
+			attributeModifier: $attributeModifier,
+			audioContentRegistrationEntry: $audioContentRegistrationEntry,
+			beaconPaymentStackRequestAction: $beaconPaymentStackRequestAction,
+			behaviorPackInfoEntry: $behaviorPackInfoEntry,
+			blockPaletteEntry: $blockPaletteEntry,
+			blockPosMetadataProperty: $blockPosMetadataProperty,
+			blockPositionIntLE: $blockPositionIntLE,
+			byteMetadataProperty: $byteMetadataProperty,
+			cameraAimAssistActorPriorityData: $cameraAimAssistActorPriorityData,
+			cameraFadeInstruction: $cameraFadeInstruction,
+			cameraFadeInstructionColor: $cameraFadeInstructionColor,
+			cameraFadeInstructionTime: $cameraFadeInstructionTime,
+			cameraPreset: $cameraPreset,
+			cameraSetInstruction: $cameraSetInstruction,
+			cameraSetInstructionEase: $cameraSetInstructionEase,
+			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraTargetInstruction: $cameraTargetInstruction,
+			chainedSubCommandRawData: $chainedSubCommandRawData,
+			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
+			chunkCacheBlob: $chunkCacheBlob,
+			chunkPosition: $chunkPosition,
+			clientStoreEntrypointConfig: $clientStoreEntrypointConfig,
+			commandEnumConstraintRawData: $commandEnumConstraintRawData,
+			commandOriginData: $commandOriginData,
+			commandOutputMessage: $commandOutputMessage,
+			commandOverloadRawData: $commandOverloadRawData,
+			commandParameterRawData: $commandParameterRawData,
+			commandRawData: $commandRawData,
+			commandSoftEnum: $commandSoftEnum,
+			complexAliasItemDescriptor: $complexAliasItemDescriptor,
+			compoundTagMetadataProperty: $compoundTagMetadataProperty,
+			craftRecipeAutoStackRequestAction: $craftRecipeAutoStackRequestAction,
+			craftRecipeOptionalStackRequestAction: $craftRecipeOptionalStackRequestAction,
+			craftRecipeStackRequestAction: $craftRecipeStackRequestAction,
+			craftingConsumeInputStackRequestAction: $craftingConsumeInputStackRequestAction,
+			craftingCreateSpecificResultStackRequestAction: $craftingCreateSpecificResultStackRequestAction,
+			creativeCreateStackRequestAction: $creativeCreateStackRequestAction,
+			creativeItemEntry: $creativeItemEntry,
+			debugMarkerData: $debugMarkerData,
+			deprecatedCraftingNonImplementedStackRequestAction: $deprecatedCraftingNonImplementedStackRequestAction,
+			deprecatedCraftingResultsStackRequestAction: $deprecatedCraftingResultsStackRequestAction,
+			destroyStackRequestAction: $destroyStackRequestAction,
+			dimensionDefinition: $dimensionDefinition,
+			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
 			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
 			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
 			educationUriResource: $educationUriResource,
