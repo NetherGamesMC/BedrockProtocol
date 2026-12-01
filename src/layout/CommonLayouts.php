@@ -68,6 +68,12 @@ use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityData;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategory;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategoryPriorities;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategoryPriority;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPreset;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPresetExclusionDefinition;
+use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPresetItemSettings;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionColor;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionTime;
@@ -184,6 +190,12 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
 	 * @phpstan-param TypeLayout<ByteMetadataProperty> $byteMetadataProperty
 	 * @phpstan-param TypeLayout<CameraAimAssistActorPriorityData> $cameraAimAssistActorPriorityData
+	 * @phpstan-param TypeLayout<CameraAimAssistCategory> $cameraAimAssistCategory
+	 * @phpstan-param TypeLayout<CameraAimAssistCategoryPriorities> $cameraAimAssistCategoryPriorities
+	 * @phpstan-param TypeLayout<CameraAimAssistCategoryPriority> $cameraAimAssistCategoryPriority
+	 * @phpstan-param TypeLayout<CameraAimAssistPreset> $cameraAimAssistPreset
+	 * @phpstan-param TypeLayout<CameraAimAssistPresetExclusionDefinition> $cameraAimAssistPresetExclusionDefinition
+	 * @phpstan-param TypeLayout<CameraAimAssistPresetItemSettings> $cameraAimAssistPresetItemSettings
 	 * @phpstan-param TypeLayout<CameraFadeInstruction> $cameraFadeInstruction
 	 * @phpstan-param TypeLayout<CameraFadeInstructionColor> $cameraFadeInstructionColor
 	 * @phpstan-param TypeLayout<CameraFadeInstructionTime> $cameraFadeInstructionTime
@@ -342,6 +354,12 @@ final class CommonLayouts{
 		public readonly TypeLayout $blockPositionIntLE,
 		public readonly TypeLayout $byteMetadataProperty,
 		public readonly TypeLayout $cameraAimAssistActorPriorityData,
+		public readonly TypeLayout $cameraAimAssistCategory,
+		public readonly TypeLayout $cameraAimAssistCategoryPriorities,
+		public readonly TypeLayout $cameraAimAssistCategoryPriority,
+		public readonly TypeLayout $cameraAimAssistPreset,
+		public readonly TypeLayout $cameraAimAssistPresetExclusionDefinition,
+		public readonly TypeLayout $cameraAimAssistPresetItemSettings,
 		public readonly TypeLayout $cameraFadeInstruction,
 		public readonly TypeLayout $cameraFadeInstructionColor,
 		public readonly TypeLayout $cameraFadeInstructionTime,
