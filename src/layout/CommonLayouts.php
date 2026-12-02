@@ -100,6 +100,7 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistPresetItemSetti
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionColor;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionTime;
+use pocketmine\network\mcpe\protocol\types\camera\CameraFovInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
 use pocketmine\network\mcpe\protocol\types\camera\CameraPresetAimAssist;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
@@ -248,6 +249,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CameraFadeInstruction> $cameraFadeInstruction
 	 * @phpstan-param TypeLayout<CameraFadeInstructionColor> $cameraFadeInstructionColor
 	 * @phpstan-param TypeLayout<CameraFadeInstructionTime> $cameraFadeInstructionTime
+	 * @phpstan-param TypeLayout<CameraFovInstruction> $cameraFovInstruction
 	 * @phpstan-param TypeLayout<CameraPreset> $cameraPreset
 	 * @phpstan-param TypeLayout<CameraPresetAimAssist> $cameraPresetAimAssist
 	 * @phpstan-param TypeLayout<CameraSetInstruction> $cameraSetInstruction
@@ -438,6 +440,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $cameraFadeInstruction,
 		public readonly TypeLayout $cameraFadeInstructionColor,
 		public readonly TypeLayout $cameraFadeInstructionTime,
+		public readonly TypeLayout $cameraFovInstruction,
 		public readonly TypeLayout $cameraPreset,
 		public readonly TypeLayout $cameraPresetAimAssist,
 		public readonly TypeLayout $cameraSetInstruction,
