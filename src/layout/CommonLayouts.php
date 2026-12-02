@@ -78,6 +78,7 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionColor;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionTime;
 use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
+use pocketmine\network\mcpe\protocol\types\camera\CameraPresetAimAssist;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEase;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
@@ -107,6 +108,7 @@ use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\UpdateAttribute;
 use pocketmine\network\mcpe\protocol\types\entity\Vec3MetadataProperty;
 use pocketmine\network\mcpe\protocol\types\furnace\FurnaceOptions;
+use pocketmine\network\mcpe\protocol\types\inventory\CreativeGroupEntry;
 use pocketmine\network\mcpe\protocol\types\inventory\CreativeItemEntry;
 use pocketmine\network\mcpe\protocol\types\inventory\FullContainerName;
 use pocketmine\network\mcpe\protocol\types\inventory\InventoryTransactionChangedSlotsHack;
@@ -200,6 +202,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CameraFadeInstructionColor> $cameraFadeInstructionColor
 	 * @phpstan-param TypeLayout<CameraFadeInstructionTime> $cameraFadeInstructionTime
 	 * @phpstan-param TypeLayout<CameraPreset> $cameraPreset
+	 * @phpstan-param TypeLayout<CameraPresetAimAssist> $cameraPresetAimAssist
 	 * @phpstan-param TypeLayout<CameraSetInstruction> $cameraSetInstruction
 	 * @phpstan-param TypeLayout<CameraSetInstructionEase> $cameraSetInstructionEase
 	 * @phpstan-param TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation
@@ -224,6 +227,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CraftingConsumeInputStackRequestAction> $craftingConsumeInputStackRequestAction
 	 * @phpstan-param TypeLayout<CraftingCreateSpecificResultStackRequestAction> $craftingCreateSpecificResultStackRequestAction
 	 * @phpstan-param TypeLayout<CreativeCreateStackRequestAction> $creativeCreateStackRequestAction
+	 * @phpstan-param TypeLayout<CreativeGroupEntry> $creativeGroupEntry
 	 * @phpstan-param TypeLayout<CreativeItemEntry> $creativeItemEntry
 	 * @phpstan-param TypeLayout<DebugMarkerData> $debugMarkerData
 	 * @phpstan-param TypeLayout<DeprecatedCraftingNonImplementedStackRequestAction> $deprecatedCraftingNonImplementedStackRequestAction
@@ -364,6 +368,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $cameraFadeInstructionColor,
 		public readonly TypeLayout $cameraFadeInstructionTime,
 		public readonly TypeLayout $cameraPreset,
+		public readonly TypeLayout $cameraPresetAimAssist,
 		public readonly TypeLayout $cameraSetInstruction,
 		public readonly TypeLayout $cameraSetInstructionEase,
 		public readonly TypeLayout $cameraSetInstructionRotation,
@@ -388,6 +393,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $craftingConsumeInputStackRequestAction,
 		public readonly TypeLayout $craftingCreateSpecificResultStackRequestAction,
 		public readonly TypeLayout $creativeCreateStackRequestAction,
+		public readonly TypeLayout $creativeGroupEntry,
 		public readonly TypeLayout $creativeItemEntry,
 		public readonly TypeLayout $debugMarkerData,
 		public readonly TypeLayout $deprecatedCraftingNonImplementedStackRequestAction,
