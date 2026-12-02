@@ -190,6 +190,7 @@ use pocketmine\network\mcpe\protocol\types\recipe\TagItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\BehaviorPackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackStackEntry;
+use pocketmine\network\mcpe\protocol\types\shape\PacketShapeData;
 use pocketmine\network\mcpe\protocol\types\skin\PersonaPieceTintColor;
 use pocketmine\network\mcpe\protocol\types\skin\PersonaSkinPiece;
 use pocketmine\network\mcpe\protocol\types\skin\SkinAnimation;
@@ -331,6 +332,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
 	 * @phpstan-param TypeLayout<NetworkPermissions> $networkPermissions
 	 * @phpstan-param TypeLayout<NormalTransactionData> $normalTransactionData
+	 * @phpstan-param TypeLayout<PacketShapeData> $packetShapeData
 	 * @phpstan-param TypeLayout<ParameterKeyframeValue> $parameterKeyframeValue
 	 * @phpstan-param TypeLayout<PassengerOfBlockData> $passengerOfBlockData
 	 * @phpstan-param TypeLayout<PersonaPieceTintColor> $personaPieceTintColor
@@ -520,6 +522,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $networkInventoryAction,
 		public readonly TypeLayout $networkPermissions,
 		public readonly TypeLayout $normalTransactionData,
+		public readonly TypeLayout $packetShapeData,
 		public readonly TypeLayout $parameterKeyframeValue,
 		public readonly TypeLayout $passengerOfBlockData,
 		public readonly TypeLayout $personaPieceTintColor,
