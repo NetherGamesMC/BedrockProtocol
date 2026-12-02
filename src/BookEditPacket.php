@@ -41,6 +41,25 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 	public string $author;
 	public string $xuid;
 
+	/**
+	 * @throws PacketDecodeException
+	 * @throws DataDecodeException
+	 */
+	private static function readPageNumber(ByteBufferReader $in) : int{
+		$pageNumber = VarInt::readSignedInt($in);
+		if($pageNumber < 0 || $pageNumber >= self::MAX_PAGES){
+			throw new PacketDecodeException("Page number $pageNumber is out of range (expected 0 to " . (self::MAX_PAGES - 1) . ")");
+		}
+		return $pageNumber;
+	}
+
+	private static function writePageNumber(ByteBufferWriter $out, int $pageNumber) : void{
+		if($pageNumber < 0 || $pageNumber >= self::MAX_PAGES){
+			throw new \InvalidArgumentException("Page number $pageNumber is out of range (expected 0 to " . (self::MAX_PAGES - 1) . ")");
+		}
+		VarInt::writeSignedInt($out, $pageNumber);
+	}
+
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->inventorySlot = VarInt::readSignedInt($in);
 		$this->type = VarInt::readUnsignedInt($in);
@@ -69,18 +88,6 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 		}
 	}
 
-	/**
-	 * @throws PacketDecodeException
-	 * @throws DataDecodeException
-	 */
-	private static function readPageNumber(ByteBufferReader $in) : int{
-		$pageNumber = VarInt::readSignedInt($in);
-		if($pageNumber < 0 || $pageNumber >= self::MAX_PAGES){
-			throw new PacketDecodeException("Page number $pageNumber is out of range (expected 0 to " . (self::MAX_PAGES - 1) . ")");
-		}
-		return $pageNumber;
-	}
-
 	protected function encodePayload(ByteBufferWriter $out) : void{
 		VarInt::writeSignedInt($out, $this->inventorySlot);
 		VarInt::writeUnsignedInt($out, $this->type);
@@ -88,16 +95,16 @@ class BookEditPacket extends DataPacket implements ServerboundPacket{
 		switch($this->type){
 			case self::TYPE_REPLACE_PAGE:
 			case self::TYPE_ADD_PAGE:
-				VarInt::writeSignedInt($out, $this->pageNumber);
+				self::writePageNumber($out, $this->pageNumber);
 				CommonTypes::putString($out, $this->text);
 				CommonTypes::putString($out, $this->photoName);
 				break;
 			case self::TYPE_DELETE_PAGE:
-				VarInt::writeSignedInt($out, $this->pageNumber);
+				self::writePageNumber($out, $this->pageNumber);
 				break;
 			case self::TYPE_SWAP_PAGES:
-				VarInt::writeSignedInt($out, $this->pageNumber);
-				VarInt::writeSignedInt($out, $this->secondaryPageNumber);
+				self::writePageNumber($out, $this->pageNumber);
+				self::writePageNumber($out, $this->secondaryPageNumber);
 				break;
 			case self::TYPE_SIGN_BOOK:
 				CommonTypes::putString($out, $this->title);
