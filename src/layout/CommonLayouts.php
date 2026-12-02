@@ -67,6 +67,29 @@ use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
+use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeCappedSurfaceData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeClimateData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeConditionalTransformationData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeConsolidatedFeatureData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeConsolidatedFeaturesData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeCoordinateData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeDefinitionChunkGenData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeElementData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeLegacyWorldGenRulesData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeMesaSurfaceData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeMountainParamsData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeMultinoiseGenRulesData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeNoiseBlockSpecifier;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeNoiseGradientSurfaceData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeOverworldGenRulesData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeReplacementData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeScatterParamData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeSurfaceBuilderData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeSurfaceMaterialAdjustmentData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeSurfaceMaterialData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeWeightedData;
+use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeWeightedTemperatureData;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistActorPriorityData;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategory;
 use pocketmine\network\mcpe\protocol\types\camera\CameraAimAssistCategoryPriorities;
@@ -187,6 +210,29 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<AudioContentRegistrationEntry> $audioContentRegistrationEntry
 	 * @phpstan-param TypeLayout<BeaconPaymentStackRequestAction> $beaconPaymentStackRequestAction
 	 * @phpstan-param TypeLayout<BehaviorPackInfoEntry> $behaviorPackInfoEntry
+	 * @phpstan-param TypeLayout<BiomeCappedSurfaceData> $biomeCappedSurfaceData
+	 * @phpstan-param TypeLayout<BiomeClimateData> $biomeClimateData
+	 * @phpstan-param TypeLayout<BiomeConditionalTransformationData> $biomeConditionalTransformationData
+	 * @phpstan-param TypeLayout<BiomeConsolidatedFeatureData> $biomeConsolidatedFeatureData
+	 * @phpstan-param TypeLayout<BiomeConsolidatedFeaturesData> $biomeConsolidatedFeaturesData
+	 * @phpstan-param TypeLayout<BiomeCoordinateData> $biomeCoordinateData
+	 * @phpstan-param TypeLayout<BiomeDefinitionChunkGenData> $biomeDefinitionChunkGenData
+	 * @phpstan-param TypeLayout<BiomeDefinitionData> $biomeDefinitionData
+	 * @phpstan-param TypeLayout<BiomeElementData> $biomeElementData
+	 * @phpstan-param TypeLayout<BiomeLegacyWorldGenRulesData> $biomeLegacyWorldGenRulesData
+	 * @phpstan-param TypeLayout<BiomeMesaSurfaceData> $biomeMesaSurfaceData
+	 * @phpstan-param TypeLayout<BiomeMountainParamsData> $biomeMountainParamsData
+	 * @phpstan-param TypeLayout<BiomeMultinoiseGenRulesData> $biomeMultinoiseGenRulesData
+	 * @phpstan-param TypeLayout<BiomeNoiseBlockSpecifier> $biomeNoiseBlockSpecifier
+	 * @phpstan-param TypeLayout<BiomeNoiseGradientSurfaceData> $biomeNoiseGradientSurfaceData
+	 * @phpstan-param TypeLayout<BiomeOverworldGenRulesData> $biomeOverworldGenRulesData
+	 * @phpstan-param TypeLayout<BiomeReplacementData> $biomeReplacementData
+	 * @phpstan-param TypeLayout<BiomeScatterParamData> $biomeScatterParamData
+	 * @phpstan-param TypeLayout<BiomeSurfaceBuilderData> $biomeSurfaceBuilderData
+	 * @phpstan-param TypeLayout<BiomeSurfaceMaterialAdjustmentData> $biomeSurfaceMaterialAdjustmentData
+	 * @phpstan-param TypeLayout<BiomeSurfaceMaterialData> $biomeSurfaceMaterialData
+	 * @phpstan-param TypeLayout<BiomeWeightedData> $biomeWeightedData
+	 * @phpstan-param TypeLayout<BiomeWeightedTemperatureData> $biomeWeightedTemperatureData
 	 * @phpstan-param TypeLayout<BlockPaletteEntry> $blockPaletteEntry
 	 * @phpstan-param TypeLayout<BlockPosMetadataProperty> $blockPosMetadataProperty
 	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
@@ -353,6 +399,29 @@ final class CommonLayouts{
 		public readonly TypeLayout $audioContentRegistrationEntry,
 		public readonly TypeLayout $beaconPaymentStackRequestAction,
 		public readonly TypeLayout $behaviorPackInfoEntry,
+		public readonly TypeLayout $biomeCappedSurfaceData,
+		public readonly TypeLayout $biomeClimateData,
+		public readonly TypeLayout $biomeConditionalTransformationData,
+		public readonly TypeLayout $biomeConsolidatedFeatureData,
+		public readonly TypeLayout $biomeConsolidatedFeaturesData,
+		public readonly TypeLayout $biomeCoordinateData,
+		public readonly TypeLayout $biomeDefinitionChunkGenData,
+		public readonly TypeLayout $biomeDefinitionData,
+		public readonly TypeLayout $biomeElementData,
+		public readonly TypeLayout $biomeLegacyWorldGenRulesData,
+		public readonly TypeLayout $biomeMesaSurfaceData,
+		public readonly TypeLayout $biomeMountainParamsData,
+		public readonly TypeLayout $biomeMultinoiseGenRulesData,
+		public readonly TypeLayout $biomeNoiseBlockSpecifier,
+		public readonly TypeLayout $biomeNoiseGradientSurfaceData,
+		public readonly TypeLayout $biomeOverworldGenRulesData,
+		public readonly TypeLayout $biomeReplacementData,
+		public readonly TypeLayout $biomeScatterParamData,
+		public readonly TypeLayout $biomeSurfaceBuilderData,
+		public readonly TypeLayout $biomeSurfaceMaterialAdjustmentData,
+		public readonly TypeLayout $biomeSurfaceMaterialData,
+		public readonly TypeLayout $biomeWeightedData,
+		public readonly TypeLayout $biomeWeightedTemperatureData,
 		public readonly TypeLayout $blockPaletteEntry,
 		public readonly TypeLayout $blockPosMetadataProperty,
 		public readonly TypeLayout $blockPositionIntLE,
