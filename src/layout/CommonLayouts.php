@@ -43,6 +43,7 @@ use pocketmine\network\mcpe\protocol\types\MapDecoration;
 use pocketmine\network\mcpe\protocol\types\MapInfoRequestPacketClientPixel;
 use pocketmine\network\mcpe\protocol\types\MapTrackedObject;
 use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
+use pocketmine\network\mcpe\protocol\types\MemoryCategoryCounter;
 use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
 use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
@@ -51,6 +52,10 @@ use pocketmine\network\mcpe\protocol\types\PlayerBlockAction;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
 use pocketmine\network\mcpe\protocol\types\PlayerPartyInfo;
+use pocketmine\network\mcpe\protocol\types\SerializableVoxelCells;
+use pocketmine\network\mcpe\protocol\types\SerializableVoxelShape;
+use pocketmine\network\mcpe\protocol\types\ServerJoinInformation;
+use pocketmine\network\mcpe\protocol\types\ServerTelemetryData;
 use pocketmine\network\mcpe\protocol\types\SpawnSettings;
 use pocketmine\network\mcpe\protocol\types\StructureEditorData;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
@@ -375,6 +380,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<MatchmakingStateOptions> $matchmakingStateOptions
 	 * @phpstan-param TypeLayout<MaterialReducerRecipe> $materialReducerRecipe
 	 * @phpstan-param TypeLayout<MaterialReducerRecipeOutput> $materialReducerRecipeOutput
+	 * @phpstan-param TypeLayout<MemoryCategoryCounter> $memoryCategoryCounter
 	 * @phpstan-param VariantLayout<MetadataProperty> $metadataProperty
 	 * @phpstan-param TypeLayout<MineBlockStackRequestAction> $mineBlockStackRequestAction
 	 * @phpstan-param TypeLayout<MismatchTransactionData> $mismatchTransactionData
@@ -415,6 +421,10 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<ReleaseItemTransactionData> $releaseItemTransactionData
 	 * @phpstan-param TypeLayout<ResourcePackInfoEntry> $resourcePackInfoEntry
 	 * @phpstan-param TypeLayout<ResourcePackStackEntry> $resourcePackStackEntry
+	 * @phpstan-param TypeLayout<SerializableVoxelCells> $serializableVoxelCells
+	 * @phpstan-param TypeLayout<SerializableVoxelShape> $serializableVoxelShape
+	 * @phpstan-param TypeLayout<ServerJoinInformation> $serverJoinInformation
+	 * @phpstan-param TypeLayout<ServerTelemetryData> $serverTelemetryData
 	 * @phpstan-param TypeLayout<ShapedRecipe> $shapedRecipe
 	 * @phpstan-param TypeLayout<ShapelessRecipe> $shapelessRecipe
 	 * @phpstan-param TypeLayout<ShortMetadataProperty> $shortMetadataProperty
@@ -596,6 +606,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $matchmakingStateOptions,
 		public readonly TypeLayout $materialReducerRecipe,
 		public readonly TypeLayout $materialReducerRecipeOutput,
+		public readonly TypeLayout $memoryCategoryCounter,
 		public readonly VariantLayout $metadataProperty,
 		public readonly TypeLayout $mineBlockStackRequestAction,
 		public readonly TypeLayout $mismatchTransactionData,
@@ -636,6 +647,10 @@ final class CommonLayouts{
 		public readonly TypeLayout $releaseItemTransactionData,
 		public readonly TypeLayout $resourcePackInfoEntry,
 		public readonly TypeLayout $resourcePackStackEntry,
+		public readonly TypeLayout $serializableVoxelCells,
+		public readonly TypeLayout $serializableVoxelShape,
+		public readonly TypeLayout $serverJoinInformation,
+		public readonly TypeLayout $serverTelemetryData,
 		public readonly TypeLayout $shapedRecipe,
 		public readonly TypeLayout $shapelessRecipe,
 		public readonly TypeLayout $shortMetadataProperty,

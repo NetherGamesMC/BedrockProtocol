@@ -40,4 +40,5 @@ return [
 	['1.21.120', 859, '1.21.120', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
 	['1.21.124', 860, '1.21.124', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
 	['1.21.130', 898, '1.21.130', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
+	['1.26.0', 924, '1.26.0', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
 ];
