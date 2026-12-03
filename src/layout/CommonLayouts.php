@@ -19,6 +19,7 @@ namespace pocketmine\network\mcpe\protocol\layout;
 use pocketmine\color\Color;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
 use pocketmine\network\mcpe\protocol\types\AbilitiesLayer;
+use pocketmine\network\mcpe\protocol\types\ArmorSlotAndDamagePair;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\ChunkCacheBlob;
@@ -207,6 +208,7 @@ final class CommonLayouts{
 	/**
 	 * @phpstan-param TypeLayout<AbilitiesData> $abilitiesData
 	 * @phpstan-param TypeLayout<AbilitiesLayer> $abilitiesLayer
+	 * @phpstan-param TypeLayout<ArmorSlotAndDamagePair> $armorSlotAndDamagePair
 	 * @phpstan-param TypeLayout<Attribute> $attribute
 	 * @phpstan-param TypeLayout<AttributeModifier> $attributeModifier
 	 * @phpstan-param TypeLayout<AudioContentRegistrationEntry> $audioContentRegistrationEntry
@@ -398,6 +400,7 @@ final class CommonLayouts{
 	public function __construct(
 		public readonly TypeLayout $abilitiesData,
 		public readonly TypeLayout $abilitiesLayer,
+		public readonly TypeLayout $armorSlotAndDamagePair,
 		public readonly TypeLayout $attribute,
 		public readonly TypeLayout $attributeModifier,
 		public readonly TypeLayout $audioContentRegistrationEntry,
