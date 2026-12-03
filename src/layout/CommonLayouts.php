@@ -104,9 +104,13 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraFadeInstructionTime;
 use pocketmine\network\mcpe\protocol\types\camera\CameraFovInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraPreset;
 use pocketmine\network\mcpe\protocol\types\camera\CameraPresetAimAssist;
+use pocketmine\network\mcpe\protocol\types\camera\CameraProgressOption;
+use pocketmine\network\mcpe\protocol\types\camera\CameraRotationOption;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionEase;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
+use pocketmine\network\mcpe\protocol\types\camera\CameraSplineDefinition;
+use pocketmine\network\mcpe\protocol\types\camera\CameraSplineInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraTargetInstruction;
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
@@ -193,6 +197,16 @@ use pocketmine\network\mcpe\protocol\types\resourcepacks\BehaviorPackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackInfoEntry;
 use pocketmine\network\mcpe\protocol\types\resourcepacks\ResourcePackStackEntry;
 use pocketmine\network\mcpe\protocol\types\shape\PacketShapeData;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeArrowPayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeBoxPayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeCircleOrSpherePayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeConePayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeCylinderPayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeEllipsoidPayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeLinePayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapePayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapePyramidPayload;
+use pocketmine\network\mcpe\protocol\types\shape\PrimitiveShapeTextPayload;
 use pocketmine\network\mcpe\protocol\types\skin\PersonaPieceTintColor;
 use pocketmine\network\mcpe\protocol\types\skin\PersonaSkinPiece;
 use pocketmine\network\mcpe\protocol\types\skin\SkinAnimation;
@@ -254,9 +268,13 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CameraFovInstruction> $cameraFovInstruction
 	 * @phpstan-param TypeLayout<CameraPreset> $cameraPreset
 	 * @phpstan-param TypeLayout<CameraPresetAimAssist> $cameraPresetAimAssist
+	 * @phpstan-param TypeLayout<CameraProgressOption> $cameraProgressOption
+	 * @phpstan-param TypeLayout<CameraRotationOption> $cameraRotationOption
 	 * @phpstan-param TypeLayout<CameraSetInstruction> $cameraSetInstruction
 	 * @phpstan-param TypeLayout<CameraSetInstructionEase> $cameraSetInstructionEase
 	 * @phpstan-param TypeLayout<CameraSetInstructionRotation> $cameraSetInstructionRotation
+	 * @phpstan-param TypeLayout<CameraSplineDefinition> $cameraSplineDefinition
+	 * @phpstan-param TypeLayout<CameraSplineInstruction> $cameraSplineInstruction
 	 * @phpstan-param TypeLayout<CameraTargetInstruction> $cameraTargetInstruction
 	 * @phpstan-param TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData
 	 * @phpstan-param TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData
@@ -352,6 +370,16 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PlayerPartyInfo> $playerPartyInfo
 	 * @phpstan-param TypeLayout<PotionContainerChangeRecipe> $potionContainerChangeRecipe
 	 * @phpstan-param TypeLayout<PotionTypeRecipe> $potionTypeRecipe
+	 * @phpstan-param TypeLayout<PrimitiveShapeArrowPayload> $primitiveShapeArrowPayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeBoxPayload> $primitiveShapeBoxPayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeCircleOrSpherePayload> $primitiveShapeCircleOrSpherePayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeConePayload> $primitiveShapeConePayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeCylinderPayload> $primitiveShapeCylinderPayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeEllipsoidPayload> $primitiveShapeEllipsoidPayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeLinePayload> $primitiveShapeLinePayload
+	 * @phpstan-param VariantLayout<PrimitiveShapePayload> $primitiveShapePayload
+	 * @phpstan-param TypeLayout<PrimitiveShapePyramidPayload> $primitiveShapePyramidPayload
+	 * @phpstan-param TypeLayout<PrimitiveShapeTextPayload> $primitiveShapeTextPayload
 	 * @phpstan-param TypeLayout<PropertySyncData> $propertySyncData
 	 * @phpstan-param TypeLayout<RecipeIngredient> $recipeIngredient
 	 * @phpstan-param TypeLayout<RecipeUnlockingRequirement> $recipeUnlockingRequirement
@@ -446,9 +474,13 @@ final class CommonLayouts{
 		public readonly TypeLayout $cameraFovInstruction,
 		public readonly TypeLayout $cameraPreset,
 		public readonly TypeLayout $cameraPresetAimAssist,
+		public readonly TypeLayout $cameraProgressOption,
+		public readonly TypeLayout $cameraRotationOption,
 		public readonly TypeLayout $cameraSetInstruction,
 		public readonly TypeLayout $cameraSetInstructionEase,
 		public readonly TypeLayout $cameraSetInstructionRotation,
+		public readonly TypeLayout $cameraSplineDefinition,
+		public readonly TypeLayout $cameraSplineInstruction,
 		public readonly TypeLayout $cameraTargetInstruction,
 		public readonly TypeLayout $chainedSubCommandRawData,
 		public readonly TypeLayout $chainedSubCommandValueRawData,
@@ -544,6 +576,16 @@ final class CommonLayouts{
 		public readonly TypeLayout $playerPartyInfo,
 		public readonly TypeLayout $potionContainerChangeRecipe,
 		public readonly TypeLayout $potionTypeRecipe,
+		public readonly TypeLayout $primitiveShapeArrowPayload,
+		public readonly TypeLayout $primitiveShapeBoxPayload,
+		public readonly TypeLayout $primitiveShapeCircleOrSpherePayload,
+		public readonly TypeLayout $primitiveShapeConePayload,
+		public readonly TypeLayout $primitiveShapeCylinderPayload,
+		public readonly TypeLayout $primitiveShapeEllipsoidPayload,
+		public readonly TypeLayout $primitiveShapeLinePayload,
+		public readonly VariantLayout $primitiveShapePayload,
+		public readonly TypeLayout $primitiveShapePyramidPayload,
+		public readonly TypeLayout $primitiveShapeTextPayload,
 		public readonly TypeLayout $propertySyncData,
 		public readonly TypeLayout $recipeIngredient,
 		public readonly TypeLayout $recipeUnlockingRequirement,

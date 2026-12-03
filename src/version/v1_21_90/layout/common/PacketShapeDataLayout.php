@@ -79,6 +79,23 @@ class PacketShapeDataLayout extends TypeLayout{
 		return [null, null, $payload];
 	}
 
+	protected function describePayload(PacketDescriber $d, ?PrimitiveShapePayload $payload, ?PrimitiveShapeType $type) : ?PrimitiveShapePayload{
+		return $d->mapped(
+			$payload,
+			static fn(PacketDescriber $d, ?PrimitiveShapePayload $payload) : ?PrimitiveShapePayload => $d->nullableVariant($payload, $d->getLayouts()->primitiveShapePayload),
+			static fn(?PrimitiveShapePayload $payload) : ?PrimitiveShapePayload => self::checkPayload($type, $payload),
+			static fn(?PrimitiveShapePayload $payload) : ?PrimitiveShapePayload => $payload
+		);
+	}
+
+	private static function checkPayload(?PrimitiveShapeType $type, ?PrimitiveShapePayload $payload) : ?PrimitiveShapePayload{
+		$payloadType = $payload?->getTypeId() ?? PrimitiveShapeType::PAYLOAD_TYPE_NONE;
+		if($type === null ? $payloadType !== PrimitiveShapeType::PAYLOAD_TYPE_NONE : ($payloadType !== $type->getPayloadType() && $payloadType !== PrimitiveShapeType::PAYLOAD_TYPE_NONE)){
+			throw new InvalidPacketDataException("Unexpected payload type $payloadType for provided shape type " . ($type->name ?? "(not set)"));
+		}
+		return $payload;
+	}
+
 	/**
 	 * @phpstan-param array{0: string|null, 1: Vector3|null, 2: Vector3|null, 3: float|null, 4: float|null, 5: int|null}|null $fields
 	 * @phpstan-return array{0: string|null, 1: Vector3|null, 2: Vector3|null, 3: float|null, 4: float|null, 5: int|null}
