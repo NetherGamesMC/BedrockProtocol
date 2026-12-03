@@ -112,6 +112,13 @@ use pocketmine\network\mcpe\protocol\types\camera\CameraSetInstructionRotation;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSplineDefinition;
 use pocketmine\network\mcpe\protocol\types\camera\CameraSplineInstruction;
 use pocketmine\network\mcpe\protocol\types\camera\CameraTargetInstruction;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValue;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueBool;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueDouble;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueList;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueLong;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueMap;
+use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueString;
 use pocketmine\network\mcpe\protocol\types\command\CommandOriginData;
 use pocketmine\network\mcpe\protocol\types\command\CommandOutputMessage;
 use pocketmine\network\mcpe\protocol\types\command\CommandSoftEnum;
@@ -121,6 +128,14 @@ use pocketmine\network\mcpe\protocol\types\command\raw\CommandEnumConstraintRawD
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandOverloadRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandParameterRawData;
 use pocketmine\network\mcpe\protocol\types\command\raw\CommandRawData;
+use pocketmine\network\mcpe\protocol\types\ddui\DataStoreChange;
+use pocketmine\network\mcpe\protocol\types\ddui\DataStoreOperation;
+use pocketmine\network\mcpe\protocol\types\ddui\DataStoreRemoval;
+use pocketmine\network\mcpe\protocol\types\ddui\DataStoreUpdate;
+use pocketmine\network\mcpe\protocol\types\ddui\update\BoolDataStoreUpdateValue;
+use pocketmine\network\mcpe\protocol\types\ddui\update\DataStoreUpdateValue;
+use pocketmine\network\mcpe\protocol\types\ddui\update\DoubleDataStoreUpdateValue;
+use pocketmine\network\mcpe\protocol\types\ddui\update\StringDataStoreUpdateValue;
 use pocketmine\network\mcpe\protocol\types\entity\Attribute;
 use pocketmine\network\mcpe\protocol\types\entity\AttributeModifier;
 use pocketmine\network\mcpe\protocol\types\entity\BlockPosMetadataProperty;
@@ -254,6 +269,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<BlockPaletteEntry> $blockPaletteEntry
 	 * @phpstan-param TypeLayout<BlockPosMetadataProperty> $blockPosMetadataProperty
 	 * @phpstan-param TypeLayout<BlockPosition> $blockPositionIntLE
+	 * @phpstan-param TypeLayout<BoolDataStoreUpdateValue> $boolDataStoreUpdateValue
 	 * @phpstan-param TypeLayout<ByteMetadataProperty> $byteMetadataProperty
 	 * @phpstan-param TypeLayout<CameraAimAssistActorPriorityData> $cameraAimAssistActorPriorityData
 	 * @phpstan-param TypeLayout<CameraAimAssistCategory> $cameraAimAssistCategory
@@ -298,13 +314,26 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CreativeCreateStackRequestAction> $creativeCreateStackRequestAction
 	 * @phpstan-param TypeLayout<CreativeGroupEntry> $creativeGroupEntry
 	 * @phpstan-param TypeLayout<CreativeItemEntry> $creativeItemEntry
+	 * @phpstan-param TypeLayout<DataStoreChange> $dataStoreChange
+	 * @phpstan-param VariantLayout<DataStoreOperation> $dataStoreOperation
+	 * @phpstan-param TypeLayout<DataStoreRemoval> $dataStoreRemoval
+	 * @phpstan-param TypeLayout<DataStoreUpdate> $dataStoreUpdate
+	 * @phpstan-param VariantLayout<DataStoreUpdateValue> $dataStoreUpdateValue
 	 * @phpstan-param TypeLayout<DebugMarkerData> $debugMarkerData
 	 * @phpstan-param TypeLayout<DeprecatedCraftingNonImplementedStackRequestAction> $deprecatedCraftingNonImplementedStackRequestAction
 	 * @phpstan-param TypeLayout<DeprecatedCraftingResultsStackRequestAction> $deprecatedCraftingResultsStackRequestAction
 	 * @phpstan-param TypeLayout<DestroyStackRequestAction> $destroyStackRequestAction
 	 * @phpstan-param TypeLayout<DimensionData> $dimensionDefinition
+	 * @phpstan-param TypeLayout<DoubleDataStoreUpdateValue> $doubleDataStoreUpdateValue
 	 * @phpstan-param TypeLayout<DropStackRequestAction> $dropStackRequestAction
 	 * @phpstan-param TypeLayout<FullContainerName> $dynamicIdContainerName
+	 * @phpstan-param VariantLayout<DynamicValue> $dynamicValue
+	 * @phpstan-param TypeLayout<DynamicValueBool> $dynamicValueBool
+	 * @phpstan-param TypeLayout<DynamicValueDouble> $dynamicValueDouble
+	 * @phpstan-param TypeLayout<DynamicValueList> $dynamicValueList
+	 * @phpstan-param TypeLayout<DynamicValueLong> $dynamicValueLong
+	 * @phpstan-param TypeLayout<DynamicValueMap> $dynamicValueMap
+	 * @phpstan-param TypeLayout<DynamicValueString> $dynamicValueString
 	 * @phpstan-param TypeLayout<EducationSettingsAgentCapabilities> $educationSettingsAgentCapabilities
 	 * @phpstan-param TypeLayout<EducationSettingsExternalLinkSettings> $educationSettingsExternalLinkSettings
 	 * @phpstan-param TypeLayout<EducationUriResource> $educationUriResource
@@ -397,6 +426,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<SpawnSettings> $spawnSettings
 	 * @phpstan-param TypeLayout<RecipeIngredient> $stackRequestIngredient
 	 * @phpstan-param TypeLayout<GameRule> $startGameGameRule
+	 * @phpstan-param TypeLayout<StringDataStoreUpdateValue> $stringDataStoreUpdateValue
 	 * @phpstan-param TypeLayout<StringIdMetaItemDescriptor> $stringIdMetaItemDescriptor
 	 * @phpstan-param TypeLayout<StringMetadataProperty> $stringMetadataProperty
 	 * @phpstan-param TypeLayout<StructureEditorData> $structureEditorData
@@ -460,6 +490,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $blockPaletteEntry,
 		public readonly TypeLayout $blockPosMetadataProperty,
 		public readonly TypeLayout $blockPositionIntLE,
+		public readonly TypeLayout $boolDataStoreUpdateValue,
 		public readonly TypeLayout $byteMetadataProperty,
 		public readonly TypeLayout $cameraAimAssistActorPriorityData,
 		public readonly TypeLayout $cameraAimAssistCategory,
@@ -504,13 +535,26 @@ final class CommonLayouts{
 		public readonly TypeLayout $creativeCreateStackRequestAction,
 		public readonly TypeLayout $creativeGroupEntry,
 		public readonly TypeLayout $creativeItemEntry,
+		public readonly TypeLayout $dataStoreChange,
+		public readonly VariantLayout $dataStoreOperation,
+		public readonly TypeLayout $dataStoreRemoval,
+		public readonly TypeLayout $dataStoreUpdate,
+		public readonly VariantLayout $dataStoreUpdateValue,
 		public readonly TypeLayout $debugMarkerData,
 		public readonly TypeLayout $deprecatedCraftingNonImplementedStackRequestAction,
 		public readonly TypeLayout $deprecatedCraftingResultsStackRequestAction,
 		public readonly TypeLayout $destroyStackRequestAction,
 		public readonly TypeLayout $dimensionDefinition,
+		public readonly TypeLayout $doubleDataStoreUpdateValue,
 		public readonly TypeLayout $dropStackRequestAction,
 		public readonly TypeLayout $dynamicIdContainerName,
+		public readonly VariantLayout $dynamicValue,
+		public readonly TypeLayout $dynamicValueBool,
+		public readonly TypeLayout $dynamicValueDouble,
+		public readonly TypeLayout $dynamicValueList,
+		public readonly TypeLayout $dynamicValueLong,
+		public readonly TypeLayout $dynamicValueMap,
+		public readonly TypeLayout $dynamicValueString,
 		public readonly TypeLayout $educationSettingsAgentCapabilities,
 		public readonly TypeLayout $educationSettingsExternalLinkSettings,
 		public readonly TypeLayout $educationUriResource,
@@ -603,6 +647,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $spawnSettings,
 		public readonly TypeLayout $stackRequestIngredient,
 		public readonly TypeLayout $startGameGameRule,
+		public readonly TypeLayout $stringDataStoreUpdateValue,
 		public readonly TypeLayout $stringIdMetaItemDescriptor,
 		public readonly TypeLayout $stringMetadataProperty,
 		public readonly TypeLayout $structureEditorData,

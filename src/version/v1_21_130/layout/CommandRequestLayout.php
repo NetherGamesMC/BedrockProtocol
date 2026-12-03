@@ -1,0 +1,35 @@
+<?php
+
+/*
+ * This file is part of BedrockProtocol.
+ * Copyright (C) 2014-2022 PocketMine Team <https://github.com/pmmp/BedrockProtocol>
+ *
+ * BedrockProtocol is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+declare(strict_types=1);
+
+namespace pocketmine\network\mcpe\protocol\version\v1_21_130\layout;
+
+use pocketmine\network\mcpe\protocol\CommandRequestPacket;
+use pocketmine\network\mcpe\protocol\describer\PacketDescriber;
+use pocketmine\network\mcpe\protocol\layout\attribute\DescribesPacket;
+use pocketmine\network\mcpe\protocol\layout\PacketLayout;
+use pocketmine\network\mcpe\protocol\Packet;
+
+/**
+ * @phpstan-extends PacketLayout<CommandRequestPacket>
+ */
+#[DescribesPacket(CommandRequestPacket::class)]
+class CommandRequestLayout extends PacketLayout{
+
+	protected function describe(PacketDescriber $d, Packet $p) : void{
+		$p->command = $d->string($p->command ?? null);
+		$p->originData = $d->object($p->originData ?? null, $d->getLayouts()->commandOriginData);
+		$p->isInternal = $d->bool($p->isInternal ?? null);
+		$p->version = $d->string($p->version ?? null);
+	}
+}
