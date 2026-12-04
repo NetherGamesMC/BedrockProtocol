@@ -179,9 +179,11 @@ use pocketmine\network\mcpe\protocol\ResourcePacksReadyForValidationPacket;
 use pocketmine\network\mcpe\protocol\RespawnPacket;
 use pocketmine\network\mcpe\protocol\ScriptMessagePacket;
 use pocketmine\network\mcpe\protocol\ServerPlayerPostMovePositionPacket;
+use pocketmine\network\mcpe\protocol\ServerPresenceInfoPacket;
 use pocketmine\network\mcpe\protocol\ServerSettingsRequestPacket;
 use pocketmine\network\mcpe\protocol\ServerSettingsResponsePacket;
 use pocketmine\network\mcpe\protocol\ServerStatsPacket;
+use pocketmine\network\mcpe\protocol\ServerStoreInfoPacket;
 use pocketmine\network\mcpe\protocol\ServerToClientHandshakePacket;
 use pocketmine\network\mcpe\protocol\ServerboundDataDrivenScreenClosedPacket;
 use pocketmine\network\mcpe\protocol\ServerboundDataStorePacket;
@@ -277,6 +279,7 @@ use pocketmine\network\mcpe\protocol\types\AttributeValueColorValue;
 use pocketmine\network\mcpe\protocol\types\AttributeValueFloat;
 use pocketmine\network\mcpe\protocol\types\AttributesRemoveEnvironment;
 use pocketmine\network\mcpe\protocol\types\AttributesUpdateEnvironment;
+use pocketmine\network\mcpe\protocol\types\EntityDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\LocatorBarWaypoint;
 use pocketmine\network\mcpe\protocol\types\LocatorBarWaypointPayload;
 use pocketmine\network\mcpe\protocol\types\MemoryCategoryCounter;
@@ -291,6 +294,7 @@ use pocketmine\network\mcpe\protocol\types\SyncWorldClocksAddTimeMarker;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksInitializeRegistry;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksRemoveTimeMarker;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
+use pocketmine\network\mcpe\protocol\types\SystemDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\WorldPosition;
 use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionData;
 use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeCappedSurfaceData;
@@ -363,6 +367,7 @@ use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\Vec3MetadataProperty;
 use pocketmine\network\mcpe\protocol\types\inventory\CreativeGroupEntry;
 use pocketmine\network\mcpe\protocol\types\inventory\FullContainerName;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
 use pocketmine\network\mcpe\protocol\types\inventory\MismatchTransactionData;
 use pocketmine\network\mcpe\protocol\types\inventory\NormalTransactionData;
 use pocketmine\network\mcpe\protocol\types\inventory\ReleaseItemTransactionData;
@@ -1050,6 +1055,29 @@ use pocketmine\network\mcpe\protocol\version\v1_26_10\layout\common\StructureSet
 use pocketmine\network\mcpe\protocol\version\v1_26_10\layout\common\UpdateSubChunkBlocksPacketEntryLayout as V1_26_10UpdateSubChunkBlocksPacketEntryLayout;
 use pocketmine\network\mcpe\protocol\version\v1_26_10\layout\common\UseItemTransactionDataLayout as V1_26_10UseItemTransactionDataLayout;
 use pocketmine\network\mcpe\protocol\version\v1_26_10\layout\common\WorldPositionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\ActorEventLayout as V1_26_20ActorEventLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\ClientMovementPredictionSyncLayout as V1_26_20ClientMovementPredictionSyncLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\CraftingDataLayout as V1_26_20CraftingDataLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\DisconnectLayout as V1_26_20DisconnectLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\InventorySlotLayout as V1_26_20InventorySlotLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\LevelSoundEventLayout as V1_26_20LevelSoundEventLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\MobEquipmentLayout as V1_26_20MobEquipmentLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\PartyChangedLayout as V1_26_20PartyChangedLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\PlaySoundLayout as V1_26_20PlaySoundLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\ServerPresenceInfoLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\ServerStoreInfoLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\ServerboundDiagnosticsLayout as V1_26_20ServerboundDiagnosticsLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\UpdateClientOptionsLayout as V1_26_20UpdateClientOptionsLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\AttributeLayerSettingsLayout as V1_26_20AttributeLayerSettingsLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\BiomeDefinitionChunkGenDataLayout as V1_26_20BiomeDefinitionChunkGenDataLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\DimensionDefinitionLayout as V1_26_20DimensionDefinitionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\EnchantLayout as V1_26_20EnchantLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\EnchantOptionLayout as V1_26_20EnchantOptionLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\EntityDiagnosticTimingInfoLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\LocatorBarWaypointLayout as V1_26_20LocatorBarWaypointLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\NetworkItemStackDescriptorLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\PacketShapeDataLayout as V1_26_20PacketShapeDataLayout;
+use pocketmine\network\mcpe\protocol\version\v1_26_20\layout\common\SystemDiagnosticTimingInfoLayout;
 
 /** @var array<string, \Closure() : Protocol> the protocols by key; each is built on demand, per thread */
 return [
@@ -1242,6 +1270,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.0');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -1288,6 +1318,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.0');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -1373,6 +1405,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.0');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -1763,6 +1797,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -1808,6 +1843,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -1876,6 +1912,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -2077,6 +2114,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.10');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -2123,6 +2162,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.10');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -2208,6 +2249,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.10');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -2599,6 +2642,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -2644,6 +2688,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -2712,6 +2757,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -2906,6 +2952,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.30');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -2952,6 +3000,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.30');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -3037,6 +3087,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.30');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -3429,6 +3481,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -3474,6 +3527,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -3542,6 +3596,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -3736,6 +3791,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.40');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -3782,6 +3839,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.40');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -3867,6 +3926,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.40');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -4259,6 +4320,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -4304,6 +4366,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -4372,6 +4435,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -4566,6 +4630,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.50');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -4612,6 +4678,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.50');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -4697,6 +4765,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.50');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -5091,6 +5161,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -5136,6 +5207,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -5204,6 +5276,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -5398,6 +5471,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.60');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -5444,6 +5519,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.60');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -5528,6 +5605,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.60');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -5924,6 +6003,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -5969,6 +6049,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -6037,6 +6118,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -6231,6 +6313,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.70');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -6277,6 +6361,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.70');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -6361,6 +6447,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.70');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -6757,6 +6845,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -6802,6 +6891,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -6870,6 +6960,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -7064,6 +7155,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.20.80');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -7110,6 +7203,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.20.80');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -7194,6 +7289,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.20.80');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -7590,6 +7687,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -7635,6 +7733,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -7703,6 +7802,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -7897,6 +7997,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.0');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -7943,6 +8045,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.0');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -8026,6 +8130,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.0');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -8423,6 +8529,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -8468,6 +8575,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -8536,6 +8644,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -8730,6 +8839,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.2');
 		$entityLink = new EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -8776,6 +8887,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.2');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -8859,6 +8972,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.2');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -9257,6 +9372,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -9302,6 +9418,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -9370,6 +9487,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -9562,6 +9680,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.20');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -9608,6 +9728,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.20');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -9691,6 +9813,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.20');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -10093,6 +10217,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -10138,6 +10263,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -10206,6 +10332,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -10398,6 +10525,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.30');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -10444,6 +10573,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.30');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -10527,6 +10658,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.30');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -10931,6 +11064,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -10976,6 +11110,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -11044,6 +11179,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -11236,6 +11372,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.40');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -11282,6 +11420,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.40');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -11365,6 +11505,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.40');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -11771,6 +11913,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -11816,6 +11959,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -11884,6 +12028,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -12070,6 +12215,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.50');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -12116,6 +12263,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.50');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -12199,6 +12348,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.50');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -12606,6 +12757,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -12651,6 +12803,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -12719,6 +12872,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -12903,6 +13057,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.60');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -12949,6 +13105,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.60');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -13032,6 +13190,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.60');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -13440,6 +13600,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -13485,6 +13646,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -13553,6 +13715,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -13737,6 +13900,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.70');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -13783,6 +13948,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.70');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -13866,6 +14033,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.70');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -14277,6 +14446,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -14322,6 +14492,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -14390,6 +14561,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -14551,6 +14723,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.80');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -14597,6 +14771,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.80');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		/** @var TypeLayout<PacketShapeData> $packetShapeData */
@@ -14680,6 +14856,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.80');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -15093,6 +15271,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -15138,6 +15317,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -15206,6 +15386,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -15367,6 +15548,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.90');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -15413,6 +15596,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.90');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new PacketShapeDataLayout();
@@ -15495,6 +15680,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.90');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -15909,6 +16096,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -15954,6 +16142,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -16022,6 +16211,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -16183,6 +16373,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.93');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -16229,6 +16421,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.93');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new PacketShapeDataLayout();
@@ -16311,6 +16505,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.93');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -16725,6 +16921,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -16770,6 +16967,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -16838,6 +17036,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -16998,6 +17197,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.100');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -17044,6 +17245,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.100');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new PacketShapeDataLayout();
@@ -17126,6 +17329,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.100');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -17540,6 +17745,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -17585,6 +17791,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -17653,6 +17860,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -17812,6 +18020,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.111');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -17858,6 +18068,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.111');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new PacketShapeDataLayout();
@@ -17940,6 +18152,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.111');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -18355,6 +18569,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -18400,6 +18615,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -18468,6 +18684,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -18623,6 +18840,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.120');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -18669,6 +18888,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.120');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new V1_21_120PacketShapeDataLayout();
@@ -18742,6 +18963,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.120');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -19167,6 +19390,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -19212,6 +19436,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -19280,6 +19505,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -19435,6 +19661,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.124');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -19481,6 +19709,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.124');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new V1_21_120PacketShapeDataLayout();
@@ -19554,6 +19784,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.124');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -19979,6 +20211,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -20024,6 +20257,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -20092,6 +20326,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -20236,6 +20471,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.21.130');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -20282,6 +20519,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.21.130');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new V1_21_120PacketShapeDataLayout();
@@ -20354,6 +20593,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.21.130');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -20793,6 +21034,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -20838,6 +21080,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -20906,6 +21149,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -21050,6 +21294,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.26.0');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -21095,6 +21341,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.26.0');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new V1_26_0PacketShapeDataLayout();
@@ -21163,6 +21411,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.26.0');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -21608,6 +21858,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -21653,6 +21904,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -21721,6 +21973,7 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,
@@ -21851,6 +22104,8 @@ return [
 		$educationUriResource = new EducationUriResourceLayout();
 		$enchant = new EnchantLayout();
 		$enchantOption = new EnchantOptionLayout();
+		/** @var TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo */
+		$entityDiagnosticTimingInfo = MissingLayout::create('entityDiagnosticTimingInfo', '1.26.10');
 		$entityLink = new V1_21_20EntityLinkLayout();
 		$experiments = new ExperimentsLayout();
 		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
@@ -21894,6 +22149,8 @@ return [
 		$molangItemDescriptor = new MolangItemDescriptorLayout();
 		$multiRecipe = new MultiRecipeLayout();
 		$networkInventoryAction = new NetworkInventoryActionLayout();
+		/** @var TypeLayout<ItemStackWrapper> $networkItemStackDescriptor */
+		$networkItemStackDescriptor = MissingLayout::create('networkItemStackDescriptor', '1.26.10');
 		$networkPermissions = new NetworkPermissionsLayout();
 		$normalTransactionData = new NormalTransactionDataLayout();
 		$packetShapeData = new V1_26_0PacketShapeDataLayout();
@@ -21960,6 +22217,8 @@ return [
 		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
 		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
 		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		/** @var TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo */
+		$systemDiagnosticTimingInfo = MissingLayout::create('systemDiagnosticTimingInfo', '1.26.10');
 		$tagItemDescriptor = new TagItemDescriptorLayout();
 		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
 		$takeStackRequestAction = new TakeStackRequestActionLayout();
@@ -22422,6 +22681,7 @@ return [
 			educationUriResource: $educationUriResource,
 			enchant: $enchant,
 			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
 			entityLink: $entityLink,
 			experiments: $experiments,
 			featureRegistryPacketEntry: $featureRegistryPacketEntry,
@@ -22467,6 +22727,7 @@ return [
 			molangItemDescriptor: $molangItemDescriptor,
 			multiRecipe: $multiRecipe,
 			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
 			networkPermissions: $networkPermissions,
 			normalTransactionData: $normalTransactionData,
 			packetShapeData: $packetShapeData,
@@ -22535,6 +22796,829 @@ return [
 			syncWorldClocksPayload: $syncWorldClocksPayload,
 			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
 			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
+			tagItemDescriptor: $tagItemDescriptor,
+			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
+			takeStackRequestAction: $takeStackRequestAction,
+			transactionData: $transactionData,
+			trimMaterial: $trimMaterial,
+			trimPattern: $trimPattern,
+			updateAttribute: $updateAttribute,
+			updateSubChunkBlocksPacketEntry: $updateSubChunkBlocksPacketEntry,
+			useItemOnEntityTransactionData: $useItemOnEntityTransactionData,
+			useItemTransactionData: $useItemTransactionData,
+			vec3MetadataProperty: $vec3MetadataProperty,
+			worldPosition: $worldPosition,
+		), new VarIntFrameLayout(), new ConnectionFormat(BatchEnvelope::ALGORITHM_ID, CompressionFormat::RAW_DEFLATE, CipherSuite::AES_CTR, HandshakeFormat::SIGNED_TOKEN), [11]);
+	},
+	'1.26.20' => static function() : Protocol{
+		$abilitiesData = new AbilitiesDataLayout();
+		$abilitiesLayer = new V1_21_60AbilitiesLayerLayout();
+		$armorSlotAndDamagePair = new ArmorSlotAndDamagePairLayout();
+		$attribute = new AttributeLayout();
+		$attributeEnvironment = new AttributeEnvironmentLayout();
+		$attributeLayer = new AttributeLayerLayout();
+		$attributeLayerSettings = new V1_26_20AttributeLayerSettingsLayout();
+		$attributeLayerSettingsWeightFloat = new AttributeLayerSettingsWeightFloatLayout();
+		$attributeLayerSettingsWeightString = new AttributeLayerSettingsWeightStringLayout();
+		$attributeModifier = new AttributeModifierLayout();
+		$attributeUpdateLayerSettings = new AttributeUpdateLayerSettingsLayout();
+		$attributeUpdateLayers = new AttributeUpdateLayersLayout();
+		$attributeValueBool = new AttributeValueBoolLayout();
+		$attributeValueColor = new AttributeValueColorLayout();
+		$attributeValueColorArray = new AttributeValueColorArrayLayout();
+		$attributeValueColorString = new AttributeValueColorStringLayout();
+		$attributeValueFloat = new AttributeValueFloatLayout();
+		$attributesRemoveEnvironment = new AttributesRemoveEnvironmentLayout();
+		$attributesUpdateEnvironment = new AttributesUpdateEnvironmentLayout();
+		$audioContentRegistrationEntry = new AudioContentRegistrationEntryLayout();
+		$beaconPaymentStackRequestAction = new BeaconPaymentStackRequestActionLayout();
+		$behaviorPackInfoEntry = new V1_21_20BehaviorPackInfoEntryLayout();
+		$biomeCappedSurfaceData = new BiomeCappedSurfaceDataLayout();
+		$biomeClimateData = new V1_21_111BiomeClimateDataLayout();
+		$biomeConditionalTransformationData = new BiomeConditionalTransformationDataLayout();
+		$biomeConsolidatedFeatureData = new BiomeConsolidatedFeatureDataLayout();
+		$biomeConsolidatedFeaturesData = new BiomeConsolidatedFeaturesDataLayout();
+		$biomeCoordinateData = new BiomeCoordinateDataLayout();
+		$biomeDefinitionChunkGenData = new V1_26_20BiomeDefinitionChunkGenDataLayout();
+		$biomeDefinitionData = new V1_21_111BiomeDefinitionDataLayout();
+		$biomeElementData = new BiomeElementDataLayout();
+		$biomeLegacyWorldGenRulesData = new BiomeLegacyWorldGenRulesDataLayout();
+		$biomeMesaSurfaceData = new BiomeMesaSurfaceDataLayout();
+		$biomeMountainParamsData = new BiomeMountainParamsDataLayout();
+		$biomeMultinoiseGenRulesData = new BiomeMultinoiseGenRulesDataLayout();
+		$biomeNoiseBlockSpecifier = new BiomeNoiseBlockSpecifierLayout();
+		$biomeNoiseGradientSurfaceData = new BiomeNoiseGradientSurfaceDataLayout();
+		$biomeOverworldGenRulesData = new BiomeOverworldGenRulesDataLayout();
+		$biomeReplacementData = new BiomeReplacementDataLayout();
+		$biomeScatterParamData = new BiomeScatterParamDataLayout();
+		$biomeSurfaceBuilderData = new BiomeSurfaceBuilderDataLayout();
+		$biomeSurfaceMaterialAdjustmentData = new BiomeSurfaceMaterialAdjustmentDataLayout();
+		$biomeSurfaceMaterialData = new BiomeSurfaceMaterialDataLayout();
+		$biomeWeightedData = new BiomeWeightedDataLayout();
+		$biomeWeightedTemperatureData = new BiomeWeightedTemperatureDataLayout();
+		$blockPaletteEntry = new BlockPaletteEntryLayout();
+		$blockPosMetadataProperty = new BlockPosMetadataPropertyLayout();
+		$blockPositionIntLE = new BlockPositionIntLELayout();
+		$boolDataStoreUpdateValue = new BoolDataStoreUpdateValueLayout();
+		$byteMetadataProperty = new ByteMetadataPropertyLayout();
+		$cameraAimAssistActorPriorityData = new CameraAimAssistActorPriorityDataLayout();
+		$cameraAimAssistCategory = new CameraAimAssistCategoryLayout();
+		$cameraAimAssistCategoryPriorities = new V1_26_0CameraAimAssistCategoryPrioritiesLayout();
+		$cameraAimAssistCategoryPriority = new CameraAimAssistCategoryPriorityLayout();
+		$cameraAimAssistPreset = new V1_21_60CameraAimAssistPresetLayout();
+		$cameraAimAssistPresetExclusionDefinition = new V1_26_0CameraAimAssistPresetExclusionDefinitionLayout();
+		$cameraAimAssistPresetItemSettings = new CameraAimAssistPresetItemSettingsLayout();
+		$cameraFadeInstruction = new CameraFadeInstructionLayout();
+		$cameraFadeInstructionColor = new CameraFadeInstructionColorLayout();
+		$cameraFadeInstructionTime = new CameraFadeInstructionTimeLayout();
+		$cameraFovInstruction = new V1_26_10CameraFovInstructionLayout();
+		$cameraPreset = new V1_21_90CameraPresetLayout();
+		$cameraPresetAimAssist = new CameraPresetAimAssistLayout();
+		$cameraProgressOption = new V1_26_0CameraProgressOptionLayout();
+		$cameraRotationOption = new V1_26_0CameraRotationOptionLayout();
+		$cameraSetInstruction = new V1_21_90CameraSetInstructionLayout();
+		$cameraSetInstructionEase = new CameraSetInstructionEaseLayout();
+		$cameraSetInstructionRotation = new CameraSetInstructionRotationLayout();
+		$cameraSplineDefinition = new CameraSplineDefinitionLayout();
+		$cameraSplineInstruction = new V1_26_0CameraSplineInstructionLayout();
+		$cameraTargetInstruction = new CameraTargetInstructionLayout();
+		$chainedSubCommandRawData = new ChainedSubCommandRawDataLayout();
+		$chainedSubCommandValueRawData = new V1_21_130ChainedSubCommandValueRawDataLayout();
+		$chunkCacheBlob = new ChunkCacheBlobLayout();
+		$chunkPosition = new ChunkPositionLayout();
+		$clientStoreEntrypointConfig = new ClientStoreEntrypointConfigLayout();
+		$commandEnumConstraintRawData = new CommandEnumConstraintRawDataLayout();
+		$commandOriginData = new V1_21_130CommandOriginDataLayout();
+		$commandOutputMessage = new V1_21_130CommandOutputMessageLayout();
+		$commandOverloadRawData = new V1_20_10CommandOverloadRawDataLayout();
+		$commandParameterRawData = new V1_20_70CommandParameterRawDataLayout();
+		$commandRawData = new V1_21_130CommandRawDataLayout();
+		$commandSoftEnum = new CommandSoftEnumLayout();
+		$complexAliasItemDescriptor = new ComplexAliasItemDescriptorLayout();
+		$compoundTagMetadataProperty = new CompoundTagMetadataPropertyLayout();
+		$craftRecipeAutoStackRequestAction = new V1_21_20CraftRecipeAutoStackRequestActionLayout();
+		$craftRecipeOptionalStackRequestAction = new CraftRecipeOptionalStackRequestActionLayout();
+		$craftRecipeStackRequestAction = new V1_21_20CraftRecipeStackRequestActionLayout();
+		$craftingConsumeInputStackRequestAction = new CraftingConsumeInputStackRequestActionLayout();
+		$craftingCreateSpecificResultStackRequestAction = new CraftingCreateSpecificResultStackRequestActionLayout();
+		$creativeCreateStackRequestAction = new V1_21_20CreativeCreateStackRequestActionLayout();
+		$creativeGroupEntry = new CreativeGroupEntryLayout();
+		$creativeItemEntry = new V1_21_60CreativeItemEntryLayout();
+		$dataStoreChange = new DataStoreChangeLayout();
+		$dataStoreRemoval = new DataStoreRemovalLayout();
+		$dataStoreUpdate = new V1_26_0DataStoreUpdateLayout();
+		$debugMarkerData = new V1_21_130DebugMarkerDataLayout();
+		$deprecatedCraftingNonImplementedStackRequestAction = new DeprecatedCraftingNonImplementedStackRequestActionLayout();
+		$deprecatedCraftingResultsStackRequestAction = new DeprecatedCraftingResultsStackRequestActionLayout();
+		$destroyStackRequestAction = new DestroyStackRequestActionLayout();
+		$dimensionDefinition = new V1_26_20DimensionDefinitionLayout();
+		$doubleDataStoreUpdateValue = new DoubleDataStoreUpdateValueLayout();
+		$dropStackRequestAction = new DropStackRequestActionLayout();
+		$dynamicIdContainerName = new DynamicIdContainerNameLayout();
+		$dynamicValueBool = new DynamicValueBoolLayout();
+		$dynamicValueDouble = new DynamicValueDoubleLayout();
+		$dynamicValueList = new DynamicValueListLayout();
+		$dynamicValueLong = new DynamicValueLongLayout();
+		$dynamicValueMap = new DynamicValueMapLayout();
+		$dynamicValueString = new DynamicValueStringLayout();
+		$educationSettingsAgentCapabilities = new EducationSettingsAgentCapabilitiesLayout();
+		$educationSettingsExternalLinkSettings = new EducationSettingsExternalLinkSettingsLayout();
+		$educationUriResource = new EducationUriResourceLayout();
+		$enchant = new V1_26_20EnchantLayout();
+		$enchantOption = new V1_26_20EnchantOptionLayout();
+		$entityDiagnosticTimingInfo = new EntityDiagnosticTimingInfoLayout();
+		$entityLink = new V1_21_20EntityLinkLayout();
+		$experiments = new ExperimentsLayout();
+		$featureRegistryPacketEntry = new FeatureRegistryPacketEntryLayout();
+		$floatMetadataProperty = new FloatMetadataPropertyLayout();
+		$fullContainerName = new V1_21_30FullContainerNameLayout();
+		$furnaceOptions = new FurnaceOptionsLayout();
+		$furnaceRecipe = new FurnaceRecipeLayout();
+		$furnaceRecipeWithData = new FurnaceRecipeWithDataLayout();
+		$gameRule = new V1_21_111GameRuleLayout();
+		$gatheringJoinInfo = new V1_26_10GatheringJoinInfoLayout();
+		$grindstoneStackRequestAction = new V1_21_20GrindstoneStackRequestActionLayout();
+		$intIdMetaItemDescriptor = new IntIdMetaItemDescriptorLayout();
+		$intMetadataProperty = new IntMetadataPropertyLayout();
+		$inventoryTransactionChangedSlotsHack = new InventoryTransactionChangedSlotsHackLayout();
+		$itemInteractionData = new ItemInteractionDataLayout();
+		$itemStackRequest = new ItemStackRequestLayout();
+		$itemStackRequestSlotInfo = new ItemStackRequestSlotInfoLayout();
+		$itemStackResponse = new ItemStackResponseLayout();
+		$itemStackResponseContainerInfo = new ItemStackResponseContainerInfoLayout();
+		$itemStackResponseSlotInfo = new V1_21_50ItemStackResponseSlotInfoLayout();
+		$itemStackWithoutStackId = new ItemStackWithoutStackIdLayout();
+		$itemStackWrapper = new ItemStackWrapperLayout();
+		$itemTypeEntry = new V1_21_60ItemTypeEntryLayout();
+		$labTableCombineStackRequestAction = new LabTableCombineStackRequestActionLayout();
+		$legacyColorString = new LegacyColorStringLayout();
+		$legacySkinColorString = new LegacySkinColorStringLayout();
+		$levelSettings = new V1_26_10LevelSettingsLayout();
+		$locatorBarWaypoint = new V1_26_20LocatorBarWaypointLayout();
+		$locatorBarWaypointPayload = new LocatorBarWaypointPayloadLayout();
+		$longMetadataProperty = new LongMetadataPropertyLayout();
+		$loomStackRequestAction = new V1_21_20LoomStackRequestActionLayout();
+		$mapDecoration = new MapDecorationLayout();
+		$mapInfoRequestPacketClientPixel = new MapInfoRequestPacketClientPixelLayout();
+		$mapTrackedObject = new V1_26_10MapTrackedObjectLayout();
+		$matchmakingStateOptions = new MatchmakingStateOptionsLayout();
+		$materialReducerRecipe = new MaterialReducerRecipeLayout();
+		$materialReducerRecipeOutput = new MaterialReducerRecipeOutputLayout();
+		$memoryCategoryCounter = new MemoryCategoryCounterLayout();
+		$mineBlockStackRequestAction = new MineBlockStackRequestActionLayout();
+		$mismatchTransactionData = new MismatchTransactionDataLayout();
+		$molangItemDescriptor = new MolangItemDescriptorLayout();
+		$multiRecipe = new MultiRecipeLayout();
+		$networkInventoryAction = new NetworkInventoryActionLayout();
+		$networkItemStackDescriptor = new NetworkItemStackDescriptorLayout();
+		$networkPermissions = new NetworkPermissionsLayout();
+		$normalTransactionData = new NormalTransactionDataLayout();
+		$packetShapeData = new V1_26_20PacketShapeDataLayout();
+		$parameterKeyframeValue = new ParameterKeyframeValueLayout();
+		$passengerOfBlockData = new PassengerOfBlockDataLayout();
+		$personaPieceTintColor = new PersonaPieceTintColorLayout();
+		$personaSkinPiece = new PersonaSkinPieceLayout();
+		$placeIntoBundleStackRequestAction = new PlaceIntoBundleStackRequestActionLayout();
+		$placeStackRequestAction = new PlaceStackRequestActionLayout();
+		$playerAuthInputInventoryAction = new PlayerAuthInputInventoryActionLayout();
+		$playerAuthInputUseItemTransactionData = new V1_26_10PlayerAuthInputUseItemTransactionDataLayout();
+		$playerAuthInputVehicleInfo = new V1_20_70PlayerAuthInputVehicleInfoLayout();
+		$playerBlockAction = new PlayerBlockActionLayout();
+		$playerListEntry = new V1_21_80PlayerListEntryLayout();
+		$playerMovementSettings = new V1_21_90PlayerMovementSettingsLayout();
+		$playerPartyInfo = new PlayerPartyInfoLayout();
+		$potionContainerChangeRecipe = new PotionContainerChangeRecipeLayout();
+		$potionTypeRecipe = new PotionTypeRecipeLayout();
+		$presenceInfo = new PresenceInfoLayout();
+		$primitiveShapeArrowPayload = new PrimitiveShapeArrowPayloadLayout();
+		$primitiveShapeBoxPayload = new PrimitiveShapeBoxPayloadLayout();
+		$primitiveShapeCircleOrSpherePayload = new PrimitiveShapeCircleOrSpherePayloadLayout();
+		$primitiveShapeConePayload = new PrimitiveShapeConePayloadLayout();
+		$primitiveShapeCylinderPayload = new PrimitiveShapeCylinderPayloadLayout();
+		$primitiveShapeEllipsoidPayload = new PrimitiveShapeEllipsoidPayloadLayout();
+		$primitiveShapeLinePayload = new PrimitiveShapeLinePayloadLayout();
+		$primitiveShapePyramidPayload = new PrimitiveShapePyramidPayloadLayout();
+		$primitiveShapeTextPayload = new PrimitiveShapeTextPayloadLayout();
+		$propertySyncData = new PropertySyncDataLayout();
+		$recipeIngredient = new RecipeIngredientLayout();
+		$recipeUnlockingRequirement = new RecipeUnlockingRequirementLayout();
+		$releaseItemTransactionData = new ReleaseItemTransactionDataLayout();
+		$resourcePackInfoEntry = new V1_21_50ResourcePackInfoEntryLayout();
+		$resourcePackStackEntry = new ResourcePackStackEntryLayout();
+		$serializableVoxelCells = new SerializableVoxelCellsLayout();
+		$serializableVoxelShape = new SerializableVoxelShapeLayout();
+		$serverJoinInformation = new V1_26_10ServerJoinInformationLayout();
+		$serverTelemetryData = new ServerTelemetryDataLayout();
+		$shapedRecipe = new V1_21_0ShapedRecipeLayout();
+		$shapelessRecipe = new V1_21_0ShapelessRecipeLayout();
+		$shortMetadataProperty = new ShortMetadataPropertyLayout();
+		$skinAnimation = new SkinAnimationLayout();
+		$skinData = new SkinDataLayout();
+		$skinImage = new SkinImageLayout();
+		$smithingTransformRecipe = new SmithingTransformRecipeLayout();
+		$smithingTrimRecipe = new SmithingTrimRecipeLayout();
+		$spawnSettings = new SpawnSettingsLayout();
+		$stackRequestIngredient = new StackRequestIngredientLayout();
+		$startGameGameRule = new StartGameGameRuleLayout();
+		$storeEntryPointInfo = new StoreEntryPointInfoLayout();
+		$stringDataStoreUpdateValue = new StringDataStoreUpdateValueLayout();
+		$stringIdMetaItemDescriptor = new StringIdMetaItemDescriptorLayout();
+		$stringMetadataProperty = new StringMetadataPropertyLayout();
+		$structureEditorData = new V1_21_60StructureEditorDataLayout();
+		$structureSettings = new V1_26_10StructureSettingsLayout();
+		$subChunkPacketHeightMapInfo = new SubChunkPacketHeightMapInfoLayout();
+		$subChunkPositionOffset = new SubChunkPositionOffsetLayout();
+		$subChunkPositionVarInts = new SubChunkPositionVarIntsLayout();
+		$swapStackRequestAction = new SwapStackRequestActionLayout();
+		$syncWorldClockData = new SyncWorldClockDataLayout();
+		$syncWorldClockMarkerData = new SyncWorldClockMarkerDataLayout();
+		$syncWorldClockStateData = new SyncWorldClockStateDataLayout();
+		$syncWorldClocksAddTimeMarker = new SyncWorldClocksAddTimeMarkerLayout();
+		$syncWorldClocksInitializeRegistry = new SyncWorldClocksInitializeRegistryLayout();
+		$syncWorldClocksRemoveTimeMarker = new SyncWorldClocksRemoveTimeMarkerLayout();
+		$syncWorldClocksSyncState = new SyncWorldClocksSyncStateLayout();
+		$systemDiagnosticTimingInfo = new SystemDiagnosticTimingInfoLayout();
+		$tagItemDescriptor = new TagItemDescriptorLayout();
+		$takeFromBundleStackRequestAction = new TakeFromBundleStackRequestActionLayout();
+		$takeStackRequestAction = new TakeStackRequestActionLayout();
+		$trimMaterial = new TrimMaterialLayout();
+		$trimPattern = new TrimPatternLayout();
+		$updateAttribute = new V1_21_30UpdateAttributeLayout();
+		$updateSubChunkBlocksPacketEntry = new V1_26_10UpdateSubChunkBlocksPacketEntryLayout();
+		$useItemOnEntityTransactionData = new UseItemOnEntityTransactionDataLayout();
+		$useItemTransactionData = new V1_26_10UseItemTransactionDataLayout();
+		$vec3MetadataProperty = new Vec3MetadataPropertyLayout();
+		$worldPosition = new WorldPositionLayout();
+		$attributeLayerSettingsWeight = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, AttributeLayerSettingsWeightFloat::class, $attributeLayerSettingsWeightFloat),
+			new Variant(1, AttributeLayerSettingsWeightString::class, $attributeLayerSettingsWeightString),
+		]);
+		$attributeLayerSyncPayload = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, AttributeUpdateLayers::class, $attributeUpdateLayers),
+			new Variant(1, AttributeUpdateLayerSettings::class, $attributeUpdateLayerSettings),
+			new Variant(2, AttributesUpdateEnvironment::class, $attributesUpdateEnvironment),
+			new Variant(3, AttributesRemoveEnvironment::class, $attributesRemoveEnvironment),
+		]);
+		$attributeValue = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, AttributeValueBool::class, $attributeValueBool),
+			new Variant(1, AttributeValueFloat::class, $attributeValueFloat),
+			new Variant(2, AttributeValueColor::class, $attributeValueColor),
+		]);
+		$attributeValueColorValue = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, AttributeValueColorString::class, $attributeValueColorString),
+			new Variant(1, AttributeValueColorArray::class, $attributeValueColorArray),
+		]);
+		$dataStoreOperation = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, DataStoreUpdate::class, $dataStoreUpdate),
+			new Variant(1, DataStoreChange::class, $dataStoreChange),
+			new Variant(2, DataStoreRemoval::class, $dataStoreRemoval),
+		]);
+		$dataStoreUpdateValue = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, DoubleDataStoreUpdateValue::class, $doubleDataStoreUpdateValue),
+			new Variant(1, BoolDataStoreUpdateValue::class, $boolDataStoreUpdateValue),
+			new Variant(2, StringDataStoreUpdateValue::class, $stringDataStoreUpdateValue),
+		]);
+		$dynamicValue = new VariantLayout(DynamicValueLayout::describeId(...), [
+			new Variant(1, DynamicValueBool::class, $dynamicValueBool),
+			new Variant(2, DynamicValueLong::class, $dynamicValueLong),
+			new Variant(3, DynamicValueDouble::class, $dynamicValueDouble),
+			new Variant(4, DynamicValueString::class, $dynamicValueString),
+			new Variant(5, DynamicValueList::class, $dynamicValueList),
+			new Variant(6, DynamicValueMap::class, $dynamicValueMap),
+		], 0);
+		$itemStackRequestAction = new VariantLayout(ItemStackRequestActionLayout::describeId(...), [
+			new Variant(0, TakeStackRequestAction::class, $takeStackRequestAction),
+			new Variant(1, PlaceStackRequestAction::class, $placeStackRequestAction),
+			new Variant(2, SwapStackRequestAction::class, $swapStackRequestAction),
+			new Variant(3, DropStackRequestAction::class, $dropStackRequestAction),
+			new Variant(4, DestroyStackRequestAction::class, $destroyStackRequestAction),
+			new Variant(5, CraftingConsumeInputStackRequestAction::class, $craftingConsumeInputStackRequestAction),
+			new Variant(6, CraftingCreateSpecificResultStackRequestAction::class, $craftingCreateSpecificResultStackRequestAction),
+			new Variant(1007, PlaceIntoBundleStackRequestAction::class, $placeIntoBundleStackRequestAction),
+			new Variant(1008, TakeFromBundleStackRequestAction::class, $takeFromBundleStackRequestAction),
+			new Variant(7, LabTableCombineStackRequestAction::class, $labTableCombineStackRequestAction),
+			new Variant(8, BeaconPaymentStackRequestAction::class, $beaconPaymentStackRequestAction),
+			new Variant(9, MineBlockStackRequestAction::class, $mineBlockStackRequestAction),
+			new Variant(10, CraftRecipeStackRequestAction::class, $craftRecipeStackRequestAction),
+			new Variant(11, CraftRecipeAutoStackRequestAction::class, $craftRecipeAutoStackRequestAction),
+			new Variant(12, CreativeCreateStackRequestAction::class, $creativeCreateStackRequestAction),
+			new Variant(13, CraftRecipeOptionalStackRequestAction::class, $craftRecipeOptionalStackRequestAction),
+			new Variant(14, GrindstoneStackRequestAction::class, $grindstoneStackRequestAction),
+			new Variant(15, LoomStackRequestAction::class, $loomStackRequestAction),
+			new Variant(17, DeprecatedCraftingNonImplementedStackRequestAction::class, $deprecatedCraftingNonImplementedStackRequestAction),
+			new Variant(18, DeprecatedCraftingResultsStackRequestAction::class, $deprecatedCraftingResultsStackRequestAction),
+		]);
+		$metadataProperty = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, ByteMetadataProperty::class, $byteMetadataProperty),
+			new Variant(1, ShortMetadataProperty::class, $shortMetadataProperty),
+			new Variant(2, IntMetadataProperty::class, $intMetadataProperty),
+			new Variant(3, FloatMetadataProperty::class, $floatMetadataProperty),
+			new Variant(4, StringMetadataProperty::class, $stringMetadataProperty),
+			new Variant(5, CompoundTagMetadataProperty::class, $compoundTagMetadataProperty),
+			new Variant(6, BlockPosMetadataProperty::class, $blockPosMetadataProperty),
+			new Variant(7, LongMetadataProperty::class, $longMetadataProperty),
+			new Variant(8, Vec3MetadataProperty::class, $vec3MetadataProperty),
+		]);
+		$primitiveShapePayload = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(1, PrimitiveShapeArrowPayload::class, $primitiveShapeArrowPayload),
+			new Variant(2, PrimitiveShapeTextPayload::class, $primitiveShapeTextPayload),
+			new Variant(3, PrimitiveShapeBoxPayload::class, $primitiveShapeBoxPayload),
+			new Variant(4, PrimitiveShapeLinePayload::class, $primitiveShapeLinePayload),
+			new Variant(5, PrimitiveShapeCircleOrSpherePayload::class, $primitiveShapeCircleOrSpherePayload),
+			new Variant(6, PrimitiveShapeCylinderPayload::class, $primitiveShapeCylinderPayload),
+			new Variant(7, PrimitiveShapePyramidPayload::class, $primitiveShapePyramidPayload),
+			new Variant(8, PrimitiveShapeEllipsoidPayload::class, $primitiveShapeEllipsoidPayload),
+			new Variant(9, PrimitiveShapeConePayload::class, $primitiveShapeConePayload),
+		], 0);
+		$syncWorldClocksPayload = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, SyncWorldClocksSyncState::class, $syncWorldClocksSyncState),
+			new Variant(1, SyncWorldClocksInitializeRegistry::class, $syncWorldClocksInitializeRegistry),
+			new Variant(2, SyncWorldClocksAddTimeMarker::class, $syncWorldClocksAddTimeMarker),
+			new Variant(3, SyncWorldClocksRemoveTimeMarker::class, $syncWorldClocksRemoveTimeMarker),
+		]);
+		$transactionData = new VariantLayout(UnsignedVarIntVariantId::describe(...), [
+			new Variant(0, NormalTransactionData::class, $normalTransactionData),
+			new Variant(1, MismatchTransactionData::class, $mismatchTransactionData),
+			new Variant(2, UseItemTransactionData::class, $useItemTransactionData),
+			new Variant(3, UseItemOnEntityTransactionData::class, $useItemOnEntityTransactionData),
+			new Variant(4, ReleaseItemTransactionData::class, $releaseItemTransactionData),
+		]);
+
+		return new Protocol('1.26.20', 975, '1.26.20', [
+			new LoginLayout(0x01, LoginPacket::class),
+			new PlayStatusLayout(0x02, PlayStatusPacket::class),
+			new ServerToClientHandshakeLayout(0x03, ServerToClientHandshakePacket::class),
+			new ClientToServerHandshakeLayout(0x04, ClientToServerHandshakePacket::class),
+			new V1_26_20DisconnectLayout(0x05, DisconnectPacket::class),
+			new V1_21_90ResourcePacksInfoLayout(0x06, ResourcePacksInfoPacket::class),
+			new V1_21_130ResourcePackStackLayout(0x07, ResourcePackStackPacket::class),
+			new ResourcePackClientResponseLayout(0x08, ResourcePackClientResponsePacket::class),
+			new V1_26_0TextLayout(0x09, TextPacket::class),
+			new SetTimeLayout(0x0a, SetTimePacket::class),
+			new V1_26_0StartGameLayout(0x0b, StartGamePacket::class),
+			new AddPlayerLayout(0x0c, AddPlayerPacket::class),
+			new AddActorLayout(0x0d, AddActorPacket::class),
+			new RemoveActorLayout(0x0e, RemoveActorPacket::class),
+			new AddItemActorLayout(0x0f, AddItemActorPacket::class),
+			new ServerPlayerPostMovePositionLayout(0x10, ServerPlayerPostMovePositionPacket::class),
+			new TakeItemActorLayout(0x11, TakeItemActorPacket::class),
+			new MoveActorAbsoluteLayout(0x12, MoveActorAbsolutePacket::class),
+			new MovePlayerLayout(0x13, MovePlayerPacket::class),
+			new PassengerJumpLayout(0x14, PassengerJumpPacket::class),
+			new V1_26_10UpdateBlockLayout(0x15, UpdateBlockPacket::class),
+			new AddPaintingLayout(0x16, AddPaintingPacket::class),
+			new TickSyncLayout(0x17, TickSyncPacket::class),
+			new LevelSoundEventV1Layout(0x18, LevelSoundEventPacketV1::class),
+			new V1_20_60LevelEventLayout(0x19, LevelEventPacket::class),
+			new V1_26_10BlockEventLayout(0x1a, BlockEventPacket::class),
+			new V1_26_20ActorEventLayout(0x1b, ActorEventPacket::class),
+			new V1_21_130MobEffectLayout(0x1c, MobEffectPacket::class),
+			new UpdateAttributesLayout(0x1d, UpdateAttributesPacket::class),
+			new InventoryTransactionLayout(0x1e, InventoryTransactionPacket::class),
+			new V1_26_20MobEquipmentLayout(0x1f, MobEquipmentPacket::class),
+			new V1_21_20MobArmorEquipmentLayout(0x20, MobArmorEquipmentPacket::class),
+			new V1_21_130InteractLayout(0x21, InteractPacket::class),
+			new BlockPickRequestLayout(0x22, BlockPickRequestPacket::class),
+			new ActorPickRequestLayout(0x23, ActorPickRequestPacket::class),
+			new V1_26_10PlayerActionLayout(0x24, PlayerActionPacket::class),
+			new HurtArmorLayout(0x26, HurtArmorPacket::class),
+			new SetActorDataLayout(0x27, SetActorDataPacket::class),
+			new V1_20_70SetActorMotionLayout(0x28, SetActorMotionPacket::class),
+			new SetActorLinkLayout(0x29, SetActorLinkPacket::class),
+			new SetHealthLayout(0x2a, SetHealthPacket::class),
+			new V1_26_10SetSpawnPositionLayout(0x2b, SetSpawnPositionPacket::class),
+			new V1_21_130AnimateLayout(0x2c, AnimatePacket::class),
+			new RespawnLayout(0x2d, RespawnPacket::class),
+			new V1_26_10ContainerOpenLayout(0x2e, ContainerOpenPacket::class),
+			new V1_21_0ContainerCloseLayout(0x2f, ContainerClosePacket::class),
+			new PlayerHotbarLayout(0x30, PlayerHotbarPacket::class),
+			new V1_21_40InventoryContentLayout(0x31, InventoryContentPacket::class),
+			new V1_26_20InventorySlotLayout(0x32, InventorySlotPacket::class),
+			new ContainerSetDataLayout(0x33, ContainerSetDataPacket::class),
+			new V1_26_20CraftingDataLayout(0x34, CraftingDataPacket::class),
+			new CraftingEventLayout(0x35, CraftingEventPacket::class),
+			new GuiDataPickItemLayout(0x36, GuiDataPickItemPacket::class),
+			new V1_26_10BlockActorDataLayout(0x38, BlockActorDataPacket::class),
+			new PlayerInputLayout(0x39, PlayerInputPacket::class),
+			new V1_20_60LevelChunkLayout(0x3a, LevelChunkPacket::class),
+			new SetCommandsEnabledLayout(0x3b, SetCommandsEnabledPacket::class),
+			new SetDifficultyLayout(0x3c, SetDifficultyPacket::class),
+			new V1_21_20ChangeDimensionLayout(0x3d, ChangeDimensionPacket::class),
+			new SetPlayerGameTypeLayout(0x3e, SetPlayerGameTypePacket::class),
+			new PlayerListLayout(0x3f, PlayerListPacket::class),
+			new SimpleEventLayout(0x40, SimpleEventPacket::class),
+			new LegacyTelemetryEventLayout(0x41, LegacyTelemetryEventPacket::class),
+			new SpawnExperienceOrbLayout(0x42, SpawnExperienceOrbPacket::class),
+			new ClientboundMapItemDataLayout(0x43, ClientboundMapItemDataPacket::class),
+			new MapInfoRequestLayout(0x44, MapInfoRequestPacket::class),
+			new RequestChunkRadiusLayout(0x45, RequestChunkRadiusPacket::class),
+			new ChunkRadiusUpdatedLayout(0x46, ChunkRadiusUpdatedPacket::class),
+			new GameRulesChangedLayout(0x48, GameRulesChangedPacket::class),
+			new CameraLayout(0x49, CameraPacket::class),
+			new V1_21_60BossEventLayout(0x4a, BossEventPacket::class),
+			new ShowCreditsLayout(0x4b, ShowCreditsPacket::class),
+			new V1_21_130AvailableCommandsLayout(0x4c, AvailableCommandsPacket::class),
+			new V1_21_130CommandRequestLayout(0x4d, CommandRequestPacket::class),
+			new V1_26_10CommandBlockUpdateLayout(0x4e, CommandBlockUpdatePacket::class),
+			new V1_21_130CommandOutputLayout(0x4f, CommandOutputPacket::class),
+			new UpdateTradeLayout(0x50, UpdateTradePacket::class),
+			new UpdateEquipLayout(0x51, UpdateEquipPacket::class),
+			new ResourcePackDataInfoLayout(0x52, ResourcePackDataInfoPacket::class),
+			new ResourcePackChunkDataLayout(0x53, ResourcePackChunkDataPacket::class),
+			new ResourcePackChunkRequestLayout(0x54, ResourcePackChunkRequestPacket::class),
+			new V1_21_30TransferLayout(0x55, TransferPacket::class),
+			new V1_26_20PlaySoundLayout(0x56, PlaySoundPacket::class),
+			new V1_21_20StopSoundLayout(0x57, StopSoundPacket::class),
+			new V1_21_20SetTitleLayout(0x58, SetTitlePacket::class),
+			new AddBehaviorTreeLayout(0x59, AddBehaviorTreePacket::class),
+			new V1_26_10StructureBlockUpdateLayout(0x5a, StructureBlockUpdatePacket::class),
+			new V1_21_120ShowStoreOfferLayout(0x5b, ShowStoreOfferPacket::class),
+			new PurchaseReceiptLayout(0x5c, PurchaseReceiptPacket::class),
+			new PlayerSkinLayout(0x5d, PlayerSkinPacket::class),
+			new SubClientLoginLayout(0x5e, SubClientLoginPacket::class),
+			new AutomationClientConnectLayout(0x5f, AutomationClientConnectPacket::class),
+			new SetLastHurtByLayout(0x60, SetLastHurtByPacket::class),
+			new V1_26_0BookEditLayout(0x61, BookEditPacket::class),
+			new NpcRequestLayout(0x62, NpcRequestPacket::class),
+			new PhotoTransferLayout(0x63, PhotoTransferPacket::class),
+			new ModalFormRequestLayout(0x64, ModalFormRequestPacket::class),
+			new ModalFormResponseLayout(0x65, ModalFormResponsePacket::class),
+			new ServerSettingsRequestLayout(0x66, ServerSettingsRequestPacket::class),
+			new ServerSettingsResponseLayout(0x67, ServerSettingsResponsePacket::class),
+			new ShowProfileLayout(0x68, ShowProfilePacket::class),
+			new SetDefaultGameTypeLayout(0x69, SetDefaultGameTypePacket::class),
+			new RemoveObjectiveLayout(0x6a, RemoveObjectivePacket::class),
+			new SetDisplayObjectiveLayout(0x6b, SetDisplayObjectivePacket::class),
+			new SetScoreLayout(0x6c, SetScorePacket::class),
+			new LabTableLayout(0x6d, LabTablePacket::class),
+			new V1_26_10UpdateBlockSyncedLayout(0x6e, UpdateBlockSyncedPacket::class),
+			new MoveActorDeltaLayout(0x6f, MoveActorDeltaPacket::class),
+			new SetScoreboardIdentityLayout(0x70, SetScoreboardIdentityPacket::class),
+			new SetLocalPlayerAsInitializedLayout(0x71, SetLocalPlayerAsInitializedPacket::class),
+			new UpdateSoftEnumLayout(0x72, UpdateSoftEnumPacket::class),
+			new NetworkStackLatencyLayout(0x73, NetworkStackLatencyPacket::class),
+			new SpawnParticleEffectLayout(0x76, SpawnParticleEffectPacket::class),
+			new AvailableActorIdentifiersLayout(0x77, AvailableActorIdentifiersPacket::class),
+			new LevelSoundEventV2Layout(0x78, LevelSoundEventPacketV2::class),
+			new NetworkChunkPublisherUpdateLayout(0x79, NetworkChunkPublisherUpdatePacket::class),
+			new V1_21_80BiomeDefinitionListLayout(0x7a, BiomeDefinitionListPacket::class),
+			new V1_26_20LevelSoundEventLayout(0x7b, LevelSoundEventPacket::class),
+			new LevelEventGenericLayout(0x7c, LevelEventGenericPacket::class),
+			new V1_26_10LecternUpdateLayout(0x7d, LecternUpdatePacket::class),
+			new ClientCacheStatusLayout(0x81, ClientCacheStatusPacket::class),
+			new OnScreenTextureAnimationLayout(0x82, OnScreenTextureAnimationPacket::class),
+			new MapCreateLockedCopyLayout(0x83, MapCreateLockedCopyPacket::class),
+			new V1_26_10StructureTemplateDataRequestLayout(0x84, StructureTemplateDataRequestPacket::class),
+			new StructureTemplateDataResponseLayout(0x85, StructureTemplateDataResponsePacket::class),
+			new ClientCacheBlobStatusLayout(0x87, ClientCacheBlobStatusPacket::class),
+			new ClientCacheMissResponseLayout(0x88, ClientCacheMissResponsePacket::class),
+			new EducationSettingsLayout(0x89, EducationSettingsPacket::class),
+			new V1_21_30EmoteLayout(0x8a, EmotePacket::class),
+			new MultiplayerSettingsLayout(0x8b, MultiplayerSettingsPacket::class),
+			new SettingsCommandLayout(0x8c, SettingsCommandPacket::class),
+			new V1_26_10AnvilDamageLayout(0x8d, AnvilDamagePacket::class),
+			new CompletedUsingItemLayout(0x8e, CompletedUsingItemPacket::class),
+			new NetworkSettingsLayout(0x8f, NetworkSettingsPacket::class),
+			new V1_21_50PlayerAuthInputLayout(0x90, PlayerAuthInputPacket::class),
+			new V1_21_60CreativeContentLayout(0x91, CreativeContentPacket::class),
+			new PlayerEnchantOptionsLayout(0x92, PlayerEnchantOptionsPacket::class),
+			new V1_20_0ItemStackRequestLayout(0x93, ItemStackRequestPacket::class),
+			new V1_20_0ItemStackResponseLayout(0x94, ItemStackResponsePacket::class),
+			new V1_21_111PlayerArmorDamageLayout(0x95, PlayerArmorDamagePacket::class),
+			new CodeBuilderLayout(0x96, CodeBuilderPacket::class),
+			new V1_21_40UpdatePlayerGameTypeLayout(0x97, UpdatePlayerGameTypePacket::class),
+			new EmoteListLayout(0x98, EmoteListPacket::class),
+			new PositionTrackingDBServerBroadcastLayout(0x99, PositionTrackingDBServerBroadcastPacket::class),
+			new PositionTrackingDBClientRequestLayout(0x9a, PositionTrackingDBClientRequestPacket::class),
+			new DebugInfoLayout(0x9b, DebugInfoPacket::class),
+			new PacketViolationWarningLayout(0x9c, PacketViolationWarningPacket::class),
+			new MotionPredictionHintsLayout(0x9d, MotionPredictionHintsPacket::class),
+			new AnimateEntityLayout(0x9e, AnimateEntityPacket::class),
+			new CameraShakeLayout(0x9f, CameraShakePacket::class),
+			new PlayerFogLayout(0xa0, PlayerFogPacket::class),
+			new V1_21_100CorrectPlayerMovePredictionLayout(0xa1, CorrectPlayerMovePredictionPacket::class),
+			new ItemRegistryLayout(0xa2, ItemRegistryPacket::class),
+			new V1_21_130ClientboundDebugRendererLayout(0xa4, ClientboundDebugRendererPacket::class),
+			new SyncActorPropertyLayout(0xa5, SyncActorPropertyPacket::class),
+			new V1_26_10AddVolumeEntityLayout(0xa6, AddVolumeEntityPacket::class),
+			new RemoveVolumeEntityLayout(0xa7, RemoveVolumeEntityPacket::class),
+			new SimulationTypeLayout(0xa8, SimulationTypePacket::class),
+			new NpcDialogueLayout(0xa9, NpcDialoguePacket::class),
+			new EduUriResourceLayout(0xaa, EduUriResourcePacket::class),
+			new CreatePhotoLayout(0xab, CreatePhotoPacket::class),
+			new V1_26_10UpdateSubChunkBlocksLayout(0xac, UpdateSubChunkBlocksPacket::class),
+			new V1_21_90SubChunkLayout(0xae, SubChunkPacket::class),
+			new SubChunkRequestLayout(0xaf, SubChunkRequestPacket::class),
+			new PlayerStartItemCooldownLayout(0xb0, PlayerStartItemCooldownPacket::class),
+			new ScriptMessageLayout(0xb1, ScriptMessagePacket::class),
+			new V1_21_0CodeBuilderSourceLayout(0xb2, CodeBuilderSourcePacket::class),
+			new TickingAreasLoadStatusLayout(0xb3, TickingAreasLoadStatusPacket::class),
+			new DimensionDataLayout(0xb4, DimensionDataPacket::class),
+			new AgentActionEventLayout(0xb5, AgentActionEventPacket::class),
+			new ChangeMobPropertyLayout(0xb6, ChangeMobPropertyPacket::class),
+			new LessonProgressLayout(0xb7, LessonProgressPacket::class),
+			new RequestAbilityLayout(0xb8, RequestAbilityPacket::class),
+			new RequestPermissionsLayout(0xb9, RequestPermissionsPacket::class),
+			new ToastRequestLayout(0xba, ToastRequestPacket::class),
+			new UpdateAbilitiesLayout(0xbb, UpdateAbilitiesPacket::class),
+			new UpdateAdventureSettingsLayout(0xbc, UpdateAdventureSettingsPacket::class),
+			new DeathInfoLayout(0xbd, DeathInfoPacket::class),
+			new V1_21_20EditorNetworkLayout(0xbe, EditorNetworkPacket::class),
+			new FeatureRegistryLayout(0xbf, FeatureRegistryPacket::class),
+			new ServerStatsLayout(0xc0, ServerStatsPacket::class),
+			new RequestNetworkSettingsLayout(0xc1, RequestNetworkSettingsPacket::class),
+			new GameTestRequestLayout(0xc2, GameTestRequestPacket::class),
+			new GameTestResultsLayout(0xc3, GameTestResultsPacket::class),
+			new V1_26_10UpdateClientInputLocksLayout(0xc4, UpdateClientInputLocksPacket::class),
+			new V1_20_30CameraPresetsLayout(0xc6, CameraPresetsPacket::class),
+			new UnlockedRecipesLayout(0xc7, UnlockedRecipesPacket::class),
+			new V1_21_120CameraInstructionLayout(0x12c, CameraInstructionPacket::class),
+			new CompressedBiomeDefinitionListLayout(0x12d, CompressedBiomeDefinitionListPacket::class),
+			new TrimDataLayout(0x12e, TrimDataPacket::class),
+			new V1_26_10OpenSignLayout(0x12f, OpenSignPacket::class),
+			new AgentAnimationLayout(0x130, AgentAnimationPacket::class),
+			new RefreshEntitlementsLayout(0x131, RefreshEntitlementsPacket::class),
+			new PlayerToggleCrafterSlotRequestLayout(0x132, PlayerToggleCrafterSlotRequestPacket::class),
+			new SetPlayerInventoryOptionsLayout(0x133, SetPlayerInventoryOptionsPacket::class),
+			new V1_21_70SetHudLayout(0x134, SetHudPacket::class),
+			new AwardAchievementLayout(0x135, AwardAchievementPacket::class),
+			new ClientboundCloseFormLayout(0x136, ClientboundCloseFormPacket::class),
+			new ServerboundLoadingScreenLayout(0x138, ServerboundLoadingScreenPacket::class),
+			new JigsawStructureDataLayout(0x139, JigsawStructureDataPacket::class),
+			new CurrentStructureFeatureLayout(0x13a, CurrentStructureFeaturePacket::class),
+			new V1_26_20ServerboundDiagnosticsLayout(0x13b, ServerboundDiagnosticsPacket::class),
+			new V1_21_100CameraAimAssistLayout(0x13c, CameraAimAssistPacket::class),
+			new ContainerRegistryCleanupLayout(0x13d, ContainerRegistryCleanupPacket::class),
+			new MovementEffectLayout(0x13e, MovementEffectPacket::class),
+			new SetMovementAuthorityLayout(0x13f, SetMovementAuthorityPacket::class),
+			new V1_21_80CameraAimAssistPresetsLayout(0x140, CameraAimAssistPresetsPacket::class),
+			new ClientCameraAimAssistLayout(0x141, ClientCameraAimAssistPacket::class),
+			new V1_26_20ClientMovementPredictionSyncLayout(0x142, ClientMovementPredictionSyncPacket::class),
+			new V1_26_20UpdateClientOptionsLayout(0x143, UpdateClientOptionsPacket::class),
+			new PlayerVideoCaptureLayout(0x144, PlayerVideoCapturePacket::class),
+			new PlayerUpdateEntityOverridesLayout(0x145, PlayerUpdateEntityOverridesPacket::class),
+			new PlayerLocationLayout(0x146, PlayerLocationPacket::class),
+			new ClientboundControlSchemeSetLayout(0x147, ClientboundControlSchemeSetPacket::class),
+			new PrimitiveShapesLayout(0x148, PrimitiveShapesPacket::class),
+			new ServerboundPackSettingChangeLayout(0x149, ServerboundPackSettingChangePacket::class),
+			new ClientboundDataStoreLayout(0x14a, ClientboundDataStorePacket::class),
+			new V1_26_0GraphicsOverrideParameterLayout(0x14b, GraphicsOverrideParameterPacket::class),
+			new ServerboundDataStoreLayout(0x14c, ServerboundDataStorePacket::class),
+			new V1_26_10ClientboundDataDrivenUIShowScreenLayout(0x14d, ClientboundDataDrivenUIShowScreenPacket::class),
+			new ClientboundDataDrivenUICloseScreenLayout(0x14e, ClientboundDataDrivenUICloseScreenPacket::class),
+			new ClientboundDataDrivenUIReloadLayout(0x14f, ClientboundDataDrivenUIReloadPacket::class),
+			new ClientboundTextureShiftLayout(0x150, ClientboundTextureShiftPacket::class),
+			new V1_26_10VoxelShapesLayout(0x151, VoxelShapesPacket::class),
+			new CameraSplineLayout(0x152, CameraSplinePacket::class),
+			new CameraAimAssistActorPriorityLayout(0x153, CameraAimAssistActorPriorityPacket::class),
+			new ResourcePacksReadyForValidationLayout(0x154, ResourcePacksReadyForValidationPacket::class),
+			new LocatorBarLayout(0x155, LocatorBarPacket::class),
+			new V1_26_20PartyChangedLayout(0x156, PartyChangedPacket::class),
+			new ServerboundDataDrivenScreenClosedLayout(0x157, ServerboundDataDrivenScreenClosedPacket::class),
+			new SyncWorldClocksLayout(0x158, SyncWorldClocksPacket::class),
+			new ClientboundAttributeLayerSyncLayout(0x159, ClientboundAttributeLayerSyncPacket::class),
+			new ServerStoreInfoLayout(0x15a, ServerStoreInfoPacket::class),
+			new ServerPresenceInfoLayout(0x15b, ServerPresenceInfoPacket::class),
+		], new CommonLayouts(
+			abilitiesData: $abilitiesData,
+			abilitiesLayer: $abilitiesLayer,
+			armorSlotAndDamagePair: $armorSlotAndDamagePair,
+			attribute: $attribute,
+			attributeEnvironment: $attributeEnvironment,
+			attributeLayer: $attributeLayer,
+			attributeLayerSettings: $attributeLayerSettings,
+			attributeLayerSettingsWeight: $attributeLayerSettingsWeight,
+			attributeLayerSettingsWeightFloat: $attributeLayerSettingsWeightFloat,
+			attributeLayerSettingsWeightString: $attributeLayerSettingsWeightString,
+			attributeLayerSyncPayload: $attributeLayerSyncPayload,
+			attributeModifier: $attributeModifier,
+			attributeUpdateLayerSettings: $attributeUpdateLayerSettings,
+			attributeUpdateLayers: $attributeUpdateLayers,
+			attributeValue: $attributeValue,
+			attributeValueBool: $attributeValueBool,
+			attributeValueColor: $attributeValueColor,
+			attributeValueColorArray: $attributeValueColorArray,
+			attributeValueColorString: $attributeValueColorString,
+			attributeValueColorValue: $attributeValueColorValue,
+			attributeValueFloat: $attributeValueFloat,
+			attributesRemoveEnvironment: $attributesRemoveEnvironment,
+			attributesUpdateEnvironment: $attributesUpdateEnvironment,
+			audioContentRegistrationEntry: $audioContentRegistrationEntry,
+			beaconPaymentStackRequestAction: $beaconPaymentStackRequestAction,
+			behaviorPackInfoEntry: $behaviorPackInfoEntry,
+			biomeCappedSurfaceData: $biomeCappedSurfaceData,
+			biomeClimateData: $biomeClimateData,
+			biomeConditionalTransformationData: $biomeConditionalTransformationData,
+			biomeConsolidatedFeatureData: $biomeConsolidatedFeatureData,
+			biomeConsolidatedFeaturesData: $biomeConsolidatedFeaturesData,
+			biomeCoordinateData: $biomeCoordinateData,
+			biomeDefinitionChunkGenData: $biomeDefinitionChunkGenData,
+			biomeDefinitionData: $biomeDefinitionData,
+			biomeElementData: $biomeElementData,
+			biomeLegacyWorldGenRulesData: $biomeLegacyWorldGenRulesData,
+			biomeMesaSurfaceData: $biomeMesaSurfaceData,
+			biomeMountainParamsData: $biomeMountainParamsData,
+			biomeMultinoiseGenRulesData: $biomeMultinoiseGenRulesData,
+			biomeNoiseBlockSpecifier: $biomeNoiseBlockSpecifier,
+			biomeNoiseGradientSurfaceData: $biomeNoiseGradientSurfaceData,
+			biomeOverworldGenRulesData: $biomeOverworldGenRulesData,
+			biomeReplacementData: $biomeReplacementData,
+			biomeScatterParamData: $biomeScatterParamData,
+			biomeSurfaceBuilderData: $biomeSurfaceBuilderData,
+			biomeSurfaceMaterialAdjustmentData: $biomeSurfaceMaterialAdjustmentData,
+			biomeSurfaceMaterialData: $biomeSurfaceMaterialData,
+			biomeWeightedData: $biomeWeightedData,
+			biomeWeightedTemperatureData: $biomeWeightedTemperatureData,
+			blockPaletteEntry: $blockPaletteEntry,
+			blockPosMetadataProperty: $blockPosMetadataProperty,
+			blockPositionIntLE: $blockPositionIntLE,
+			boolDataStoreUpdateValue: $boolDataStoreUpdateValue,
+			byteMetadataProperty: $byteMetadataProperty,
+			cameraAimAssistActorPriorityData: $cameraAimAssistActorPriorityData,
+			cameraAimAssistCategory: $cameraAimAssistCategory,
+			cameraAimAssistCategoryPriorities: $cameraAimAssistCategoryPriorities,
+			cameraAimAssistCategoryPriority: $cameraAimAssistCategoryPriority,
+			cameraAimAssistPreset: $cameraAimAssistPreset,
+			cameraAimAssistPresetExclusionDefinition: $cameraAimAssistPresetExclusionDefinition,
+			cameraAimAssistPresetItemSettings: $cameraAimAssistPresetItemSettings,
+			cameraFadeInstruction: $cameraFadeInstruction,
+			cameraFadeInstructionColor: $cameraFadeInstructionColor,
+			cameraFadeInstructionTime: $cameraFadeInstructionTime,
+			cameraFovInstruction: $cameraFovInstruction,
+			cameraPreset: $cameraPreset,
+			cameraPresetAimAssist: $cameraPresetAimAssist,
+			cameraProgressOption: $cameraProgressOption,
+			cameraRotationOption: $cameraRotationOption,
+			cameraSetInstruction: $cameraSetInstruction,
+			cameraSetInstructionEase: $cameraSetInstructionEase,
+			cameraSetInstructionRotation: $cameraSetInstructionRotation,
+			cameraSplineDefinition: $cameraSplineDefinition,
+			cameraSplineInstruction: $cameraSplineInstruction,
+			cameraTargetInstruction: $cameraTargetInstruction,
+			chainedSubCommandRawData: $chainedSubCommandRawData,
+			chainedSubCommandValueRawData: $chainedSubCommandValueRawData,
+			chunkCacheBlob: $chunkCacheBlob,
+			chunkPosition: $chunkPosition,
+			clientStoreEntrypointConfig: $clientStoreEntrypointConfig,
+			commandEnumConstraintRawData: $commandEnumConstraintRawData,
+			commandOriginData: $commandOriginData,
+			commandOutputMessage: $commandOutputMessage,
+			commandOverloadRawData: $commandOverloadRawData,
+			commandParameterRawData: $commandParameterRawData,
+			commandRawData: $commandRawData,
+			commandSoftEnum: $commandSoftEnum,
+			complexAliasItemDescriptor: $complexAliasItemDescriptor,
+			compoundTagMetadataProperty: $compoundTagMetadataProperty,
+			craftRecipeAutoStackRequestAction: $craftRecipeAutoStackRequestAction,
+			craftRecipeOptionalStackRequestAction: $craftRecipeOptionalStackRequestAction,
+			craftRecipeStackRequestAction: $craftRecipeStackRequestAction,
+			craftingConsumeInputStackRequestAction: $craftingConsumeInputStackRequestAction,
+			craftingCreateSpecificResultStackRequestAction: $craftingCreateSpecificResultStackRequestAction,
+			creativeCreateStackRequestAction: $creativeCreateStackRequestAction,
+			creativeGroupEntry: $creativeGroupEntry,
+			creativeItemEntry: $creativeItemEntry,
+			dataStoreChange: $dataStoreChange,
+			dataStoreOperation: $dataStoreOperation,
+			dataStoreRemoval: $dataStoreRemoval,
+			dataStoreUpdate: $dataStoreUpdate,
+			dataStoreUpdateValue: $dataStoreUpdateValue,
+			debugMarkerData: $debugMarkerData,
+			deprecatedCraftingNonImplementedStackRequestAction: $deprecatedCraftingNonImplementedStackRequestAction,
+			deprecatedCraftingResultsStackRequestAction: $deprecatedCraftingResultsStackRequestAction,
+			destroyStackRequestAction: $destroyStackRequestAction,
+			dimensionDefinition: $dimensionDefinition,
+			doubleDataStoreUpdateValue: $doubleDataStoreUpdateValue,
+			dropStackRequestAction: $dropStackRequestAction,
+			dynamicIdContainerName: $dynamicIdContainerName,
+			dynamicValue: $dynamicValue,
+			dynamicValueBool: $dynamicValueBool,
+			dynamicValueDouble: $dynamicValueDouble,
+			dynamicValueList: $dynamicValueList,
+			dynamicValueLong: $dynamicValueLong,
+			dynamicValueMap: $dynamicValueMap,
+			dynamicValueString: $dynamicValueString,
+			educationSettingsAgentCapabilities: $educationSettingsAgentCapabilities,
+			educationSettingsExternalLinkSettings: $educationSettingsExternalLinkSettings,
+			educationUriResource: $educationUriResource,
+			enchant: $enchant,
+			enchantOption: $enchantOption,
+			entityDiagnosticTimingInfo: $entityDiagnosticTimingInfo,
+			entityLink: $entityLink,
+			experiments: $experiments,
+			featureRegistryPacketEntry: $featureRegistryPacketEntry,
+			floatMetadataProperty: $floatMetadataProperty,
+			fullContainerName: $fullContainerName,
+			furnaceOptions: $furnaceOptions,
+			furnaceRecipe: $furnaceRecipe,
+			furnaceRecipeWithData: $furnaceRecipeWithData,
+			gameRule: $gameRule,
+			gatheringJoinInfo: $gatheringJoinInfo,
+			grindstoneStackRequestAction: $grindstoneStackRequestAction,
+			intIdMetaItemDescriptor: $intIdMetaItemDescriptor,
+			intMetadataProperty: $intMetadataProperty,
+			inventoryTransactionChangedSlotsHack: $inventoryTransactionChangedSlotsHack,
+			itemInteractionData: $itemInteractionData,
+			itemStackRequest: $itemStackRequest,
+			itemStackRequestAction: $itemStackRequestAction,
+			itemStackRequestSlotInfo: $itemStackRequestSlotInfo,
+			itemStackResponse: $itemStackResponse,
+			itemStackResponseContainerInfo: $itemStackResponseContainerInfo,
+			itemStackResponseSlotInfo: $itemStackResponseSlotInfo,
+			itemStackWithoutStackId: $itemStackWithoutStackId,
+			itemStackWrapper: $itemStackWrapper,
+			itemTypeEntry: $itemTypeEntry,
+			labTableCombineStackRequestAction: $labTableCombineStackRequestAction,
+			legacyColorString: $legacyColorString,
+			legacySkinColorString: $legacySkinColorString,
+			levelSettings: $levelSettings,
+			locatorBarWaypoint: $locatorBarWaypoint,
+			locatorBarWaypointPayload: $locatorBarWaypointPayload,
+			longMetadataProperty: $longMetadataProperty,
+			loomStackRequestAction: $loomStackRequestAction,
+			mapDecoration: $mapDecoration,
+			mapInfoRequestPacketClientPixel: $mapInfoRequestPacketClientPixel,
+			mapTrackedObject: $mapTrackedObject,
+			matchmakingStateOptions: $matchmakingStateOptions,
+			materialReducerRecipe: $materialReducerRecipe,
+			materialReducerRecipeOutput: $materialReducerRecipeOutput,
+			memoryCategoryCounter: $memoryCategoryCounter,
+			metadataProperty: $metadataProperty,
+			mineBlockStackRequestAction: $mineBlockStackRequestAction,
+			mismatchTransactionData: $mismatchTransactionData,
+			molangItemDescriptor: $molangItemDescriptor,
+			multiRecipe: $multiRecipe,
+			networkInventoryAction: $networkInventoryAction,
+			networkItemStackDescriptor: $networkItemStackDescriptor,
+			networkPermissions: $networkPermissions,
+			normalTransactionData: $normalTransactionData,
+			packetShapeData: $packetShapeData,
+			parameterKeyframeValue: $parameterKeyframeValue,
+			passengerOfBlockData: $passengerOfBlockData,
+			personaPieceTintColor: $personaPieceTintColor,
+			personaSkinPiece: $personaSkinPiece,
+			placeIntoBundleStackRequestAction: $placeIntoBundleStackRequestAction,
+			placeStackRequestAction: $placeStackRequestAction,
+			playerAuthInputInventoryAction: $playerAuthInputInventoryAction,
+			playerAuthInputUseItemTransactionData: $playerAuthInputUseItemTransactionData,
+			playerAuthInputVehicleInfo: $playerAuthInputVehicleInfo,
+			playerBlockAction: $playerBlockAction,
+			playerListEntry: $playerListEntry,
+			playerMovementSettings: $playerMovementSettings,
+			playerPartyInfo: $playerPartyInfo,
+			potionContainerChangeRecipe: $potionContainerChangeRecipe,
+			potionTypeRecipe: $potionTypeRecipe,
+			presenceInfo: $presenceInfo,
+			primitiveShapeArrowPayload: $primitiveShapeArrowPayload,
+			primitiveShapeBoxPayload: $primitiveShapeBoxPayload,
+			primitiveShapeCircleOrSpherePayload: $primitiveShapeCircleOrSpherePayload,
+			primitiveShapeConePayload: $primitiveShapeConePayload,
+			primitiveShapeCylinderPayload: $primitiveShapeCylinderPayload,
+			primitiveShapeEllipsoidPayload: $primitiveShapeEllipsoidPayload,
+			primitiveShapeLinePayload: $primitiveShapeLinePayload,
+			primitiveShapePayload: $primitiveShapePayload,
+			primitiveShapePyramidPayload: $primitiveShapePyramidPayload,
+			primitiveShapeTextPayload: $primitiveShapeTextPayload,
+			propertySyncData: $propertySyncData,
+			recipeIngredient: $recipeIngredient,
+			recipeUnlockingRequirement: $recipeUnlockingRequirement,
+			releaseItemTransactionData: $releaseItemTransactionData,
+			resourcePackInfoEntry: $resourcePackInfoEntry,
+			resourcePackStackEntry: $resourcePackStackEntry,
+			serializableVoxelCells: $serializableVoxelCells,
+			serializableVoxelShape: $serializableVoxelShape,
+			serverJoinInformation: $serverJoinInformation,
+			serverTelemetryData: $serverTelemetryData,
+			shapedRecipe: $shapedRecipe,
+			shapelessRecipe: $shapelessRecipe,
+			shortMetadataProperty: $shortMetadataProperty,
+			skinAnimation: $skinAnimation,
+			skinData: $skinData,
+			skinImage: $skinImage,
+			smithingTransformRecipe: $smithingTransformRecipe,
+			smithingTrimRecipe: $smithingTrimRecipe,
+			spawnSettings: $spawnSettings,
+			stackRequestIngredient: $stackRequestIngredient,
+			startGameGameRule: $startGameGameRule,
+			storeEntryPointInfo: $storeEntryPointInfo,
+			stringDataStoreUpdateValue: $stringDataStoreUpdateValue,
+			stringIdMetaItemDescriptor: $stringIdMetaItemDescriptor,
+			stringMetadataProperty: $stringMetadataProperty,
+			structureEditorData: $structureEditorData,
+			structureSettings: $structureSettings,
+			subChunkPacketHeightMapInfo: $subChunkPacketHeightMapInfo,
+			subChunkPositionOffset: $subChunkPositionOffset,
+			subChunkPositionVarInts: $subChunkPositionVarInts,
+			swapStackRequestAction: $swapStackRequestAction,
+			syncWorldClockData: $syncWorldClockData,
+			syncWorldClockMarkerData: $syncWorldClockMarkerData,
+			syncWorldClockStateData: $syncWorldClockStateData,
+			syncWorldClocksAddTimeMarker: $syncWorldClocksAddTimeMarker,
+			syncWorldClocksInitializeRegistry: $syncWorldClocksInitializeRegistry,
+			syncWorldClocksPayload: $syncWorldClocksPayload,
+			syncWorldClocksRemoveTimeMarker: $syncWorldClocksRemoveTimeMarker,
+			syncWorldClocksSyncState: $syncWorldClocksSyncState,
+			systemDiagnosticTimingInfo: $systemDiagnosticTimingInfo,
 			tagItemDescriptor: $tagItemDescriptor,
 			takeFromBundleStackRequestAction: $takeFromBundleStackRequestAction,
 			takeStackRequestAction: $takeStackRequestAction,

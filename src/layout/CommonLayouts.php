@@ -50,6 +50,7 @@ use pocketmine\network\mcpe\protocol\types\EducationSettingsExternalLinkSettings
 use pocketmine\network\mcpe\protocol\types\EducationUriResource;
 use pocketmine\network\mcpe\protocol\types\Enchant;
 use pocketmine\network\mcpe\protocol\types\EnchantOption;
+use pocketmine\network\mcpe\protocol\types\EntityDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\Experiments;
 use pocketmine\network\mcpe\protocol\types\FeatureRegistryPacketEntry;
 use pocketmine\network\mcpe\protocol\types\GameRule;
@@ -92,6 +93,7 @@ use pocketmine\network\mcpe\protocol\types\SyncWorldClocksInitializeRegistry;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksPayload;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksRemoveTimeMarker;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
+use pocketmine\network\mcpe\protocol\types\SystemDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
@@ -385,6 +387,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<EducationUriResource> $educationUriResource
 	 * @phpstan-param TypeLayout<Enchant> $enchant
 	 * @phpstan-param TypeLayout<EnchantOption> $enchantOption
+	 * @phpstan-param TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo
 	 * @phpstan-param TypeLayout<EntityLink> $entityLink
 	 * @phpstan-param TypeLayout<Experiments> $experiments
 	 * @phpstan-param TypeLayout<FeatureRegistryPacketEntry> $featureRegistryPacketEntry
@@ -430,6 +433,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<MolangItemDescriptor> $molangItemDescriptor
 	 * @phpstan-param TypeLayout<MultiRecipe> $multiRecipe
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
+	 * @phpstan-param TypeLayout<ItemStackWrapper> $networkItemStackDescriptor
 	 * @phpstan-param TypeLayout<NetworkPermissions> $networkPermissions
 	 * @phpstan-param TypeLayout<NormalTransactionData> $normalTransactionData
 	 * @phpstan-param TypeLayout<PacketShapeData> $packetShapeData
@@ -498,6 +502,7 @@ final class CommonLayouts{
 	 * @phpstan-param VariantLayout<SyncWorldClocksPayload> $syncWorldClocksPayload
 	 * @phpstan-param TypeLayout<SyncWorldClocksRemoveTimeMarker> $syncWorldClocksRemoveTimeMarker
 	 * @phpstan-param TypeLayout<SyncWorldClocksSyncState> $syncWorldClocksSyncState
+	 * @phpstan-param TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo
 	 * @phpstan-param TypeLayout<TagItemDescriptor> $tagItemDescriptor
 	 * @phpstan-param TypeLayout<TakeFromBundleStackRequestAction> $takeFromBundleStackRequestAction
 	 * @phpstan-param TypeLayout<TakeStackRequestAction> $takeStackRequestAction
@@ -634,6 +639,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $educationUriResource,
 		public readonly TypeLayout $enchant,
 		public readonly TypeLayout $enchantOption,
+		public readonly TypeLayout $entityDiagnosticTimingInfo,
 		public readonly TypeLayout $entityLink,
 		public readonly TypeLayout $experiments,
 		public readonly TypeLayout $featureRegistryPacketEntry,
@@ -679,6 +685,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $molangItemDescriptor,
 		public readonly TypeLayout $multiRecipe,
 		public readonly TypeLayout $networkInventoryAction,
+		public readonly TypeLayout $networkItemStackDescriptor,
 		public readonly TypeLayout $networkPermissions,
 		public readonly TypeLayout $normalTransactionData,
 		public readonly TypeLayout $packetShapeData,
@@ -747,6 +754,7 @@ final class CommonLayouts{
 		public readonly VariantLayout $syncWorldClocksPayload,
 		public readonly TypeLayout $syncWorldClocksRemoveTimeMarker,
 		public readonly TypeLayout $syncWorldClocksSyncState,
+		public readonly TypeLayout $systemDiagnosticTimingInfo,
 		public readonly TypeLayout $tagItemDescriptor,
 		public readonly TypeLayout $takeFromBundleStackRequestAction,
 		public readonly TypeLayout $takeStackRequestAction,
