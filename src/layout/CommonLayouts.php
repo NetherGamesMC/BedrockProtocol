@@ -20,6 +20,24 @@ use pocketmine\color\Color;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
 use pocketmine\network\mcpe\protocol\types\AbilitiesLayer;
 use pocketmine\network\mcpe\protocol\types\ArmorSlotAndDamagePair;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironment;
+use pocketmine\network\mcpe\protocol\types\AttributeLayer;
+use pocketmine\network\mcpe\protocol\types\AttributeLayerSettings;
+use pocketmine\network\mcpe\protocol\types\AttributeLayerSettingsWeight;
+use pocketmine\network\mcpe\protocol\types\AttributeLayerSettingsWeightFloat;
+use pocketmine\network\mcpe\protocol\types\AttributeLayerSettingsWeightString;
+use pocketmine\network\mcpe\protocol\types\AttributeLayerSyncPayload;
+use pocketmine\network\mcpe\protocol\types\AttributeUpdateLayerSettings;
+use pocketmine\network\mcpe\protocol\types\AttributeUpdateLayers;
+use pocketmine\network\mcpe\protocol\types\AttributeValue;
+use pocketmine\network\mcpe\protocol\types\AttributeValueBool;
+use pocketmine\network\mcpe\protocol\types\AttributeValueColor;
+use pocketmine\network\mcpe\protocol\types\AttributeValueColorArray;
+use pocketmine\network\mcpe\protocol\types\AttributeValueColorString;
+use pocketmine\network\mcpe\protocol\types\AttributeValueColorValue;
+use pocketmine\network\mcpe\protocol\types\AttributeValueFloat;
+use pocketmine\network\mcpe\protocol\types\AttributesRemoveEnvironment;
+use pocketmine\network\mcpe\protocol\types\AttributesUpdateEnvironment;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\ChunkCacheBlob;
@@ -39,6 +57,8 @@ use pocketmine\network\mcpe\protocol\types\GatheringJoinInfo;
 use pocketmine\network\mcpe\protocol\types\ItemInteractionData;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\network\mcpe\protocol\types\LevelSettings;
+use pocketmine\network\mcpe\protocol\types\LocatorBarWaypoint;
+use pocketmine\network\mcpe\protocol\types\LocatorBarWaypointPayload;
 use pocketmine\network\mcpe\protocol\types\MapDecoration;
 use pocketmine\network\mcpe\protocol\types\MapInfoRequestPacketClientPixel;
 use pocketmine\network\mcpe\protocol\types\MapTrackedObject;
@@ -52,11 +72,13 @@ use pocketmine\network\mcpe\protocol\types\PlayerBlockAction;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
 use pocketmine\network\mcpe\protocol\types\PlayerPartyInfo;
+use pocketmine\network\mcpe\protocol\types\PresenceInfo;
 use pocketmine\network\mcpe\protocol\types\SerializableVoxelCells;
 use pocketmine\network\mcpe\protocol\types\SerializableVoxelShape;
 use pocketmine\network\mcpe\protocol\types\ServerJoinInformation;
 use pocketmine\network\mcpe\protocol\types\ServerTelemetryData;
 use pocketmine\network\mcpe\protocol\types\SpawnSettings;
+use pocketmine\network\mcpe\protocol\types\StoreEntryPointInfo;
 use pocketmine\network\mcpe\protocol\types\StructureEditorData;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
 use pocketmine\network\mcpe\protocol\types\SubChunkPacketHeightMapInfo;
@@ -73,6 +95,7 @@ use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
+use pocketmine\network\mcpe\protocol\types\WorldPosition;
 use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionData;
 use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeCappedSurfaceData;
 use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeClimateData;
@@ -244,7 +267,25 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<AbilitiesLayer> $abilitiesLayer
 	 * @phpstan-param TypeLayout<ArmorSlotAndDamagePair> $armorSlotAndDamagePair
 	 * @phpstan-param TypeLayout<Attribute> $attribute
+	 * @phpstan-param TypeLayout<AttributeEnvironment> $attributeEnvironment
+	 * @phpstan-param TypeLayout<AttributeLayer> $attributeLayer
+	 * @phpstan-param TypeLayout<AttributeLayerSettings> $attributeLayerSettings
+	 * @phpstan-param VariantLayout<AttributeLayerSettingsWeight> $attributeLayerSettingsWeight
+	 * @phpstan-param TypeLayout<AttributeLayerSettingsWeightFloat> $attributeLayerSettingsWeightFloat
+	 * @phpstan-param TypeLayout<AttributeLayerSettingsWeightString> $attributeLayerSettingsWeightString
+	 * @phpstan-param VariantLayout<AttributeLayerSyncPayload> $attributeLayerSyncPayload
 	 * @phpstan-param TypeLayout<AttributeModifier> $attributeModifier
+	 * @phpstan-param TypeLayout<AttributeUpdateLayerSettings> $attributeUpdateLayerSettings
+	 * @phpstan-param TypeLayout<AttributeUpdateLayers> $attributeUpdateLayers
+	 * @phpstan-param VariantLayout<AttributeValue> $attributeValue
+	 * @phpstan-param TypeLayout<AttributeValueBool> $attributeValueBool
+	 * @phpstan-param TypeLayout<AttributeValueColor> $attributeValueColor
+	 * @phpstan-param TypeLayout<AttributeValueColorArray> $attributeValueColorArray
+	 * @phpstan-param TypeLayout<AttributeValueColorString> $attributeValueColorString
+	 * @phpstan-param VariantLayout<AttributeValueColorValue> $attributeValueColorValue
+	 * @phpstan-param TypeLayout<AttributeValueFloat> $attributeValueFloat
+	 * @phpstan-param TypeLayout<AttributesRemoveEnvironment> $attributesRemoveEnvironment
+	 * @phpstan-param TypeLayout<AttributesUpdateEnvironment> $attributesUpdateEnvironment
 	 * @phpstan-param TypeLayout<AudioContentRegistrationEntry> $audioContentRegistrationEntry
 	 * @phpstan-param TypeLayout<BeaconPaymentStackRequestAction> $beaconPaymentStackRequestAction
 	 * @phpstan-param TypeLayout<BehaviorPackInfoEntry> $behaviorPackInfoEntry
@@ -372,6 +413,8 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<Color> $legacyColorString
 	 * @phpstan-param TypeLayout<Color> $legacySkinColorString
 	 * @phpstan-param TypeLayout<LevelSettings> $levelSettings
+	 * @phpstan-param TypeLayout<LocatorBarWaypoint> $locatorBarWaypoint
+	 * @phpstan-param TypeLayout<LocatorBarWaypointPayload> $locatorBarWaypointPayload
 	 * @phpstan-param TypeLayout<LongMetadataProperty> $longMetadataProperty
 	 * @phpstan-param TypeLayout<LoomStackRequestAction> $loomStackRequestAction
 	 * @phpstan-param TypeLayout<MapDecoration> $mapDecoration
@@ -405,6 +448,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PlayerPartyInfo> $playerPartyInfo
 	 * @phpstan-param TypeLayout<PotionContainerChangeRecipe> $potionContainerChangeRecipe
 	 * @phpstan-param TypeLayout<PotionTypeRecipe> $potionTypeRecipe
+	 * @phpstan-param TypeLayout<PresenceInfo> $presenceInfo
 	 * @phpstan-param TypeLayout<PrimitiveShapeArrowPayload> $primitiveShapeArrowPayload
 	 * @phpstan-param TypeLayout<PrimitiveShapeBoxPayload> $primitiveShapeBoxPayload
 	 * @phpstan-param TypeLayout<PrimitiveShapeCircleOrSpherePayload> $primitiveShapeCircleOrSpherePayload
@@ -436,6 +480,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<SpawnSettings> $spawnSettings
 	 * @phpstan-param TypeLayout<RecipeIngredient> $stackRequestIngredient
 	 * @phpstan-param TypeLayout<GameRule> $startGameGameRule
+	 * @phpstan-param TypeLayout<StoreEntryPointInfo> $storeEntryPointInfo
 	 * @phpstan-param TypeLayout<StringDataStoreUpdateValue> $stringDataStoreUpdateValue
 	 * @phpstan-param TypeLayout<StringIdMetaItemDescriptor> $stringIdMetaItemDescriptor
 	 * @phpstan-param TypeLayout<StringMetadataProperty> $stringMetadataProperty
@@ -464,13 +509,32 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<UseItemOnEntityTransactionData> $useItemOnEntityTransactionData
 	 * @phpstan-param TypeLayout<UseItemTransactionData> $useItemTransactionData
 	 * @phpstan-param TypeLayout<Vec3MetadataProperty> $vec3MetadataProperty
+	 * @phpstan-param TypeLayout<WorldPosition> $worldPosition
 	 */
 	public function __construct(
 		public readonly TypeLayout $abilitiesData,
 		public readonly TypeLayout $abilitiesLayer,
 		public readonly TypeLayout $armorSlotAndDamagePair,
 		public readonly TypeLayout $attribute,
+		public readonly TypeLayout $attributeEnvironment,
+		public readonly TypeLayout $attributeLayer,
+		public readonly TypeLayout $attributeLayerSettings,
+		public readonly VariantLayout $attributeLayerSettingsWeight,
+		public readonly TypeLayout $attributeLayerSettingsWeightFloat,
+		public readonly TypeLayout $attributeLayerSettingsWeightString,
+		public readonly VariantLayout $attributeLayerSyncPayload,
 		public readonly TypeLayout $attributeModifier,
+		public readonly TypeLayout $attributeUpdateLayerSettings,
+		public readonly TypeLayout $attributeUpdateLayers,
+		public readonly VariantLayout $attributeValue,
+		public readonly TypeLayout $attributeValueBool,
+		public readonly TypeLayout $attributeValueColor,
+		public readonly TypeLayout $attributeValueColorArray,
+		public readonly TypeLayout $attributeValueColorString,
+		public readonly VariantLayout $attributeValueColorValue,
+		public readonly TypeLayout $attributeValueFloat,
+		public readonly TypeLayout $attributesRemoveEnvironment,
+		public readonly TypeLayout $attributesUpdateEnvironment,
 		public readonly TypeLayout $audioContentRegistrationEntry,
 		public readonly TypeLayout $beaconPaymentStackRequestAction,
 		public readonly TypeLayout $behaviorPackInfoEntry,
@@ -598,6 +662,8 @@ final class CommonLayouts{
 		public readonly TypeLayout $legacyColorString,
 		public readonly TypeLayout $legacySkinColorString,
 		public readonly TypeLayout $levelSettings,
+		public readonly TypeLayout $locatorBarWaypoint,
+		public readonly TypeLayout $locatorBarWaypointPayload,
 		public readonly TypeLayout $longMetadataProperty,
 		public readonly TypeLayout $loomStackRequestAction,
 		public readonly TypeLayout $mapDecoration,
@@ -631,6 +697,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $playerPartyInfo,
 		public readonly TypeLayout $potionContainerChangeRecipe,
 		public readonly TypeLayout $potionTypeRecipe,
+		public readonly TypeLayout $presenceInfo,
 		public readonly TypeLayout $primitiveShapeArrowPayload,
 		public readonly TypeLayout $primitiveShapeBoxPayload,
 		public readonly TypeLayout $primitiveShapeCircleOrSpherePayload,
@@ -662,6 +729,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $spawnSettings,
 		public readonly TypeLayout $stackRequestIngredient,
 		public readonly TypeLayout $startGameGameRule,
+		public readonly TypeLayout $storeEntryPointInfo,
 		public readonly TypeLayout $stringDataStoreUpdateValue,
 		public readonly TypeLayout $stringIdMetaItemDescriptor,
 		public readonly TypeLayout $stringMetadataProperty,
@@ -690,5 +758,6 @@ final class CommonLayouts{
 		public readonly TypeLayout $useItemOnEntityTransactionData,
 		public readonly TypeLayout $useItemTransactionData,
 		public readonly TypeLayout $vec3MetadataProperty,
+		public readonly TypeLayout $worldPosition,
 	){}
 }
