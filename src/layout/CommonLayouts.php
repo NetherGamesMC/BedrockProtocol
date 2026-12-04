@@ -65,6 +65,7 @@ use pocketmine\network\mcpe\protocol\types\MapInfoRequestPacketClientPixel;
 use pocketmine\network\mcpe\protocol\types\MapTrackedObject;
 use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
 use pocketmine\network\mcpe\protocol\types\MemoryCategoryCounter;
+use pocketmine\network\mcpe\protocol\types\MovePlayerTeleportData;
 use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
 use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
@@ -74,6 +75,7 @@ use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
 use pocketmine\network\mcpe\protocol\types\PlayerPartyInfo;
 use pocketmine\network\mcpe\protocol\types\PresenceInfo;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\network\mcpe\protocol\types\SerializableVoxelCells;
 use pocketmine\network\mcpe\protocol\types\SerializableVoxelShape;
 use pocketmine\network\mcpe\protocol\types\ServerJoinInformation;
@@ -82,6 +84,7 @@ use pocketmine\network\mcpe\protocol\types\SpawnSettings;
 use pocketmine\network\mcpe\protocol\types\StoreEntryPointInfo;
 use pocketmine\network\mcpe\protocol\types\StructureEditorData;
 use pocketmine\network\mcpe\protocol\types\StructureSettings;
+use pocketmine\network\mcpe\protocol\types\SubChunkPacketEntry;
 use pocketmine\network\mcpe\protocol\types\SubChunkPacketHeightMapInfo;
 use pocketmine\network\mcpe\protocol\types\SubChunkPosition;
 use pocketmine\network\mcpe\protocol\types\SubChunkPositionOffset;
@@ -93,6 +96,7 @@ use pocketmine\network\mcpe\protocol\types\SyncWorldClocksInitializeRegistry;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksPayload;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksRemoveTimeMarker;
 use pocketmine\network\mcpe\protocol\types\SyncWorldClocksSyncState;
+use pocketmine\network\mcpe\protocol\types\SystemCategory;
 use pocketmine\network\mcpe\protocol\types\SystemDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
@@ -204,6 +208,7 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingConsum
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingCreateSpecificResultStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CreativeCreateStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingNonImplementedStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingResultsEntry;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingResultsStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DestroyStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DropStackRequestAction;
@@ -225,6 +230,7 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResp
 use pocketmine\network\mcpe\protocol\types\recipe\ComplexAliasItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\FurnaceRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\IntIdMetaItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\ItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipeOutput;
 use pocketmine\network\mcpe\protocol\types\recipe\MolangItemDescriptor;
@@ -259,6 +265,7 @@ use pocketmine\network\mcpe\protocol\types\skin\SkinAnimation;
 use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
 use pocketmine\network\mcpe\protocol\types\sound\AudioContentRegistrationEntry;
+use pocketmine\network\mcpe\protocol\types\sound\SoundDataEvent;
 
 /**
  * One typed property per wire form, in the order of its name.
@@ -370,6 +377,7 @@ final class CommonLayouts{
 	 * @phpstan-param VariantLayout<DataStoreUpdateValue> $dataStoreUpdateValue
 	 * @phpstan-param TypeLayout<DebugMarkerData> $debugMarkerData
 	 * @phpstan-param TypeLayout<DeprecatedCraftingNonImplementedStackRequestAction> $deprecatedCraftingNonImplementedStackRequestAction
+	 * @phpstan-param TypeLayout<DeprecatedCraftingResultsEntry> $deprecatedCraftingResultsEntry
 	 * @phpstan-param TypeLayout<DeprecatedCraftingResultsStackRequestAction> $deprecatedCraftingResultsStackRequestAction
 	 * @phpstan-param TypeLayout<DestroyStackRequestAction> $destroyStackRequestAction
 	 * @phpstan-param TypeLayout<DimensionData> $dimensionDefinition
@@ -432,10 +440,12 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<MineBlockStackRequestAction> $mineBlockStackRequestAction
 	 * @phpstan-param TypeLayout<MismatchTransactionData> $mismatchTransactionData
 	 * @phpstan-param TypeLayout<MolangItemDescriptor> $molangItemDescriptor
+	 * @phpstan-param TypeLayout<MovePlayerTeleportData> $movePlayerTeleportData
 	 * @phpstan-param TypeLayout<MultiRecipe> $multiRecipe
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
 	 * @phpstan-param TypeLayout<ItemStackWrapper> $networkItemStackDescriptor
 	 * @phpstan-param TypeLayout<NetworkPermissions> $networkPermissions
+	 * @phpstan-param VariantLayout<ItemDescriptor> $normalItemDescriptor
 	 * @phpstan-param TypeLayout<NormalTransactionData> $normalTransactionData
 	 * @phpstan-param TypeLayout<PacketShapeData> $packetShapeData
 	 * @phpstan-param TypeLayout<ParameterKeyframeValue> $parameterKeyframeValue
@@ -470,6 +480,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<ReleaseItemTransactionData> $releaseItemTransactionData
 	 * @phpstan-param TypeLayout<ResourcePackInfoEntry> $resourcePackInfoEntry
 	 * @phpstan-param TypeLayout<ResourcePackStackEntry> $resourcePackStackEntry
+	 * @phpstan-param TypeLayout<ScorePacketEntry> $scorePacketEntry
 	 * @phpstan-param TypeLayout<SerializableVoxelCells> $serializableVoxelCells
 	 * @phpstan-param TypeLayout<SerializableVoxelShape> $serializableVoxelShape
 	 * @phpstan-param TypeLayout<ServerJoinInformation> $serverJoinInformation
@@ -482,6 +493,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<SkinImage> $skinImage
 	 * @phpstan-param TypeLayout<SmithingTransformRecipe> $smithingTransformRecipe
 	 * @phpstan-param TypeLayout<SmithingTrimRecipe> $smithingTrimRecipe
+	 * @phpstan-param TypeLayout<SoundDataEvent> $soundDataEvent
 	 * @phpstan-param TypeLayout<SpawnSettings> $spawnSettings
 	 * @phpstan-param TypeLayout<RecipeIngredient> $stackRequestIngredient
 	 * @phpstan-param TypeLayout<GameRule> $startGameGameRule
@@ -491,6 +503,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<StringMetadataProperty> $stringMetadataProperty
 	 * @phpstan-param TypeLayout<StructureEditorData> $structureEditorData
 	 * @phpstan-param TypeLayout<StructureSettings> $structureSettings
+	 * @phpstan-param TypeLayout<SubChunkPacketEntry> $subChunkPacketEntry
 	 * @phpstan-param TypeLayout<SubChunkPacketHeightMapInfo> $subChunkPacketHeightMapInfo
 	 * @phpstan-param TypeLayout<SubChunkPosition> $subChunkPosition
 	 * @phpstan-param TypeLayout<SubChunkPositionOffset> $subChunkPositionOffset
@@ -504,8 +517,10 @@ final class CommonLayouts{
 	 * @phpstan-param VariantLayout<SyncWorldClocksPayload> $syncWorldClocksPayload
 	 * @phpstan-param TypeLayout<SyncWorldClocksRemoveTimeMarker> $syncWorldClocksRemoveTimeMarker
 	 * @phpstan-param TypeLayout<SyncWorldClocksSyncState> $syncWorldClocksSyncState
+	 * @phpstan-param TypeLayout<SystemCategory> $systemCategory
 	 * @phpstan-param TypeLayout<SystemDiagnosticTimingInfo> $systemDiagnosticTimingInfo
 	 * @phpstan-param TypeLayout<TagItemDescriptor> $tagItemDescriptor
+	 * @phpstan-param TypeLayout<TagItemDescriptor> $tagItemDescriptorTagOnly
 	 * @phpstan-param TypeLayout<TakeFromBundleStackRequestAction> $takeFromBundleStackRequestAction
 	 * @phpstan-param TypeLayout<TakeStackRequestAction> $takeStackRequestAction
 	 * @phpstan-param VariantLayout<TransactionData> $transactionData
@@ -624,6 +639,7 @@ final class CommonLayouts{
 		public readonly VariantLayout $dataStoreUpdateValue,
 		public readonly TypeLayout $debugMarkerData,
 		public readonly TypeLayout $deprecatedCraftingNonImplementedStackRequestAction,
+		public readonly TypeLayout $deprecatedCraftingResultsEntry,
 		public readonly TypeLayout $deprecatedCraftingResultsStackRequestAction,
 		public readonly TypeLayout $destroyStackRequestAction,
 		public readonly TypeLayout $dimensionDefinition,
@@ -686,10 +702,12 @@ final class CommonLayouts{
 		public readonly TypeLayout $mineBlockStackRequestAction,
 		public readonly TypeLayout $mismatchTransactionData,
 		public readonly TypeLayout $molangItemDescriptor,
+		public readonly TypeLayout $movePlayerTeleportData,
 		public readonly TypeLayout $multiRecipe,
 		public readonly TypeLayout $networkInventoryAction,
 		public readonly TypeLayout $networkItemStackDescriptor,
 		public readonly TypeLayout $networkPermissions,
+		public readonly VariantLayout $normalItemDescriptor,
 		public readonly TypeLayout $normalTransactionData,
 		public readonly TypeLayout $packetShapeData,
 		public readonly TypeLayout $parameterKeyframeValue,
@@ -724,6 +742,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $releaseItemTransactionData,
 		public readonly TypeLayout $resourcePackInfoEntry,
 		public readonly TypeLayout $resourcePackStackEntry,
+		public readonly TypeLayout $scorePacketEntry,
 		public readonly TypeLayout $serializableVoxelCells,
 		public readonly TypeLayout $serializableVoxelShape,
 		public readonly TypeLayout $serverJoinInformation,
@@ -736,6 +755,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $skinImage,
 		public readonly TypeLayout $smithingTransformRecipe,
 		public readonly TypeLayout $smithingTrimRecipe,
+		public readonly TypeLayout $soundDataEvent,
 		public readonly TypeLayout $spawnSettings,
 		public readonly TypeLayout $stackRequestIngredient,
 		public readonly TypeLayout $startGameGameRule,
@@ -745,6 +765,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $stringMetadataProperty,
 		public readonly TypeLayout $structureEditorData,
 		public readonly TypeLayout $structureSettings,
+		public readonly TypeLayout $subChunkPacketEntry,
 		public readonly TypeLayout $subChunkPacketHeightMapInfo,
 		public readonly TypeLayout $subChunkPosition,
 		public readonly TypeLayout $subChunkPositionOffset,
@@ -758,8 +779,10 @@ final class CommonLayouts{
 		public readonly VariantLayout $syncWorldClocksPayload,
 		public readonly TypeLayout $syncWorldClocksRemoveTimeMarker,
 		public readonly TypeLayout $syncWorldClocksSyncState,
+		public readonly TypeLayout $systemCategory,
 		public readonly TypeLayout $systemDiagnosticTimingInfo,
 		public readonly TypeLayout $tagItemDescriptor,
+		public readonly TypeLayout $tagItemDescriptorTagOnly,
 		public readonly TypeLayout $takeFromBundleStackRequestAction,
 		public readonly TypeLayout $takeStackRequestAction,
 		public readonly VariantLayout $transactionData,
