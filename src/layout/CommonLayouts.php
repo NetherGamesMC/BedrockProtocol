@@ -97,6 +97,7 @@ use pocketmine\network\mcpe\protocol\types\SystemDiagnosticTimingInfo;
 use pocketmine\network\mcpe\protocol\types\TrimMaterial;
 use pocketmine\network\mcpe\protocol\types\TrimPattern;
 use pocketmine\network\mcpe\protocol\types\UpdateSubChunkBlocksPacketEntry;
+use pocketmine\network\mcpe\protocol\types\WhiskerScopeDataSummary;
 use pocketmine\network\mcpe\protocol\types\WorldPosition;
 use pocketmine\network\mcpe\protocol\types\biome\BiomeDefinitionData;
 use pocketmine\network\mcpe\protocol\types\biome\chunkgen\BiomeCappedSurfaceData;
@@ -491,6 +492,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<StructureEditorData> $structureEditorData
 	 * @phpstan-param TypeLayout<StructureSettings> $structureSettings
 	 * @phpstan-param TypeLayout<SubChunkPacketHeightMapInfo> $subChunkPacketHeightMapInfo
+	 * @phpstan-param TypeLayout<SubChunkPosition> $subChunkPosition
 	 * @phpstan-param TypeLayout<SubChunkPositionOffset> $subChunkPositionOffset
 	 * @phpstan-param TypeLayout<SubChunkPosition> $subChunkPositionVarInts
 	 * @phpstan-param TypeLayout<SwapStackRequestAction> $swapStackRequestAction
@@ -514,6 +516,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<UseItemOnEntityTransactionData> $useItemOnEntityTransactionData
 	 * @phpstan-param TypeLayout<UseItemTransactionData> $useItemTransactionData
 	 * @phpstan-param TypeLayout<Vec3MetadataProperty> $vec3MetadataProperty
+	 * @phpstan-param TypeLayout<WhiskerScopeDataSummary> $whiskerScopeDataSummary
 	 * @phpstan-param TypeLayout<WorldPosition> $worldPosition
 	 */
 	public function __construct(
@@ -743,6 +746,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $structureEditorData,
 		public readonly TypeLayout $structureSettings,
 		public readonly TypeLayout $subChunkPacketHeightMapInfo,
+		public readonly TypeLayout $subChunkPosition,
 		public readonly TypeLayout $subChunkPositionOffset,
 		public readonly TypeLayout $subChunkPositionVarInts,
 		public readonly TypeLayout $swapStackRequestAction,
@@ -766,6 +770,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $useItemOnEntityTransactionData,
 		public readonly TypeLayout $useItemTransactionData,
 		public readonly TypeLayout $vec3MetadataProperty,
+		public readonly TypeLayout $whiskerScopeDataSummary,
 		public readonly TypeLayout $worldPosition,
 	){}
 }
