@@ -23,6 +23,7 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingCreate
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeAutoStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeOptionalStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftReservedStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CreativeCreateStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingNonImplementedStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\DeprecatedCraftingResultsStackRequestAction;
@@ -39,6 +40,7 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\PlaceStackRequ
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\SwapStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\TakeFromBundleStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\TakeStackRequestAction;
+use pocketmine\network\mcpe\protocol\version\v1_26_60\layout\common\CraftReservedStackRequestActionLayout;
 
 #[Variants(ItemStackRequestAction::class, ItemStackRequestActionLayout::VARIANTS, id: [ItemStackRequestActionLayout::class, 'describeId'])]
 final class ItemStackRequestActionLayout{
@@ -61,6 +63,7 @@ final class ItemStackRequestActionLayout{
 		ItemStackRequestActionType::CRAFTING_RECIPE_OPTIONAL => [CraftRecipeOptionalStackRequestAction::class, CraftRecipeOptionalStackRequestActionLayout::class],
 		ItemStackRequestActionType::CRAFTING_GRINDSTONE => [GrindstoneStackRequestAction::class, GrindstoneStackRequestActionLayout::class],
 		ItemStackRequestActionType::CRAFTING_LOOM => [LoomStackRequestAction::class, LoomStackRequestActionLayout::class],
+		ItemStackRequestActionType::CRAFTING_RESERVED => [CraftReservedStackRequestAction::class, CraftReservedStackRequestActionLayout::class],
 		ItemStackRequestActionType::CRAFTING_NON_IMPLEMENTED_DEPRECATED_ASK_TY_LAING => [DeprecatedCraftingNonImplementedStackRequestAction::class, DeprecatedCraftingNonImplementedStackRequestActionLayout::class],
 		ItemStackRequestActionType::CRAFTING_RESULTS_DEPRECATED_ASK_TY_LAING => [DeprecatedCraftingResultsStackRequestAction::class, DeprecatedCraftingResultsStackRequestActionLayout::class],
 	];

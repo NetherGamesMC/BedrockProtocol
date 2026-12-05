@@ -17,10 +17,17 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\layout;
 
 use pocketmine\color\Color;
+use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
 use pocketmine\network\mcpe\protocol\types\AbilitiesLayer;
 use pocketmine\network\mcpe\protocol\types\ArmorSlotAndDamagePair;
 use pocketmine\network\mcpe\protocol\types\AttributeEnvironment;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentConstant;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentNoiseTransition;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentNoiseTransitionSettings;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentPayload;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentTransition;
+use pocketmine\network\mcpe\protocol\types\AttributeEnvironmentTransitionSettings;
 use pocketmine\network\mcpe\protocol\types\AttributeLayer;
 use pocketmine\network\mcpe\protocol\types\AttributeLayerSettings;
 use pocketmine\network\mcpe\protocol\types\AttributeLayerSettingsWeight;
@@ -205,6 +212,7 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\BeaconPaymentS
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeAutoStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeOptionalStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftRecipeStackRequestAction;
+use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftReservedStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingConsumeInputStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CraftingCreateSpecificResultStackRequestAction;
 use pocketmine\network\mcpe\protocol\types\inventory\stackrequest\CreativeCreateStackRequestAction;
@@ -279,6 +287,12 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<ArmorSlotAndDamagePair> $armorSlotAndDamagePair
 	 * @phpstan-param TypeLayout<Attribute> $attribute
 	 * @phpstan-param TypeLayout<AttributeEnvironment> $attributeEnvironment
+	 * @phpstan-param TypeLayout<AttributeEnvironmentConstant> $attributeEnvironmentConstant
+	 * @phpstan-param TypeLayout<AttributeEnvironmentNoiseTransition> $attributeEnvironmentNoiseTransition
+	 * @phpstan-param TypeLayout<AttributeEnvironmentNoiseTransitionSettings> $attributeEnvironmentNoiseTransitionSettings
+	 * @phpstan-param VariantLayout<AttributeEnvironmentPayload> $attributeEnvironmentPayload
+	 * @phpstan-param TypeLayout<AttributeEnvironmentTransition> $attributeEnvironmentTransition
+	 * @phpstan-param TypeLayout<AttributeEnvironmentTransitionSettings> $attributeEnvironmentTransitionSettings
 	 * @phpstan-param TypeLayout<AttributeLayer> $attributeLayer
 	 * @phpstan-param TypeLayout<AttributeLayerSettings> $attributeLayerSettings
 	 * @phpstan-param VariantLayout<AttributeLayerSettingsWeight> $attributeLayerSettingsWeight
@@ -366,6 +380,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CraftRecipeAutoStackRequestAction> $craftRecipeAutoStackRequestAction
 	 * @phpstan-param TypeLayout<CraftRecipeOptionalStackRequestAction> $craftRecipeOptionalStackRequestAction
 	 * @phpstan-param TypeLayout<CraftRecipeStackRequestAction> $craftRecipeStackRequestAction
+	 * @phpstan-param TypeLayout<CraftReservedStackRequestAction> $craftReservedStackRequestAction
 	 * @phpstan-param TypeLayout<CraftingConsumeInputStackRequestAction> $craftingConsumeInputStackRequestAction
 	 * @phpstan-param TypeLayout<CraftingCreateSpecificResultStackRequestAction> $craftingCreateSpecificResultStackRequestAction
 	 * @phpstan-param TypeLayout<CreativeCreateStackRequestAction> $creativeCreateStackRequestAction
@@ -456,6 +471,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PersonaSkinPiece> $personaSkinPiece
 	 * @phpstan-param TypeLayout<PlaceIntoBundleStackRequestAction> $placeIntoBundleStackRequestAction
 	 * @phpstan-param TypeLayout<PlaceStackRequestAction> $placeStackRequestAction
+	 * @phpstan-param TypeLayout<PlaySoundPacket> $playSoundPacket
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $playerAuthInputInventoryAction
 	 * @phpstan-param TypeLayout<UseItemTransactionData> $playerAuthInputUseItemTransactionData
 	 * @phpstan-param TypeLayout<PlayerAuthInputVehicleInfo> $playerAuthInputVehicleInfo
@@ -542,6 +558,12 @@ final class CommonLayouts{
 		public readonly TypeLayout $armorSlotAndDamagePair,
 		public readonly TypeLayout $attribute,
 		public readonly TypeLayout $attributeEnvironment,
+		public readonly TypeLayout $attributeEnvironmentConstant,
+		public readonly TypeLayout $attributeEnvironmentNoiseTransition,
+		public readonly TypeLayout $attributeEnvironmentNoiseTransitionSettings,
+		public readonly VariantLayout $attributeEnvironmentPayload,
+		public readonly TypeLayout $attributeEnvironmentTransition,
+		public readonly TypeLayout $attributeEnvironmentTransitionSettings,
 		public readonly TypeLayout $attributeLayer,
 		public readonly TypeLayout $attributeLayerSettings,
 		public readonly VariantLayout $attributeLayerSettingsWeight,
@@ -629,6 +651,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $craftRecipeAutoStackRequestAction,
 		public readonly TypeLayout $craftRecipeOptionalStackRequestAction,
 		public readonly TypeLayout $craftRecipeStackRequestAction,
+		public readonly TypeLayout $craftReservedStackRequestAction,
 		public readonly TypeLayout $craftingConsumeInputStackRequestAction,
 		public readonly TypeLayout $craftingCreateSpecificResultStackRequestAction,
 		public readonly TypeLayout $creativeCreateStackRequestAction,
@@ -719,6 +742,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $personaSkinPiece,
 		public readonly TypeLayout $placeIntoBundleStackRequestAction,
 		public readonly TypeLayout $placeStackRequestAction,
+		public readonly TypeLayout $playSoundPacket,
 		public readonly TypeLayout $playerAuthInputInventoryAction,
 		public readonly TypeLayout $playerAuthInputUseItemTransactionData,
 		public readonly TypeLayout $playerAuthInputVehicleInfo,
