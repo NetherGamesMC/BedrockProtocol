@@ -67,6 +67,7 @@ use pocketmine\network\mcpe\protocol\types\MatchmakingStateOptions;
 use pocketmine\network\mcpe\protocol\types\MemoryCategoryCounter;
 use pocketmine\network\mcpe\protocol\types\MovePlayerTeleportData;
 use pocketmine\network\mcpe\protocol\types\NetworkPermissions;
+use pocketmine\network\mcpe\protocol\types\NoiseAlignment;
 use pocketmine\network\mcpe\protocol\types\ParameterKeyframeValue;
 use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
 use pocketmine\network\mcpe\protocol\types\PlayerAuthInputVehicleInfo;
@@ -445,6 +446,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
 	 * @phpstan-param TypeLayout<ItemStackWrapper> $networkItemStackDescriptor
 	 * @phpstan-param TypeLayout<NetworkPermissions> $networkPermissions
+	 * @phpstan-param TypeLayout<NoiseAlignment> $noiseAlignment
 	 * @phpstan-param VariantLayout<ItemDescriptor> $normalItemDescriptor
 	 * @phpstan-param TypeLayout<NormalTransactionData> $normalTransactionData
 	 * @phpstan-param TypeLayout<PacketShapeData> $packetShapeData
@@ -707,6 +709,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $networkInventoryAction,
 		public readonly TypeLayout $networkItemStackDescriptor,
 		public readonly TypeLayout $networkPermissions,
+		public readonly TypeLayout $noiseAlignment,
 		public readonly VariantLayout $normalItemDescriptor,
 		public readonly TypeLayout $normalTransactionData,
 		public readonly TypeLayout $packetShapeData,
