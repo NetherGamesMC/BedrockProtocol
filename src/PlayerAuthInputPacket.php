@@ -264,7 +264,10 @@ class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 		$this->headYaw = LE::readFloat($in);
 
 		$this->inputFlags = new BitSet(PlayerAuthInputFlags::NUMBER_OF_FLAGS);
-		foreach(CommonTypes::readList($in, VarInt::readSignedInt(...)) as $flag){
+		foreach(CommonTypes::readList($in, VarInt::readSignedInt(...), PlayerAuthInputFlags::NUMBER_OF_FLAGS) as $flag){
+			if($flag < 0 || $flag >= PlayerAuthInputFlags::NUMBER_OF_FLAGS){
+				throw new PacketDecodeException("Input flag $flag is out of range");
+			}
 			if($this->inputFlags->get($flag)){
 				throw new PacketDecodeException("Duplicate input flag $flag");
 			}

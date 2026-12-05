@@ -23,8 +23,12 @@ use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use function mb_strlen;
 
 final class ItemStackRequest{
+	/** Maximum length in characters of each filter string, enforced by the vanilla client */
+	private const MAX_FILTER_STRING_LENGTH = 1000;
+
 	/**
 	 * @param ItemStackRequestAction[] $actions
 	 * @param string[]                 $filterStrings
@@ -94,7 +98,13 @@ final class ItemStackRequest{
 			}
 			return self::readAction($in, $typeId);
 		}, ListSizeLimits::ITEM_STACK_REQUEST_ACTIONS);
-		$filterStrings = CommonTypes::readList($in, CommonTypes::getString(...));
+		$filterStrings = CommonTypes::readList($in, static function(ByteBufferReader $in) : string{
+			$string = CommonTypes::getString($in);
+			if(mb_strlen($string, 'UTF-8') > self::MAX_FILTER_STRING_LENGTH){
+				throw new PacketDecodeException("Filter string exceeds maximum length of " . self::MAX_FILTER_STRING_LENGTH . " characters");
+			}
+			return $string;
+		});
 		$filterStringCause = LE::readSignedInt($in);
 		return new self($requestId, $actions, $filterStrings, $filterStringCause);
 	}

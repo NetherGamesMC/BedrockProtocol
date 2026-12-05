@@ -18,6 +18,7 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function count;
 
 final class InventoryTransactionChangedSlotsHack{
@@ -36,10 +37,7 @@ final class InventoryTransactionChangedSlotsHack{
 
 	public static function read(ByteBufferReader $in) : self{
 		$containerId = Byte::readUnsigned($in);
-		$changedSlots = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$changedSlots[] = Byte::readUnsigned($in);
-		}
+		$changedSlots = CommonTypes::readList($in, Byte::readUnsigned(...));
 		return new self($containerId, $changedSlots);
 	}
 

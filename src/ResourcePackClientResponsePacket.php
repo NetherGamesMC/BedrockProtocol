@@ -47,10 +47,7 @@ class ResourcePackClientResponsePacket extends DataPacket implements Serverbound
 		}
 
 		if($this->status === ResourcePackClientResponseStatus::SEND_PACKS){
-			$this->packIds = [];
-			for($i = 0, $count = VarInt::readUnsignedInt($in); $i < $count; ++$i){
-				$this->packIds[] = CommonTypes::getString($in);
-			}
+			$this->packIds = CommonTypes::readList($in, CommonTypes::getString(...));
 		}
 	}
 
