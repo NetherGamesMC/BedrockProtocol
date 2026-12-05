@@ -17,6 +17,7 @@ namespace pocketmine\network\mcpe\protocol\layout;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pocketmine\network\mcpe\protocol\describer\DecodeBudget;
+use pocketmine\network\mcpe\protocol\layout\negotiation\Offer;
 use pocketmine\network\mcpe\protocol\Packet;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use function count;
@@ -58,6 +59,13 @@ final class ProtocolSession{
 		}
 		$this->network = $network;
 		return $this->protocol = $this->registry->getFactory()->get($key);
+	}
+
+	/**
+	 * @throws UnsupportedProtocolException
+	 */
+	public function accept(Offer $offer) : Protocol{
+		return $this->negotiate($offer->network, $offer->gameVersion);
 	}
 
 	public function refine(string $gameVersion) : Protocol{

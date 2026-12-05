@@ -20,6 +20,8 @@ use pmmp\encoding\DataDecodeException;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\layout\FrameHeader;
 use pocketmine\network\mcpe\protocol\layout\FrameLayout;
+use pocketmine\network\mcpe\protocol\layout\negotiation\Negotiation;
+use pocketmine\network\mcpe\protocol\layout\negotiation\RequestNetworkSettingsNegotiation;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\PacketHeader;
 
@@ -48,5 +50,9 @@ final class VarIntFrameLayout extends FrameLayout{
 
 	public function writeLength(ByteBufferWriter $out, int $length) : void{
 		VarInt::writeUnsignedInt($out, $length);
+	}
+
+	public function negotiation() : Negotiation{
+		return new RequestNetworkSettingsNegotiation();
 	}
 }

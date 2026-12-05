@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\layout;
 
+use pocketmine\network\mcpe\protocol\layout\negotiation\Offer;
+
 final class ProtocolRegistry{
 
 	private static ?self $instance = null;
@@ -38,5 +40,16 @@ final class ProtocolRegistry{
 
 	public function forNumber(int $number) : Protocol{
 		return $this->byNumber[$number] ??= $this->factory->get($this->resolver->fromNumber($number) ?? $this->resolver->getNewest());
+	}
+
+	public function probe(string $frame) : ?Offer{
+		foreach($this->resolver->getNewestByFrame() as $key){
+			$protocol = $this->factory->get($key);
+			$offer = $protocol->getFrame()->negotiation()->probe($frame, $protocol);
+			if($offer !== null){
+				return $offer;
+			}
+		}
+		return null;
 	}
 }

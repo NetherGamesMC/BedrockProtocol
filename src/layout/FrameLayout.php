@@ -16,6 +16,7 @@ namespace pocketmine\network\mcpe\protocol\layout;
 
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
+use pocketmine\network\mcpe\protocol\layout\negotiation\Negotiation;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 
 abstract class FrameLayout{
@@ -33,4 +34,6 @@ abstract class FrameLayout{
 	abstract public function readLength(ByteBufferReader $in) : int;
 
 	abstract public function writeLength(ByteBufferWriter $out, int $length) : void;
+
+	abstract public function negotiation() : Negotiation;
 }
