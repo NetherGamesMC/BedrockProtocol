@@ -21,9 +21,9 @@ class HurtArmorPacket extends DataPacket implements ClientboundPacket{
 	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::HURT_ARMOR_PACKET;
 
-	public int $cause;
+	public int $cause = 0;
 	public int $health;
-	public int $armorSlotFlags;
+	public int $armorSlotFlags = 0;
 
 	/**
 	 * @generate-create-func

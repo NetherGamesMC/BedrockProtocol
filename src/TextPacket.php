@@ -37,7 +37,7 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 
 	public int $type;
 	public bool $needsTranslation = false;
-	public string $sourceName;
+	public string $sourceName = "";
 	public string $message;
 	/**
 	 * @var string[]

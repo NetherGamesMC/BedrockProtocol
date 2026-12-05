@@ -511,4 +511,32 @@ interface PacketHandlerInterface{
 	public function handleClientboundPlayAudioContent(ClientboundPlayAudioContentPacket $packet) : bool;
 
 	public function handleServerboundRegisterAudioContent(ServerboundRegisterAudioContentPacket $packet) : bool;
+
+	public function handleRemoveBlock(RemoveBlockPacket $packet) : bool;
+
+	public function handleUseItem(UseItemPacket $packet) : bool;
+
+	public function handleDropItem(DropItemPacket $packet) : bool;
+
+	public function handleContainerSetSlot(ContainerSetSlotPacket $packet) : bool;
+
+	public function handleContainerSetContent(ContainerSetContentPacket $packet) : bool;
+
+	public function handleExplode(ExplodePacket $packet) : bool;
+
+	public function handleRiderJump(RiderJumpPacket $packet) : bool;
+
+	public function handleItemFrameDropItem(ItemFrameDropItemPacket $packet) : bool;
+
+	public function handleReplaceSelectedItem(ReplaceSelectedItemPacket $packet) : bool;
+
+	public function handleAddItem(AddItemPacket $packet) : bool;
+
+	public function handleAdventureSettings(AdventureSettingsPacket $packet) : bool;
+
+	public function handleTelemetryEvent(TelemetryEventPacket $packet) : bool;
+
+	public function handleFullChunkData(FullChunkDataPacket $packet) : bool;
+
+	public function handleCraftingEntryList(CraftingEntryListPacket $packet) : bool;
 }

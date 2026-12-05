@@ -24,7 +24,7 @@ class SetActorMotionPacket extends DataPacket implements ClientboundPacket, Serv
 
 	public int $actorRuntimeId;
 	public Vector3 $motion;
-	public int $tick;
+	public int $tick = 0;
 
 	/**
 	 * @generate-create-func

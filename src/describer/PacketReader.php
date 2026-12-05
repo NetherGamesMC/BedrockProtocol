@@ -22,8 +22,10 @@ use pmmp\encoding\VarInt;
 use pocketmine\color\Color;
 use pocketmine\math\Vector2;
 use pocketmine\math\Vector3;
+use pocketmine\nbt\LittleEndianNbtSerializer;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\NbtDataException;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\Tag;
 use pocketmine\network\mcpe\protocol\layout\CommonLayouts;
 use pocketmine\network\mcpe\protocol\layout\TypeLayout;
@@ -33,6 +35,15 @@ use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\serializer\NetworkNbtSerializer;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
+use pocketmine\network\mcpe\protocol\types\entity\BlockPosMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ByteMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\FloatMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\IntMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ItemStackMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\LongMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ShortMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 use pocketmine\utils\Binary;
 use pocketmine\utils\BinaryDataException;
 use Ramsey\Uuid\Uuid;
@@ -43,6 +54,9 @@ use const PHP_INT_MAX;
 
 final class PacketReader implements PacketDescriber{
 	use PacketDescriberTrait;
+
+	private const METADATA_END = 0x7f;
+	private const METADATA_ITEM = 5;
 
 	public function __construct(
 		private readonly CommonLayouts $layouts,
@@ -121,6 +135,16 @@ final class PacketReader implements PacketDescriber{
 
 	public function signedLongLE(?int $value) : int{ return LE::readSignedLong($this->in); }
 
+	public function unsignedShortBE(?int $value) : int{ return BE::readUnsignedShort($this->in); }
+
+	public function signedShortBE(?int $value) : int{ return BE::readSignedShort($this->in); }
+
+	public function signedIntBE(?int $value) : int{ return BE::readSignedInt($this->in); }
+
+	public function signedLongBE(?int $value) : int{ return BE::readSignedLong($this->in); }
+
+	public function floatBE(?float $value) : float{ return BE::readFloat($this->in); }
+
 	public function unsignedIntBE(?int $value) : int{ return BE::readUnsignedInt($this->in); }
 
 	public function signedVarInt(?int $value) : int{ return VarInt::readSignedInt($this->in); }
@@ -177,6 +201,14 @@ final class PacketReader implements PacketDescriber{
 		return new Vector3(LE::readFloat($this->in), LE::readFloat($this->in), LE::readFloat($this->in));
 	}
 
+	public function blockPositionBE(?BlockPosition $value) : BlockPosition{
+		return new BlockPosition(BE::readSignedInt($this->in), BE::readSignedInt($this->in), BE::readSignedInt($this->in));
+	}
+
+	public function vector3BE(?Vector3 $value) : Vector3{
+		return new Vector3(BE::readFloat($this->in), BE::readFloat($this->in), BE::readFloat($this->in));
+	}
+
 	public function vector2(?Vector2 $value) : Vector2{
 		return new Vector2(LE::readFloat($this->in), LE::readFloat($this->in));
 	}
@@ -195,6 +227,89 @@ final class PacketReader implements PacketDescriber{
 		$first = strrev($this->in->readByteArray(8));
 		return Uuid::fromBytes($first . strrev($this->in->readByteArray(8)));
 	}
+
+	public function shortIdItemStack(?ItemStack $value) : ItemStack{
+		$id = BE::readSignedShort($this->in);
+		if($id <= 0){
+			return ItemStack::null();
+		}
+		$count = Byte::readUnsigned($this->in);
+		$meta = BE::readUnsignedShort($this->in);
+		$extraLength = LE::readUnsignedShort($this->in);
+		$this->budget->charge(1 + ($extraLength >> 6));
+		return new ItemStack($id, $meta, $count, 0, $this->in->readByteArray($extraLength));
+	}
+
+	public function packedEntityMetadata(?array $value) : array{
+		$data = [];
+		while(($header = Byte::readUnsigned($this->in)) !== self::METADATA_END){
+			$this->budget->charge(1);
+			$key = $header & 0x1f;
+			if(isset($data[$key])){
+				throw new PacketDecodeException("Duplicate packed entity metadata key $key");
+			}
+			$data[$key] = match($header >> 5){
+				ByteMetadataProperty::ID => new ByteMetadataProperty(Byte::readUnsigned($this->in)),
+				ShortMetadataProperty::ID => new ShortMetadataProperty(LE::readSignedShort($this->in)),
+				IntMetadataProperty::ID => new IntMetadataProperty(LE::readSignedInt($this->in)),
+				FloatMetadataProperty::ID => new FloatMetadataProperty(LE::readFloat($this->in)),
+				StringMetadataProperty::ID => new StringMetadataProperty($this->string(null, self::describeShortLE(...))),
+				BlockPosMetadataProperty::ID => new BlockPosMetadataProperty(new BlockPosition(LE::readSignedInt($this->in), LE::readSignedInt($this->in), LE::readSignedInt($this->in))),
+				LongMetadataProperty::ID => new LongMetadataProperty(LE::readSignedLong($this->in)),
+				self::METADATA_ITEM => new ItemStackMetadataProperty($this->metadataItem()),
+				default => throw new PacketDecodeException("Unsupported packed entity metadata type " . ($header >> 5)),
+			};
+		}
+		return $data;
+	}
+
+	private function metadataItem() : ItemStack{
+		$id = LE::readSignedShort($this->in);
+		$count = Byte::readUnsigned($this->in);
+		$meta = LE::readUnsignedShort($this->in);
+		if($id <= 0){
+			return new ItemStack(0, $meta, $count, 0, "");
+		}
+		$extraLength = LE::readUnsignedShort($this->in);
+		$this->budget->charge(1 + ($extraLength >> 6));
+		return new ItemStack($id, $meta, $count, 0, $this->in->readByteArray($extraLength));
+	}
+
+	private static function describeShortLE(PacketDescriber $d, ?int $length) : int{
+		return $d->unsignedShortLE($length);
+	}
+
+	public function framedObject(?object $value, TypeLayout $layout, \Closure $length) : object{
+		$size = $length($this, null);
+		if($size < 0 || $size > $this->in->getUnreadLength()){
+			throw new PacketDecodeException("Frame length $size is out of range");
+		}
+		$this->budget->charge(1 + ($size >> 6));
+		$frame = new ByteBufferReader($this->in->readByteArray($size));
+		$result = $layout->describe(new self($this->layouts, $frame, $this->budget), $layout->blank());
+		if($frame->getUnreadLength() > 0){
+			throw new PacketDecodeException($frame->getUnreadLength() . " bytes of the frame are left over");
+		}
+		return $result;
+	}
+
+	/**
+	 * @phpstan-param CacheableNbt<CompoundTag>|null $value
+	 * @phpstan-return CacheableNbt<CompoundTag>
+	 */
+	public function littleEndianCompoundNbt(?CacheableNbt $value) : CacheableNbt{
+		$offset = $this->in->getOffset();
+		try{
+			$root = (new LittleEndianNbtSerializer())->read($this->in->getData(), $offset)->mustGetCompoundTag();
+		}catch(NbtDataException | BinaryDataException $e){
+			throw PacketDecodeException::wrap($e);
+		}
+		$this->budget->charge(1 + (($offset - $this->in->getOffset()) >> 6));
+		$this->in->setOffset($offset);
+		return new CacheableNbt($root);
+	}
+
+	public function uuidBE(?UuidInterface $value) : UuidInterface{ return Uuid::fromBytes($this->in->readByteArray(16)); }
 
 	public function rotationByte(?float $value) : float{ return Byte::readUnsigned($this->in) * (360 / 256); }
 }

@@ -25,6 +25,8 @@ use pocketmine\network\mcpe\protocol\layout\VariantLayout;
 use pocketmine\network\mcpe\protocol\serializer\BitSet;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
+use pocketmine\network\mcpe\protocol\types\entity\MetadataProperty;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 use Ramsey\Uuid\UuidInterface;
 
 interface PacketDescriber{
@@ -46,6 +48,16 @@ interface PacketDescriber{
 	public function unsignedLongLE(?int $value) : int;
 
 	public function signedLongLE(?int $value) : int;
+
+	public function unsignedShortBE(?int $value) : int;
+
+	public function signedShortBE(?int $value) : int;
+
+	public function signedIntBE(?int $value) : int;
+
+	public function signedLongBE(?int $value) : int;
+
+	public function floatBE(?float $value) : float;
 
 	public function unsignedIntBE(?int $value) : int;
 
@@ -161,6 +173,10 @@ interface PacketDescriber{
 
 	public function vector2(?Vector2 $value) : Vector2;
 
+	public function blockPositionBE(?BlockPosition $value) : BlockPosition;
+
+	public function vector3BE(?Vector3 $value) : Vector3;
+
 	public function blockPosition(?BlockPosition $value, bool $signedY = true) : BlockPosition;
 
 	public function actorUniqueId(?int $value) : int;
@@ -168,6 +184,33 @@ interface PacketDescriber{
 	public function actorRuntimeId(?int $value) : int;
 
 	public function uuid(?UuidInterface $value) : UuidInterface;
+
+	public function shortIdItemStack(?ItemStack $value) : ItemStack;
+
+	/**
+	 * @param MetadataProperty[]|null $value
+	 * @phpstan-param array<int, MetadataProperty>|null $value
+	 * @return MetadataProperty[]
+	 * @phpstan-return array<int, MetadataProperty>
+	 */
+	public function packedEntityMetadata(?array $value) : array;
+
+	/**
+	 * @phpstan-template T of object
+	 * @phpstan-param T|null $value
+	 * @phpstan-param TypeLayout<T> $layout
+	 * @phpstan-param \Closure(PacketDescriber, int|null) : int $length
+	 * @phpstan-return T
+	 */
+	public function framedObject(?object $value, TypeLayout $layout, \Closure $length) : object;
+
+	/**
+	 * @phpstan-param CacheableNbt<CompoundTag>|null $value
+	 * @phpstan-return CacheableNbt<CompoundTag>
+	 */
+	public function littleEndianCompoundNbt(?CacheableNbt $value) : CacheableNbt;
+
+	public function uuidBE(?UuidInterface $value) : UuidInterface;
 
 	public function rotationByte(?float $value) : float;
 

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 /** @var list<array{string, int, string, int|null, class-string, list<int>}> [key, network number, game version, legacy alias, frame layout, RakNet versions], read by the ProtocolResolver */
 return [
+	['0.15.10', 84, '0.15.10', null, \pocketmine\network\mcpe\protocol\version\v0_15_10\layout\ByteFrameLayout::class, [8]],
 	['1.20.0', 589, '1.20.0', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
 	['1.20.10', 594, '1.20.10', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],
 	['1.20.30', 618, '1.20.30', null, \pocketmine\network\mcpe\protocol\version\v1_20_0\layout\VarIntFrameLayout::class, [11]],

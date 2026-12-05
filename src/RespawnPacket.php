@@ -28,7 +28,7 @@ class RespawnPacket extends DataPacket implements ClientboundPacket, Serverbound
 
 	public Vector3 $position;
 	public int $respawnState = self::SEARCHING_FOR_SPAWN;
-	public int $actorRuntimeId;
+	public int $actorRuntimeId = 0;
 
 	/**
 	 * @generate-create-func

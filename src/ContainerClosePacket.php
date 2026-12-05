@@ -22,7 +22,7 @@ class ContainerClosePacket extends DataPacket implements ClientboundPacket, Serv
 	public const NETWORK_ID = ProtocolInfo::CONTAINER_CLOSE_PACKET;
 
 	public int $windowId;
-	public int $windowType;
+	public int $windowType = 0;
 	public bool $server = false;
 
 	/**

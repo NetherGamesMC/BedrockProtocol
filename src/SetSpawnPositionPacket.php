@@ -26,9 +26,9 @@ class SetSpawnPositionPacket extends DataPacket implements ClientboundPacket{
 	public const TYPE_PLAYER_SPAWN = 0;
 	public const TYPE_WORLD_SPAWN = 1;
 
-	public int $spawnType;
+	public int $spawnType = self::TYPE_WORLD_SPAWN;
 	public BlockPosition $spawnPosition;
-	public int $dimension;
+	public int $dimension = 0;
 	/**
 	 * Position of the respawn anchor or bed that this spawn position was set by.
 	 * This may be different from the spawn position (e.g. the actual spawn position may be next to a bed, while this

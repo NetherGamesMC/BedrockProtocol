@@ -29,4 +29,5 @@ final class EntityMetadataTypes{
 	public const POS = 6;
 	public const LONG = 7;
 	public const VECTOR3F = 8;
+	public const ITEM_STACK = 9;
 }

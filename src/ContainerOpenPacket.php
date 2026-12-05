@@ -26,6 +26,7 @@ class ContainerOpenPacket extends DataPacket implements ClientboundPacket{
 	public int $windowType;
 	public BlockPosition $blockPosition;
 	public int $actorUniqueId = -1;
+	public int $slotCount = 0;
 
 	/**
 	 * @generate-create-func

@@ -29,6 +29,7 @@ class AddActorPacket extends DataPacket implements ClientboundPacket{
 
 	public int $actorUniqueId;
 	public int $actorRuntimeId;
+	public int $typeId = 0;
 	public string $type;
 	public Vector3 $position;
 	public ?Vector3 $motion = null;

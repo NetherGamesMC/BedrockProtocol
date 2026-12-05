@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\skin;
 
+use function str_repeat;
 use function strlen;
+use function substr;
 
 class SkinImage{
 	public function __construct(
@@ -28,6 +30,23 @@ class SkinImage{
 		if(($expected = $height * $width * 4) !== ($actual = strlen($data))){
 			throw new \InvalidArgumentException("Data should be exactly $expected bytes, got $actual bytes");
 		}
+	}
+
+	public function getFixedSizeData() : string{
+		if($this->width === 64 && ($this->height === 32 || $this->height === 64)){
+			return $this->data;
+		}
+		if($this->width === 128 && $this->height === 128){
+			$result = "";
+			for($y = 0; $y < 128; $y += 2){
+				for($x = 0; $x < 128; $x += 2){
+					$result .= substr($this->data, ($y * 128 + $x) * 4, 4);
+				}
+			}
+			return $result;
+		}
+
+		return str_repeat("\x80\x80\x80\xff", 64 * 64);
 	}
 
 	public static function fromLegacy(string $data) : SkinImage{

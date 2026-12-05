@@ -22,13 +22,25 @@ use pmmp\encoding\VarInt;
 use pocketmine\color\Color;
 use pocketmine\math\Vector2;
 use pocketmine\math\Vector3;
+use pocketmine\nbt\LittleEndianNbtSerializer;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\Tag;
+use pocketmine\nbt\TreeRoot;
 use pocketmine\network\mcpe\protocol\layout\CommonLayouts;
 use pocketmine\network\mcpe\protocol\layout\TypeLayout;
 use pocketmine\network\mcpe\protocol\serializer\BitSet;
 use pocketmine\network\mcpe\protocol\serializer\NetworkNbtSerializer;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
+use pocketmine\network\mcpe\protocol\types\entity\BlockPosMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ByteMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\FloatMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\IntMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ItemStackMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\LongMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\ShortMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 use pocketmine\utils\Binary;
 use Ramsey\Uuid\UuidInterface;
 use function count;
@@ -39,6 +51,9 @@ use const PHP_INT_MAX;
 
 final class PacketWriter implements PacketDescriber{
 	use PacketDescriberTrait;
+
+	private const METADATA_END = 0x7f;
+	private const METADATA_ITEM = 5;
 
 	public function __construct(
 		private readonly CommonLayouts $layouts,
@@ -118,6 +133,16 @@ final class PacketWriter implements PacketDescriber{
 
 	public function signedLongLE(?int $value) : int{ $value ??= throw self::missing(); LE::writeSignedLong($this->out, $value); return $value; }
 
+	public function unsignedShortBE(?int $value) : int{ $value ??= throw self::missing(); BE::writeUnsignedShort($this->out, $value); return $value; }
+
+	public function signedShortBE(?int $value) : int{ $value ??= throw self::missing(); BE::writeSignedShort($this->out, $value); return $value; }
+
+	public function signedIntBE(?int $value) : int{ $value ??= throw self::missing(); BE::writeSignedInt($this->out, $value); return $value; }
+
+	public function signedLongBE(?int $value) : int{ $value ??= throw self::missing(); BE::writeSignedLong($this->out, $value); return $value; }
+
+	public function floatBE(?float $value) : float{ $value ??= throw self::missing(); BE::writeFloat($this->out, $value); return $value; }
+
 	public function unsignedIntBE(?int $value) : int{ $value ??= throw self::missing(); BE::writeUnsignedInt($this->out, $value); return $value; }
 
 	public function signedVarInt(?int $value) : int{ $value ??= throw self::missing(); VarInt::writeSignedInt($this->out, $value); return $value; }
@@ -187,6 +212,22 @@ final class PacketWriter implements PacketDescriber{
 		return $value;
 	}
 
+	public function blockPositionBE(?BlockPosition $value) : BlockPosition{
+		$value ?? throw self::missing();
+		BE::writeSignedInt($this->out, $value->getX());
+		BE::writeSignedInt($this->out, $value->getY());
+		BE::writeSignedInt($this->out, $value->getZ());
+		return $value;
+	}
+
+	public function vector3BE(?Vector3 $value) : Vector3{
+		$value ?? throw self::missing();
+		BE::writeFloat($this->out, $value->x);
+		BE::writeFloat($this->out, $value->y);
+		BE::writeFloat($this->out, $value->z);
+		return $value;
+	}
+
 	public function vector2(?Vector2 $value) : Vector2{
 		$value ?? throw self::missing();
 		LE::writeFloat($this->out, $value->x);
@@ -215,6 +256,91 @@ final class PacketWriter implements PacketDescriber{
 		$this->out->writeByteArray(strrev(substr($bytes, 8, 8)));
 		return $value;
 	}
+
+	public function shortIdItemStack(?ItemStack $value) : ItemStack{
+		$value ?? throw self::missing();
+		if($value->isNull()){
+			BE::writeSignedShort($this->out, 0);
+			return $value;
+		}
+		$extra = $value->getRawExtraData();
+		BE::writeSignedShort($this->out, $value->getId());
+		Byte::writeUnsigned($this->out, $value->getCount());
+		BE::writeUnsignedShort($this->out, $value->getMeta() & 0xffff);
+		LE::writeUnsignedShort($this->out, strlen($extra));
+		$this->out->writeByteArray($extra);
+		return $value;
+	}
+
+	public function packedEntityMetadata(?array $value) : array{
+		$value ?? throw self::missing();
+		foreach($value as $key => $property){
+			if($key < 0 || $key > 0x1f){
+				throw new \InvalidArgumentException("Packed entity metadata only has 32 keys, got $key");
+			}
+			Byte::writeUnsigned($this->out, (($property instanceof ItemStackMetadataProperty ? self::METADATA_ITEM : $property->getTypeId()) << 5) | $key);
+			match(true){
+				$property instanceof ByteMetadataProperty => Byte::writeUnsigned($this->out, $property->getValue() & 0xff),
+				$property instanceof ShortMetadataProperty => LE::writeSignedShort($this->out, $property->getValue()),
+				$property instanceof IntMetadataProperty => LE::writeSignedInt($this->out, $property->getValue()),
+				$property instanceof FloatMetadataProperty => LE::writeFloat($this->out, $property->getValue()),
+				$property instanceof StringMetadataProperty => $this->string($property->getValue(), self::describeShortLE(...)),
+				$property instanceof BlockPosMetadataProperty => $this->metadataPosition($property->getValue()),
+				$property instanceof LongMetadataProperty => LE::writeSignedLong($this->out, $property->getValue()),
+				$property instanceof ItemStackMetadataProperty => $this->metadataItem($property->getValue()),
+				default => throw new \InvalidArgumentException("Packed entity metadata cannot hold " . $property::class),
+			};
+		}
+		Byte::writeUnsigned($this->out, self::METADATA_END);
+		return $value;
+	}
+
+	private function metadataItem(ItemStack $item) : void{
+		$extra = $item->getRawExtraData();
+		LE::writeSignedShort($this->out, $item->getId());
+		Byte::writeUnsigned($this->out, $item->getCount());
+		LE::writeUnsignedShort($this->out, $item->getMeta() & 0xffff);
+		if($item->isNull()){
+			if($extra !== ""){
+				throw new \InvalidArgumentException("An empty item has no data");
+			}
+			return;
+		}
+		LE::writeUnsignedShort($this->out, strlen($extra));
+		$this->out->writeByteArray($extra);
+	}
+
+	private function metadataPosition(BlockPosition $position) : void{
+		LE::writeSignedInt($this->out, $position->getX());
+		LE::writeSignedInt($this->out, $position->getY());
+		LE::writeSignedInt($this->out, $position->getZ());
+	}
+
+	private static function describeShortLE(PacketDescriber $d, ?int $length) : int{
+		return $d->unsignedShortLE($length);
+	}
+
+	public function framedObject(?object $value, TypeLayout $layout, \Closure $length) : object{
+		$value ?? throw self::missing();
+		$frame = new ByteBufferWriter();
+		$layout->describe(new self($this->layouts, $frame), $value);
+		$bytes = $frame->getData();
+		$length($this, strlen($bytes));
+		$this->out->writeByteArray($bytes);
+		return $value;
+	}
+
+	/**
+	 * @phpstan-param CacheableNbt<CompoundTag>|null $value
+	 * @phpstan-return CacheableNbt<CompoundTag>
+	 */
+	public function littleEndianCompoundNbt(?CacheableNbt $value) : CacheableNbt{
+		$value ?? throw self::missing();
+		$this->out->writeByteArray((new LittleEndianNbtSerializer())->write(new TreeRoot($value->getRoot())));
+		return $value;
+	}
+
+	public function uuidBE(?UuidInterface $value) : UuidInterface{ $value ?? throw self::missing(); $this->out->writeByteArray($value->getBytes()); return $value; }
 
 	public function rotationByte(?float $value) : float{
 		$value ?? throw self::missing();

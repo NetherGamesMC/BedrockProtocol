@@ -237,18 +237,23 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResp
 use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResponseContainerInfo;
 use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResponseSlotInfo;
 use pocketmine\network\mcpe\protocol\types\recipe\ComplexAliasItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\EnchantListCraftingEntry;
+use pocketmine\network\mcpe\protocol\types\recipe\FurnaceCraftingEntry;
 use pocketmine\network\mcpe\protocol\types\recipe\FurnaceRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\IntIdMetaItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\ItemDescriptor;
 use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\MaterialReducerRecipeOutput;
 use pocketmine\network\mcpe\protocol\types\recipe\MolangItemDescriptor;
+use pocketmine\network\mcpe\protocol\types\recipe\MultiCraftingEntry;
 use pocketmine\network\mcpe\protocol\types\recipe\MultiRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\PotionContainerChangeRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\PotionTypeRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeIngredient;
 use pocketmine\network\mcpe\protocol\types\recipe\RecipeUnlockingRequirement;
+use pocketmine\network\mcpe\protocol\types\recipe\ShapedCraftingEntry;
 use pocketmine\network\mcpe\protocol\types\recipe\ShapedRecipe;
+use pocketmine\network\mcpe\protocol\types\recipe\ShapelessCraftingEntry;
 use pocketmine\network\mcpe\protocol\types\recipe\ShapelessRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\SmithingTransformRecipe;
 use pocketmine\network\mcpe\protocol\types\recipe\SmithingTrimRecipe;
@@ -275,6 +280,12 @@ use pocketmine\network\mcpe\protocol\types\skin\SkinData;
 use pocketmine\network\mcpe\protocol\types\skin\SkinImage;
 use pocketmine\network\mcpe\protocol\types\sound\AudioContentRegistrationEntry;
 use pocketmine\network\mcpe\protocol\types\sound\SoundDataEvent;
+use pocketmine\network\mcpe\protocol\types\telemetry\AchievementAwardedTelemetryData;
+use pocketmine\network\mcpe\protocol\types\telemetry\CauldronUsedTelemetryData;
+use pocketmine\network\mcpe\protocol\types\telemetry\EntityInteractTelemetryData;
+use pocketmine\network\mcpe\protocol\types\telemetry\MobKilledTelemetryData;
+use pocketmine\network\mcpe\protocol\types\telemetry\PortalBuiltTelemetryData;
+use pocketmine\network\mcpe\protocol\types\telemetry\PortalUsedTelemetryData;
 
 /**
  * One typed property per wire form, in the order of its name.
@@ -284,6 +295,7 @@ final class CommonLayouts{
 	/**
 	 * @phpstan-param TypeLayout<AbilitiesData> $abilitiesData
 	 * @phpstan-param TypeLayout<AbilitiesLayer> $abilitiesLayer
+	 * @phpstan-param TypeLayout<AchievementAwardedTelemetryData> $achievementAwardedTelemetryData
 	 * @phpstan-param TypeLayout<ArmorSlotAndDamagePair> $armorSlotAndDamagePair
 	 * @phpstan-param TypeLayout<Attribute> $attribute
 	 * @phpstan-param TypeLayout<AttributeEnvironment> $attributeEnvironment
@@ -363,6 +375,7 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<CameraSplineDefinition> $cameraSplineDefinition
 	 * @phpstan-param TypeLayout<CameraSplineInstruction> $cameraSplineInstruction
 	 * @phpstan-param TypeLayout<CameraTargetInstruction> $cameraTargetInstruction
+	 * @phpstan-param TypeLayout<CauldronUsedTelemetryData> $cauldronUsedTelemetryData
 	 * @phpstan-param TypeLayout<ChainedSubCommandRawData> $chainedSubCommandRawData
 	 * @phpstan-param TypeLayout<ChainedSubCommandValueRawData> $chainedSubCommandValueRawData
 	 * @phpstan-param TypeLayout<ChunkCacheBlob> $chunkCacheBlob
@@ -411,13 +424,17 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<EducationSettingsExternalLinkSettings> $educationSettingsExternalLinkSettings
 	 * @phpstan-param TypeLayout<EducationUriResource> $educationUriResource
 	 * @phpstan-param TypeLayout<Enchant> $enchant
+	 * @phpstan-param TypeLayout<EnchantListCraftingEntry> $enchantListCraftingEntry
 	 * @phpstan-param TypeLayout<EnchantOption> $enchantOption
 	 * @phpstan-param TypeLayout<EntityDiagnosticTimingInfo> $entityDiagnosticTimingInfo
+	 * @phpstan-param TypeLayout<EntityInteractTelemetryData> $entityInteractTelemetryData
 	 * @phpstan-param TypeLayout<EntityLink> $entityLink
 	 * @phpstan-param TypeLayout<Experiments> $experiments
 	 * @phpstan-param TypeLayout<FeatureRegistryPacketEntry> $featureRegistryPacketEntry
 	 * @phpstan-param TypeLayout<FloatMetadataProperty> $floatMetadataProperty
 	 * @phpstan-param TypeLayout<FullContainerName> $fullContainerName
+	 * @phpstan-param TypeLayout<FurnaceCraftingEntry> $furnaceCraftingEntry
+	 * @phpstan-param TypeLayout<FurnaceCraftingEntry> $furnaceDataCraftingEntry
 	 * @phpstan-param TypeLayout<FurnaceOptions> $furnaceOptions
 	 * @phpstan-param TypeLayout<FurnaceRecipe> $furnaceRecipe
 	 * @phpstan-param TypeLayout<FurnaceRecipe> $furnaceRecipeWithData
@@ -455,8 +472,10 @@ final class CommonLayouts{
 	 * @phpstan-param VariantLayout<MetadataProperty> $metadataProperty
 	 * @phpstan-param TypeLayout<MineBlockStackRequestAction> $mineBlockStackRequestAction
 	 * @phpstan-param TypeLayout<MismatchTransactionData> $mismatchTransactionData
+	 * @phpstan-param TypeLayout<MobKilledTelemetryData> $mobKilledTelemetryData
 	 * @phpstan-param TypeLayout<MolangItemDescriptor> $molangItemDescriptor
 	 * @phpstan-param TypeLayout<MovePlayerTeleportData> $movePlayerTeleportData
+	 * @phpstan-param TypeLayout<MultiCraftingEntry> $multiCraftingEntry
 	 * @phpstan-param TypeLayout<MultiRecipe> $multiRecipe
 	 * @phpstan-param TypeLayout<NetworkInventoryAction> $networkInventoryAction
 	 * @phpstan-param TypeLayout<ItemStackWrapper> $networkItemStackDescriptor
@@ -479,6 +498,8 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<PlayerListEntry> $playerListEntry
 	 * @phpstan-param TypeLayout<PlayerMovementSettings> $playerMovementSettings
 	 * @phpstan-param TypeLayout<PlayerPartyInfo> $playerPartyInfo
+	 * @phpstan-param TypeLayout<PortalBuiltTelemetryData> $portalBuiltTelemetryData
+	 * @phpstan-param TypeLayout<PortalUsedTelemetryData> $portalUsedTelemetryData
 	 * @phpstan-param TypeLayout<PotionContainerChangeRecipe> $potionContainerChangeRecipe
 	 * @phpstan-param TypeLayout<PotionTypeRecipe> $potionTypeRecipe
 	 * @phpstan-param TypeLayout<PresenceInfo> $presenceInfo
@@ -503,7 +524,9 @@ final class CommonLayouts{
 	 * @phpstan-param TypeLayout<SerializableVoxelShape> $serializableVoxelShape
 	 * @phpstan-param TypeLayout<ServerJoinInformation> $serverJoinInformation
 	 * @phpstan-param TypeLayout<ServerTelemetryData> $serverTelemetryData
+	 * @phpstan-param TypeLayout<ShapedCraftingEntry> $shapedCraftingEntry
 	 * @phpstan-param TypeLayout<ShapedRecipe> $shapedRecipe
+	 * @phpstan-param TypeLayout<ShapelessCraftingEntry> $shapelessCraftingEntry
 	 * @phpstan-param TypeLayout<ShapelessRecipe> $shapelessRecipe
 	 * @phpstan-param TypeLayout<ShortMetadataProperty> $shortMetadataProperty
 	 * @phpstan-param TypeLayout<SkinAnimation> $skinAnimation
@@ -555,6 +578,7 @@ final class CommonLayouts{
 	public function __construct(
 		public readonly TypeLayout $abilitiesData,
 		public readonly TypeLayout $abilitiesLayer,
+		public readonly TypeLayout $achievementAwardedTelemetryData,
 		public readonly TypeLayout $armorSlotAndDamagePair,
 		public readonly TypeLayout $attribute,
 		public readonly TypeLayout $attributeEnvironment,
@@ -634,6 +658,7 @@ final class CommonLayouts{
 		public readonly TypeLayout $cameraSplineDefinition,
 		public readonly TypeLayout $cameraSplineInstruction,
 		public readonly TypeLayout $cameraTargetInstruction,
+		public readonly TypeLayout $cauldronUsedTelemetryData,
 		public readonly TypeLayout $chainedSubCommandRawData,
 		public readonly TypeLayout $chainedSubCommandValueRawData,
 		public readonly TypeLayout $chunkCacheBlob,
@@ -682,13 +707,17 @@ final class CommonLayouts{
 		public readonly TypeLayout $educationSettingsExternalLinkSettings,
 		public readonly TypeLayout $educationUriResource,
 		public readonly TypeLayout $enchant,
+		public readonly TypeLayout $enchantListCraftingEntry,
 		public readonly TypeLayout $enchantOption,
 		public readonly TypeLayout $entityDiagnosticTimingInfo,
+		public readonly TypeLayout $entityInteractTelemetryData,
 		public readonly TypeLayout $entityLink,
 		public readonly TypeLayout $experiments,
 		public readonly TypeLayout $featureRegistryPacketEntry,
 		public readonly TypeLayout $floatMetadataProperty,
 		public readonly TypeLayout $fullContainerName,
+		public readonly TypeLayout $furnaceCraftingEntry,
+		public readonly TypeLayout $furnaceDataCraftingEntry,
 		public readonly TypeLayout $furnaceOptions,
 		public readonly TypeLayout $furnaceRecipe,
 		public readonly TypeLayout $furnaceRecipeWithData,
@@ -726,8 +755,10 @@ final class CommonLayouts{
 		public readonly VariantLayout $metadataProperty,
 		public readonly TypeLayout $mineBlockStackRequestAction,
 		public readonly TypeLayout $mismatchTransactionData,
+		public readonly TypeLayout $mobKilledTelemetryData,
 		public readonly TypeLayout $molangItemDescriptor,
 		public readonly TypeLayout $movePlayerTeleportData,
+		public readonly TypeLayout $multiCraftingEntry,
 		public readonly TypeLayout $multiRecipe,
 		public readonly TypeLayout $networkInventoryAction,
 		public readonly TypeLayout $networkItemStackDescriptor,
@@ -750,6 +781,8 @@ final class CommonLayouts{
 		public readonly TypeLayout $playerListEntry,
 		public readonly TypeLayout $playerMovementSettings,
 		public readonly TypeLayout $playerPartyInfo,
+		public readonly TypeLayout $portalBuiltTelemetryData,
+		public readonly TypeLayout $portalUsedTelemetryData,
 		public readonly TypeLayout $potionContainerChangeRecipe,
 		public readonly TypeLayout $potionTypeRecipe,
 		public readonly TypeLayout $presenceInfo,
@@ -774,7 +807,9 @@ final class CommonLayouts{
 		public readonly TypeLayout $serializableVoxelShape,
 		public readonly TypeLayout $serverJoinInformation,
 		public readonly TypeLayout $serverTelemetryData,
+		public readonly TypeLayout $shapedCraftingEntry,
 		public readonly TypeLayout $shapedRecipe,
+		public readonly TypeLayout $shapelessCraftingEntry,
 		public readonly TypeLayout $shapelessRecipe,
 		public readonly TypeLayout $shortMetadataProperty,
 		public readonly TypeLayout $skinAnimation,

@@ -17,7 +17,6 @@ namespace pocketmine\network\mcpe\protocol;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\layout\attribute\DescribedFields;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
-use pocketmine\network\mcpe\protocol\types\ParticleIds;
 
 #[DescribedFields]
 class LevelEventPacket extends DataPacket implements ClientboundPacket{
@@ -40,10 +39,7 @@ class LevelEventPacket extends DataPacket implements ClientboundPacket{
 		return $result;
 	}
 
-	public static function standardParticle(int $particleId, int $data, Vector3 $position, int $protocolId) : self{
-		if($protocolId <= ProtocolInfo::PROTOCOL_1_20_50 && $particleId >= ParticleIds::BREEZE_WIND_EXPLOSION){
-			--$particleId;
-		}
+	public static function standardParticle(int $particleId, int $data, Vector3 $position) : self{
 		return self::create(LevelEvent::ADD_PARTICLE_MASK | $particleId, $data, $position);
 	}
 

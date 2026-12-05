@@ -1009,4 +1009,60 @@ trait PacketHandlerDefaultImplTrait{
 	public function handleServerboundRegisterAudioContent(ServerboundRegisterAudioContentPacket $packet) : bool{
 		return false;
 	}
+
+	public function handleRemoveBlock(RemoveBlockPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleUseItem(UseItemPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleDropItem(DropItemPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleContainerSetSlot(ContainerSetSlotPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleContainerSetContent(ContainerSetContentPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleExplode(ExplodePacket $packet) : bool{
+		return false;
+	}
+
+	public function handleRiderJump(RiderJumpPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleItemFrameDropItem(ItemFrameDropItemPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleReplaceSelectedItem(ReplaceSelectedItemPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleAddItem(AddItemPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleAdventureSettings(AdventureSettingsPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleTelemetryEvent(TelemetryEventPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleFullChunkData(FullChunkDataPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleCraftingEntryList(CraftingEntryListPacket $packet) : bool{
+		return false;
+	}
 }

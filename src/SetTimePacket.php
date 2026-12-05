@@ -22,6 +22,7 @@ class SetTimePacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::SET_TIME_PACKET;
 
 	public int $time;
+	public bool $dayCycleActive = true;
 
 	public static function create(int $time) : self{
 		$result = new self;

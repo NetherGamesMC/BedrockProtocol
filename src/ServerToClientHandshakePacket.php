@@ -22,7 +22,11 @@ class ServerToClientHandshakePacket extends DataPacket implements ClientboundPac
 	public const NETWORK_ID = ProtocolInfo::SERVER_TO_CLIENT_HANDSHAKE_PACKET;
 
 	/** Server pubkey and token is contained in the JWT. */
-	public string $jwt;
+	public string $jwt = "";
+
+	public string $serverPublicKey = "";
+
+	public string $salt = "";
 
 	/**
 	 * @generate-create-func
@@ -30,6 +34,13 @@ class ServerToClientHandshakePacket extends DataPacket implements ClientboundPac
 	public static function create(string $jwt) : self{
 		$result = new self;
 		$result->jwt = $jwt;
+		return $result;
+	}
+
+	public static function createWithKey(string $serverPublicKey, string $salt) : self{
+		$result = new self;
+		$result->serverPublicKey = $serverPublicKey;
+		$result->salt = $salt;
 		return $result;
 	}
 

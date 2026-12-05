@@ -22,6 +22,7 @@ class SpawnExperienceOrbPacket extends DataPacket implements ServerboundPacket{
 	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::SPAWN_EXPERIENCE_ORB_PACKET;
 
+	public int $actorUniqueId = 0;
 	public Vector3 $position;
 	public int $amount;
 

@@ -23,6 +23,8 @@ class PlayerActionPacket extends DataPacket implements ClientboundPacket, Server
 	use DescribedPacketTrait;
 	public const NETWORK_ID = ProtocolInfo::PLAYER_ACTION_PACKET;
 
+	public const PSEUDO_ACTION_RELEASE_ITEM = 1005;
+
 	public int $actorRuntimeId;
 	/** @see PlayerAction */
 	public int $action;

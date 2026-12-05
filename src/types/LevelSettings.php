@@ -23,7 +23,7 @@ final class LevelSettings{
 	public int $generator = GeneratorType::OVERWORLD;
 	public GameMode $worldGamemode;
 	public bool $hardcore = false;
-	public int $difficulty;
+	public int $difficulty = 0;
 	public BlockPosition $spawnPosition;
 	public bool $hasAchievementsDisabled = true;
 	public int $editorWorldType = EditorWorldType::NON_EDITOR;
@@ -42,7 +42,7 @@ final class LevelSettings{
 	public bool $hasLANBroadcast = true;
 	public int $xboxLiveBroadcastMode = MultiplayerGameVisibility::PUBLIC;
 	public int $platformBroadcastMode = MultiplayerGameVisibility::PUBLIC;
-	public bool $commandsEnabled;
+	public bool $commandsEnabled = false;
 	public bool $isTexturePacksRequired = true;
 	/**
 	 * @var GameRule[]
@@ -76,4 +76,11 @@ final class LevelSettings{
 	public bool $disablePlayerInteractions = false;
 	public int $serverEditorConnectionPolicy = 0;
 	public bool $allowAnonymousBlockDropsInEditorWorlds = false;
+
+	public bool $hasBeenLoadedInCreative = true;
+	public bool $isDayCycleStopped = false;
+
+	public function __construct(){
+		$this->experiments = new Experiments([], false);
+	}
 }
