@@ -64,6 +64,9 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
 			$count = VarInt::readUnsignedInt($in);
+			if($count > ListSizeLimits::PLAYER_LIST_ENTRIES){
+				throw new PacketDecodeException("Player list entry count $count exceeds maximum " . ListSizeLimits::PLAYER_LIST_ENTRIES);
+			}
 			for($i = 0; $i < $count; ++$i){
 				$type = VarInt::readUnsignedInt($in);
 				$innerType = Byte::readUnsigned($in);
@@ -82,6 +85,9 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 		}else{
 			$type = Byte::readUnsigned($in);
 			$count = VarInt::readUnsignedInt($in);
+			if($count > ListSizeLimits::PLAYER_LIST_ENTRIES){
+				throw new PacketDecodeException("Player list entry count $count exceeds maximum " . ListSizeLimits::PLAYER_LIST_ENTRIES);
+			}
 			if($type === self::LEGACY_TYPE_ADD){
 				$entries = [];
 				for($i = 0; $i < $count; ++$i){

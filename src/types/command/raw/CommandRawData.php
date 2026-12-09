@@ -19,6 +19,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\command\CommandPermissions;
@@ -73,15 +74,10 @@ final class CommandRawData{
 
 		$chainedSubCommandDataIndexes = [];
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-				$chainedSubCommandDataIndexes[] = $protocolId >= ProtocolInfo::PROTOCOL_1_21_130 ? LE::readUnsignedInt($in) : LE::readUnsignedShort($in);
-			}
+			$chainedSubCommandDataIndexes = CommonTypes::readList($in, $protocolId >= ProtocolInfo::PROTOCOL_1_21_130 ? LE::readUnsignedInt(...) : LE::readUnsignedShort(...), ListSizeLimits::COMMAND_CHAINED_SUBCOMMAND_INDEXES);
 		}
 
-		$overloads = [];
-		for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-			$overloads[] = CommandOverloadRawData::read($in, $protocolId);
-		}
+		$overloads = CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommandOverloadRawData::read($in, $protocolId), ListSizeLimits::COMMAND_OVERLOADS);
 
 		return new self(
 			name: $name,

@@ -18,18 +18,19 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use pocketmine\network\mcpe\protocol\types\DisconnectReason;
 
 class DisconnectPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::DISCONNECT_PACKET;
 
-	public int $reason; //TODO: add constants / enum
+	public DisconnectReason $reason;
 	public ?string $message;
 	public ?string $filteredMessage;
 
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(int $reason, ?string $message, ?string $filteredMessage) : self{
+	public static function create(DisconnectReason $reason, ?string $message, ?string $filteredMessage) : self{
 		$result = new self;
 		$result->reason = $reason;
 		$result->message = $message;
@@ -42,9 +43,7 @@ class DisconnectPacket extends DataPacket implements ClientboundPacket, Serverbo
 	}
 
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_40){
-			$this->reason = VarInt::readSignedInt($in);
-		}
+		$this->reason = $protocolId >= ProtocolInfo::PROTOCOL_1_20_40 ? DisconnectReason::fromPacket(VarInt::readSignedInt($in)) : DisconnectReason::UNKNOWN;
 
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
 			$type = VarInt::readUnsignedInt($in);
@@ -60,7 +59,7 @@ class DisconnectPacket extends DataPacket implements ClientboundPacket, Serverbo
 
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_40){
-			VarInt::writeSignedInt($out, $this->reason);
+			VarInt::writeSignedInt($out, $this->reason->value);
 		}
 
 		$skipMessage = $this->message === null && $this->filteredMessage === null;

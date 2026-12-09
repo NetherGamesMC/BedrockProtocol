@@ -17,9 +17,12 @@ namespace pocketmine\network\mcpe\protocol\types\ddui;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
+use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\cereal\DynamicValue;
 use pocketmine\network\mcpe\protocol\types\cereal\DynamicValueType;
+use pocketmine\network\mcpe\protocol\types\ddui\update\DataStoreUpdateValue;
 use pocketmine\network\mcpe\protocol\types\GetTypeIdFromConstTrait;
 
 /**
@@ -34,7 +37,8 @@ final class DataStoreChange implements DataStoreOperation{
 		private string $name,
 		private string $property,
 		private int $updateCount,
-		private ?DynamicValue $data
+		private ?DynamicValue $data,
+		private ?DataStoreUpdateValue $value = null,
 	){}
 
 	public function getName() : string{ return $this->name; }
@@ -43,10 +47,21 @@ final class DataStoreChange implements DataStoreOperation{
 
 	public function getUpdateCount() : int{ return $this->updateCount; }
 
+	/** < ProtocolInfo::PROTOCOL_1_26_70 */
 	public function getData() : ?DynamicValue{ return $this->data; }
+
+	/** >= ProtocolInfo::PROTOCOL_1_26_70 */
+	public function getValue() : ?DataStoreUpdateValue{ return $this->value; }
 
 	public static function read(ByteBufferReader $in, int $protocolId) : self{
 		$name = CommonTypes::getString($in);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			$updateCount = LE::readUnsignedInt($in);
+			$value = DataStoreUpdateValue::read($in);
+
+			return new self($name, "", $updateCount, null, $value);
+		}
+
 		$property = CommonTypes::getString($in);
 		$updateCount = LE::readUnsignedInt($in);
 
@@ -63,6 +78,14 @@ final class DataStoreChange implements DataStoreOperation{
 
 	public function write(ByteBufferWriter $out, int $protocolId) : void{
 		CommonTypes::putString($out, $this->name);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			LE::writeUnsignedInt($out, $this->updateCount);
+			$value = $this->value ?? throw new \InvalidArgumentException("A value is required for protocol $protocolId");
+			VarInt::writeUnsignedInt($out, $value->getTypeId());
+			$value->write($out);
+			return;
+		}
+
 		CommonTypes::putString($out, $this->property);
 		LE::writeUnsignedInt($out, $this->updateCount);
 

@@ -112,7 +112,7 @@ class ResourcePacksInfoPacket extends DataPacket implements ClientboundPacket{
 		}
 
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-			$this->resourcePackEntries = CommonTypes::readList($in, static fn(ByteBufferReader $in) => ResourcePackInfoEntry::read($in, $protocolId));
+			$this->resourcePackEntries = CommonTypes::readList($in, static fn(ByteBufferReader $in) => ResourcePackInfoEntry::read($in, $protocolId), ListSizeLimits::RESOURCE_PACKS_INFO_ENTRIES);
 		}else{
 			$this->resourcePackEntries = [];
 			$resourcePackCount = LE::readUnsignedShort($in);

@@ -18,6 +18,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function count;
 
 class ClientCacheBlobStatusPacket extends DataPacket implements ServerboundPacket{
@@ -56,6 +57,9 @@ class ClientCacheBlobStatusPacket extends DataPacket implements ServerboundPacke
 
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
 		$missCount = VarInt::readUnsignedInt($in);
+		if($missCount > ListSizeLimits::CLIENT_CACHE_MISS_HASHES){
+			throw new PacketDecodeException("Miss hash count $missCount exceeds maximum " . ListSizeLimits::CLIENT_CACHE_MISS_HASHES);
+		}
 		if($protocolId <= ProtocolInfo::PROTOCOL_1_26_20){
 			$hitCount = VarInt::readUnsignedInt($in);
 		}
@@ -65,7 +69,11 @@ class ClientCacheBlobStatusPacket extends DataPacket implements ServerboundPacke
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
 			$hitCount = VarInt::readUnsignedInt($in);
 		}
-		for($i = 0; $i < ($hitCount ?? 0); ++$i){
+		$hitCount ??= 0;
+		if($hitCount > ListSizeLimits::CLIENT_CACHE_HIT_HASHES){
+			throw new PacketDecodeException("Hit hash count $hitCount exceeds maximum " . ListSizeLimits::CLIENT_CACHE_HIT_HASHES);
+		}
+		for($i = 0; $i < $hitCount; ++$i){
 			$this->hitHashes[] = LE::readUnsignedLong($in);
 		}
 	}

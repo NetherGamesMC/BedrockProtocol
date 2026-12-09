@@ -284,7 +284,7 @@ class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 				CommonTypes::readDummyOptional($in);
 			}
 			$this->inputFlags = new BitSet(PlayerAuthInputFlags::NUMBER_OF_FLAGS);
-			foreach(CommonTypes::readList($in, VarInt::readSignedInt(...)) as $flag){
+			foreach(CommonTypes::readList($in, VarInt::readSignedInt(...), PlayerAuthInputFlags::NUMBER_OF_FLAGS) as $flag){
 				if($flag < 0 || $flag >= PlayerAuthInputFlags::NUMBER_OF_FLAGS){
 					throw new PacketDecodeException("Input flag $flag is out of range");
 				}
@@ -319,14 +319,14 @@ class PlayerAuthInputPacket extends DataPacket implements ServerboundPacket{
 				$this->itemInteractionData = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => ItemInteractionData::read($in, $protocolId));
 				$this->itemStackRequest = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => ItemStackRequest::read($in, $protocolId));
 
-				$this->blockActions = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => CommonTypes::readList($in, fn(ByteBufferReader $in) => PlayerBlockAction::read($in, $protocolId)));
+				$this->blockActions = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => CommonTypes::readList($in, fn(ByteBufferReader $in) => PlayerBlockAction::read($in, $protocolId), ListSizeLimits::PLAYER_AUTH_INPUT_BLOCK_ACTIONS));
 				$vehicleRotation = CommonTypes::readOptional($in, CommonTypes::getVector2(...));
 				$vehicleActorUniqueId = CommonTypes::readOptional($in, CommonTypes::getActorUniqueId(...));
 			}else{
 				$this->itemInteractionData = CommonTypes::readDoubleOptional($in, fn(ByteBufferReader $in) => ItemInteractionData::read($in, $protocolId));
 				$this->itemStackRequest = CommonTypes::readDoubleOptional($in, fn(ByteBufferReader $in) => ItemStackRequest::read($in, $protocolId));
 
-				$this->blockActions = CommonTypes::readDoubleOptional($in, fn(ByteBufferReader $in) => CommonTypes::readList($in, fn(ByteBufferReader $in) => PlayerBlockAction::read($in, $protocolId)));
+				$this->blockActions = CommonTypes::readDoubleOptional($in, fn(ByteBufferReader $in) => CommonTypes::readList($in, fn(ByteBufferReader $in) => PlayerBlockAction::read($in, $protocolId), ListSizeLimits::PLAYER_AUTH_INPUT_BLOCK_ACTIONS));
 				$vehicleRotation = CommonTypes::readDoubleOptional($in, CommonTypes::getVector2(...));
 				$vehicleActorUniqueId = CommonTypes::readDoubleOptional($in, CommonTypes::getActorUniqueId(...));
 			}

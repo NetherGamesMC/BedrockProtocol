@@ -68,6 +68,7 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 	public string $message;
 	/** @var string[] */
 	public array $parameters = [];
+	public bool $queue = false;
 	public string $xboxUserId = "";
 	public string $platformChatId = "";
 	public ?string $filteredMessage = null;
@@ -178,9 +179,9 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 					throw new PacketDecodeException("Decoded TextPacket has invalid structure: type {$this->type} requires category CATEGORY_MESSAGE_WITH_PARAMETERS");
 				}
 				$this->message = CommonTypes::getString($in);
-				$count = VarInt::readUnsignedInt($in);
-				for($i = 0; $i < $count; ++$i){
-					$this->parameters[] = CommonTypes::getString($in);
+				$this->parameters = CommonTypes::readList($in, CommonTypes::getString(...), ListSizeLimits::TEXT_PARAMETERS);
+				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+					$this->queue = CommonTypes::getBool($in);
 				}
 				break;
 		}
@@ -250,6 +251,9 @@ class TextPacket extends DataPacket implements ClientboundPacket, ServerboundPac
 				VarInt::writeUnsignedInt($out, count($this->parameters));
 				foreach($this->parameters as $p){
 					CommonTypes::putString($out, $p);
+				}
+				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+					CommonTypes::putBool($out, $this->queue);
 				}
 				break;
 		}

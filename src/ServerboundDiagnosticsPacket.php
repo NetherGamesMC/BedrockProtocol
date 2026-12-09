@@ -170,7 +170,7 @@ class ServerboundDiagnosticsPacket extends DataPacket implements ServerboundPack
 		$this->avgUnaccountedTimePercent = LE::readFloat($in);
 
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_0){
-			$this->memoryCategoryValues = CommonTypes::readList($in, MemoryCategoryCounter::read(...));
+			$this->memoryCategoryValues = CommonTypes::readList($in, MemoryCategoryCounter::read(...), ListSizeLimits::DIAGNOSTICS_MEMORY_CATEGORY_VALUES);
 
 			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_20){
 				$this->entityDiagnostics = CommonTypes::readList($in, static fn(ByteBufferReader $in) => EntityDiagnosticTimingInfo::read($in, $protocolId));
@@ -185,7 +185,7 @@ class ServerboundDiagnosticsPacket extends DataPacket implements ServerboundPack
 				}
 
 				if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
-					$this->whiskerScopes = CommonTypes::readList($in, WhiskerScopeDataSummary::read(...));
+					$this->whiskerScopes = CommonTypes::readList($in, WhiskerScopeDataSummary::read(...), ListSizeLimits::DIAGNOSTICS_WHISKER_SCOPES);
 				}
 			}
 		}

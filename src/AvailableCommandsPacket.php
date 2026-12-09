@@ -224,9 +224,7 @@ final class AvailableCommandsPacket extends DataPacket implements ClientboundPac
 
 		$this->chainedSubCommandData = [];
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_20_10){
-			for($i = 0, $size = VarInt::readUnsignedInt($in); $i < $size; $i++){
-				$this->chainedSubCommandData[] = ChainedSubCommandRawData::read($in, $protocolId);
-			}
+			$this->chainedSubCommandData = CommonTypes::readList($in, static fn(ByteBufferReader $in) => ChainedSubCommandRawData::read($in, $protocolId), ListSizeLimits::AVAILABLE_COMMANDS_CHAINED_SUBCOMMAND_DATA);
 		}
 
 		$this->commandData = [];

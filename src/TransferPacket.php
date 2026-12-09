@@ -19,6 +19,7 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\GatheringJoinInfo;
+use pocketmine\network\mcpe\protocol\types\TransferPlayerUIOptions;
 
 class TransferPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::TRANSFER_PACKET;
@@ -28,16 +29,18 @@ class TransferPacket extends DataPacket implements ClientboundPacket{
 	public bool $reloadWorld = false;
 	/** >= ProtocolInfo::PROTOCOL_1_26_40 */
 	public ?GatheringJoinInfo $gatheringsConfig = null;
+	public ?TransferPlayerUIOptions $serverTransferSettings = null;
 
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(string $address, int $port, bool $reloadWorld, ?GatheringJoinInfo $gatheringsConfig) : self{
+	public static function create(string $address, int $port, bool $reloadWorld, ?GatheringJoinInfo $gatheringsConfig, ?TransferPlayerUIOptions $serverTransferSettings) : self{
 		$result = new self;
 		$result->address = $address;
 		$result->port = $port;
 		$result->reloadWorld = $reloadWorld;
 		$result->gatheringsConfig = $gatheringsConfig;
+		$result->serverTransferSettings = $serverTransferSettings;
 		return $result;
 	}
 
@@ -50,6 +53,9 @@ class TransferPacket extends DataPacket implements ClientboundPacket{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
 			$this->gatheringsConfig = CommonTypes::readOptional($in, fn(ByteBufferReader $in) => GatheringJoinInfo::read($in, $protocolId));
 		}
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			$this->serverTransferSettings = CommonTypes::readOptional($in, TransferPlayerUIOptions::read(...));
+		}
 	}
 
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
@@ -60,6 +66,9 @@ class TransferPacket extends DataPacket implements ClientboundPacket{
 		}
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
 			CommonTypes::writeOptional($out, $this->gatheringsConfig, fn(ByteBufferWriter $out, GatheringJoinInfo $info) => $info->write($out, $protocolId));
+		}
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			CommonTypes::writeOptional($out, $this->serverTransferSettings, static fn(ByteBufferWriter $out, TransferPlayerUIOptions $options) => $options->write($out));
 		}
 	}
 

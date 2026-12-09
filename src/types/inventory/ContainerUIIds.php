@@ -87,8 +87,9 @@ final class ContainerUIIds{
 	public const RECIPE_FOOD_CONTAINER = 64;
 	public const RECIPE_BLOCKS_CONTAINER = 65;
 	public const RECIPE_FURNACE_ITEMS_CONTAINER = 66;
-	public const RESERVED_CONTAINER_A = 67;
-	public const RESERVED_CONTAINER_B = 68;
-	public const RESERVED_CONTAINER_C = 69;
-	public const RESERVED_CONTAINER_D = 70;
+	public const DISC_PRESS_BLOCK_CONTAINER = 67;
+	public const DISC_PRESS_DYE_CONTAINER = 68;
+	public const DISC_PRESS_DISC_CONTAINER = 69;
+	public const DISC_PRESS_RESULT_PREVIEW_CONTAINER = 70;
+	public const VIRTUAL_CONTAINER = 71;
 }

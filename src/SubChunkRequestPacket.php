@@ -18,6 +18,7 @@ use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\SubChunkPosition;
 use pocketmine\network\mcpe\protocol\types\SubChunkPositionOffset;
 use function count;
@@ -62,9 +63,17 @@ class SubChunkRequestPacket extends DataPacket implements ServerboundPacket{
 			$this->basePosition = SubChunkPosition::readVarInts($in);
 		}
 
-		$this->entries = [];
-		for($i = 0, $count = $protocolId >= ProtocolInfo::PROTOCOL_1_26_30 ? VarInt::readUnsignedInt($in) : LE::readUnsignedInt($in); $i < $count; $i++){
-			$this->entries[] = SubChunkPositionOffset::read($in);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){
+			$this->entries = CommonTypes::readList($in, SubChunkPositionOffset::read(...), ListSizeLimits::SUB_CHUNK_REQUEST_ENTRIES);
+		}else{
+			$this->entries = [];
+			$count = LE::readUnsignedInt($in);
+			if($count > ListSizeLimits::SUB_CHUNK_REQUEST_ENTRIES){
+				throw new PacketDecodeException("Sub chunk request entry count $count exceeds maximum " . ListSizeLimits::SUB_CHUNK_REQUEST_ENTRIES);
+			}
+			for($i = 0; $i < $count; $i++){
+				$this->entries[] = SubChunkPositionOffset::read($in);
+			}
 		}
 
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_30){

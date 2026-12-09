@@ -25,4 +25,5 @@ enum InputMode : int{
 	 * @deprecated 1.21.120
 	 */
 	case MOTION_CONTROLLER = 4;
+	case GAME_PAD_AND_MOUSE = 5;
 }

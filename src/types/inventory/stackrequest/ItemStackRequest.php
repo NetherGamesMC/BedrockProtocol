@@ -20,11 +20,16 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\DataDecodeException;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
+use function mb_strlen;
 
 final class ItemStackRequest{
+	/** Maximum length in characters of each filter string, enforced by the vanilla client */
+	private const MAX_FILTER_STRING_LENGTH = 1000;
+
 	/**
 	 * @param ItemStackRequestAction[] $actions
 	 * @param string[]                 $filterStrings
@@ -78,7 +83,7 @@ final class ItemStackRequest{
 			CraftRecipeOptionalStackRequestAction::ID => CraftRecipeOptionalStackRequestAction::read($in, $protocolId),
 			GrindstoneStackRequestAction::ID => GrindstoneStackRequestAction::read($in, $protocolId),
 			LoomStackRequestAction::ID => LoomStackRequestAction::read($in, $protocolId),
-			CraftReservedStackRequestAction::ID => CraftReservedStackRequestAction::read($in),
+			CraftDiscPressStackRequestAction::ID => CraftDiscPressStackRequestAction::read($in),
 			DeprecatedCraftingNonImplementedStackRequestAction::ID => DeprecatedCraftingNonImplementedStackRequestAction::read($in, $protocolId),
 			DeprecatedCraftingResultsStackRequestAction::ID => DeprecatedCraftingResultsStackRequestAction::read($in, $protocolId),
 			default => throw new PacketDecodeException("Unhandled item stack request action type $typeId"),
@@ -109,8 +114,14 @@ final class ItemStackRequest{
 				$typeId = ItemStackRequestActionType::fromLegacyId($legacyTypeId) ?? throw new PacketDecodeException("Unhandled item stack request action type $legacyTypeId");
 			}
 			return self::readAction($in, $protocolId, $typeId);
+		}, ListSizeLimits::ITEM_STACK_REQUEST_ACTIONS);
+		$filterStrings = CommonTypes::readList($in, static function(ByteBufferReader $in) : string{
+			$string = CommonTypes::getString($in);
+			if(mb_strlen($string, 'UTF-8') > self::MAX_FILTER_STRING_LENGTH){
+				throw new PacketDecodeException("Filter string exceeds maximum length of " . self::MAX_FILTER_STRING_LENGTH . " characters");
+			}
+			return $string;
 		});
-		$filterStrings = CommonTypes::readList($in, CommonTypes::getString(...));
 		$filterStringCause = LE::readSignedInt($in);
 		return new self($requestId, $actions, $filterStrings, $filterStringCause);
 	}

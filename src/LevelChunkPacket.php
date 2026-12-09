@@ -46,7 +46,7 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 	private const CLIENT_REQUEST_TRUNCATED_COLUMN_FAKE_COUNT = Limits::UINT32_MAX - 1;
 
 	//this appears large enough for a world height of 1024 blocks - it may need to be increased in the future
-	private const MAX_BLOB_HASHES = 64;
+	private const MAX_BLOB_HASHES = ListSizeLimits::LEVEL_CHUNK_BLOB_HASHES;
 
 	private ChunkPosition $chunkPosition;
 	/** @phpstan-var DimensionIds::* */

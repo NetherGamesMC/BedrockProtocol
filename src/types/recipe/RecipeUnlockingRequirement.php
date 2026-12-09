@@ -18,6 +18,7 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
@@ -50,7 +51,7 @@ final class RecipeUnlockingRequirement{
 		//It's basically just an optional list, which could have been done by an empty list wherever it's not needed.
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
 			$unlockingContext = RecipeUnlockingContext::fromPacket(VarInt::readSignedInt($in));
-			$unlockingIngredients = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::getRecipeIngredient($in, $protocolId)));
+			$unlockingIngredients = CommonTypes::readOptional($in, static fn(ByteBufferReader $in) => CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::getRecipeIngredient($in, $protocolId), ListSizeLimits::RECIPE_UNLOCKING_INGREDIENTS));
 			if($unlockingContext !== RecipeUnlockingContext::NONE && $unlockingIngredients !== null){
 				//this is a runtime error, make sure the correct exception type is thrown
 				throw new PacketDecodeException("Unlocking ingredients should only be set when context is CONTEXT_NONE");
@@ -65,7 +66,7 @@ final class RecipeUnlockingRequirement{
 			$unlockingContext = RecipeUnlockingContext::tryFrom($rawContext) ?? RecipeUnlockingContext::ALWAYS_UNLOCKED;
 			$unlockingIngredients = null;
 			if($unlockingContext === RecipeUnlockingContext::NONE){
-				$unlockingIngredients = CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::getRecipeIngredient($in, $protocolId));
+				$unlockingIngredients = CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::getRecipeIngredient($in, $protocolId), ListSizeLimits::RECIPE_UNLOCKING_INGREDIENTS);
 			}
 		}
 

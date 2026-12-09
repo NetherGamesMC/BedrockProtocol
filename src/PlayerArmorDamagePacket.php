@@ -18,6 +18,7 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\ArmorSlot;
 use pocketmine\network\mcpe\protocol\types\ArmorSlotAndDamagePair;
 use function count;
@@ -65,10 +66,7 @@ class PlayerArmorDamagePacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_21_111){
-			$length = VarInt::readUnsignedInt($in);
-			for($i = 0; $i < $length; ++$i){
-				$this->armorSlotAndDamagePairs[] = ArmorSlotAndDamagePair::read($in);
-			}
+			$this->armorSlotAndDamagePairs = CommonTypes::readList($in, ArmorSlotAndDamagePair::read(...), ListSizeLimits::PLAYER_ARMOR_DAMAGE_PAIRS);
 		}else{
 			$flags = Byte::readUnsigned($in);
 

@@ -68,12 +68,16 @@ class SubChunkPacket extends DataPacket implements ClientboundPacket{
 		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
 			$this->baseSubChunkPosition = SubChunkPosition::read($in);
 
-			$this->entries = CommonTypes::readList($in, fn(ByteBufferReader $in) => SubChunkPacketEntry::read($in, $protocolId, $this->cacheEnabled));
+			$this->entries = CommonTypes::readList($in, fn(ByteBufferReader $in) => SubChunkPacketEntry::read($in, $protocolId, $this->cacheEnabled), ListSizeLimits::SUB_CHUNK_ENTRIES);
 		}else{
 			$this->baseSubChunkPosition = SubChunkPosition::readVarInts($in);
 
 			$this->entries = [];
-			for($i = 0, $count = LE::readUnsignedInt($in); $i < $count; $i++){
+			$count = LE::readUnsignedInt($in);
+			if($count > ListSizeLimits::SUB_CHUNK_ENTRIES){
+				throw new PacketDecodeException("Sub chunk entry count $count exceeds maximum " . ListSizeLimits::SUB_CHUNK_ENTRIES);
+			}
+			for($i = 0; $i < $count; $i++){
 				$this->entries[] = SubChunkPacketEntry::read($in, $protocolId, $this->cacheEnabled);
 			}
 		}

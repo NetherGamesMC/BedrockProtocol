@@ -17,6 +17,7 @@ namespace pocketmine\network\mcpe\protocol;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\EnchantOption;
 use function count;
 
@@ -42,10 +43,7 @@ class PlayerEnchantOptionsPacket extends DataPacket implements ClientboundPacket
 	public function getOptions() : array{ return $this->options; }
 
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
-		$this->options = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$this->options[] = EnchantOption::read($in, $protocolId);
-		}
+		$this->options = CommonTypes::readList($in, static fn(ByteBufferReader $in) => EnchantOption::read($in, $protocolId), ListSizeLimits::PLAYER_ENCHANT_OPTIONS);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{

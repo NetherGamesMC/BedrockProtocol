@@ -55,14 +55,9 @@ final class DeprecatedCraftingResultsStackRequestAction extends ItemStackRequest
 	public function getIterations() : int{ return $this->iterations; }
 
 	public static function read(ByteBufferReader $in, int $protocolId) : self{
-		$results = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			if($protocolId >= ProtocolInfo::PROTOCOL_1_26_40){
-				$results[] = DeprecatedCraftingResultsEntry::read($in, $protocolId);
-			}else{
-				$results[] = CommonTypes::getItemStackWithoutStackId($in, $protocolId);
-			}
-		}
+		$results = CommonTypes::readList($in, static fn(ByteBufferReader $in) => $protocolId >= ProtocolInfo::PROTOCOL_1_26_40 ?
+			DeprecatedCraftingResultsEntry::read($in, $protocolId) :
+			CommonTypes::getItemStackWithoutStackId($in, $protocolId));
 		$iterations = Byte::readUnsigned($in);
 		return new self($results, $iterations);
 	}

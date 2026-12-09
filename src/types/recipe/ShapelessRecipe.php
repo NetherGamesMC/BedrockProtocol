@@ -17,6 +17,7 @@ namespace pocketmine\network\mcpe\protocol\types\recipe;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
@@ -81,10 +82,7 @@ final class ShapelessRecipe{
 
 	public static function decode(ByteBufferReader $in, int $protocolId) : self{
 		$recipeId = CommonTypes::getString($in);
-		$input = [];
-		for($j = 0, $ingredientCount = VarInt::readUnsignedInt($in); $j < $ingredientCount; ++$j){
-			$input[] = CommonTypes::getRecipeIngredient($in, $protocolId);
-		}
+		$input = CommonTypes::readList($in, static fn(ByteBufferReader $in) => CommonTypes::getRecipeIngredient($in, $protocolId), ListSizeLimits::SHAPELESS_RECIPE_INGREDIENTS);
 		$output = [];
 		for($k = 0, $resultCount = VarInt::readUnsignedInt($in); $k < $resultCount; ++$k){
 			$output[] = CommonTypes::getItemStackWithoutStackId($in, $protocolId);

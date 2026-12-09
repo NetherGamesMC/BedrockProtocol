@@ -59,7 +59,9 @@ final class ClientboundPlayAudioContentPacket extends DataPacket implements Clie
 	protected function decodePayload(ByteBufferReader $in, int $protocolId) : void{
 		$this->sharedMetadata = CommonTypes::getString($in);
 		$this->playbackContent = CommonTypes::getString($in);
-		$this->playbackType = AudioContentPlaybackType::fromPacket(Byte::readUnsigned($in));
+		$this->playbackType = $protocolId >= ProtocolInfo::PROTOCOL_1_26_70 ?
+			AudioContentPlaybackType::fromPacket(CommonTypes::getString($in)) :
+			AudioContentPlaybackType::fromOrdinal(Byte::readUnsigned($in));
 		$this->playSound = new PlaySoundPacket();
 		$this->playSound->decodePayload($in, $protocolId);
 	}
@@ -67,7 +69,13 @@ final class ClientboundPlayAudioContentPacket extends DataPacket implements Clie
 	protected function encodePayload(ByteBufferWriter $out, int $protocolId) : void{
 		CommonTypes::putString($out, $this->sharedMetadata);
 		CommonTypes::putString($out, $this->playbackContent);
-		Byte::writeUnsigned($out, $this->playbackType->value);
+		if($protocolId >= ProtocolInfo::PROTOCOL_1_26_70){
+			CommonTypes::putString($out, $this->playbackType->value);
+		}elseif($this->playbackType === AudioContentPlaybackType::CONCURRENT_MUSIC){
+			throw new \InvalidArgumentException("Playback type " . $this->playbackType->name . " is not supported by protocol $protocolId");
+		}else{
+			Byte::writeUnsigned($out, $this->playbackType->toOrdinal());
+		}
 		$this->playSound->encodePayload($out, $protocolId);
 	}
 
