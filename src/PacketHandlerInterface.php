@@ -316,10 +316,6 @@ interface PacketHandlerInterface{
 
 	public function handleSyncActorProperty(SyncActorPropertyPacket $packet) : bool;
 
-	public function handleAddVolumeEntity(AddVolumeEntityPacket $packet) : bool;
-
-	public function handleRemoveVolumeEntity(RemoveVolumeEntityPacket $packet) : bool;
-
 	public function handleSimulationType(SimulationTypePacket $packet) : bool;
 
 	public function handleNpcDialogue(NpcDialoguePacket $packet) : bool;
@@ -495,4 +491,18 @@ interface PacketHandlerInterface{
 	public function handleClientboundPlayAudioContent(ClientboundPlayAudioContentPacket $packet) : bool;
 
 	public function handleServerboundRegisterAudioContent(ServerboundRegisterAudioContentPacket $packet) : bool;
+
+	public function handleChat(ChatPacket $packet) : bool;
+
+	public function handleServerboundRequestOnlineMusicPlayback(ServerboundRequestOnlineMusicPlaybackPacket $packet) : bool;
+
+	public function handleClientboundOnlineMusicPlaybackResponse(ClientboundOnlineMusicPlaybackResponsePacket $packet) : bool;
+
+	public function handlePlayerToggleArmorVisibilityRequest(PlayerToggleArmorVisibilityRequestPacket $packet) : bool;
+
+	public function handleClientboundMusicPlaybackFailure(ClientboundMusicPlaybackFailurePacket $packet) : bool;
+
+	public function handleVirtualContainerOpen(VirtualContainerOpenPacket $packet) : bool;
+
+	public function handleVirtualContainerClose(VirtualContainerClosePacket $packet) : bool;
 }

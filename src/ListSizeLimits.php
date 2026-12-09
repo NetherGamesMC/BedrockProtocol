@@ -46,6 +46,7 @@ final class ListSizeLimits{
 	public const LEVEL_CHUNK_BLOB_HASHES = 65;
 	public const LOCATOR_BAR_WAYPOINTS = 40000;
 	public const MAP_INFO_REQUEST_CLIENT_PIXELS = 16384;
+	public const MUSIC_PLAYBACK_FAILURES = 28;
 	public const NETWORK_CHUNK_PUBLISHER_SAVED_CHUNKS = 9216;
 	public const NOISE_GRADIENT_AMPLITUDES = 100;
 	public const PLAYER_ARMOR_DAMAGE_PAIRS = 5;
@@ -63,6 +64,7 @@ final class ListSizeLimits{
 	public const SUB_CHUNK_ENTRIES = 8192;
 	public const SUB_CHUNK_REQUEST_ENTRIES = 8192;
 	public const TEXT_PARAMETERS = 4;
+	public const VIRTUAL_CONTAINER_OPEN_SLOTS = 54;
 	public const VOXEL_CELLS_STORAGE = 256048;
 	public const VOXEL_SHAPE_X_COORDINATES = 128;
 	public const VOXEL_SHAPE_Y_COORDINATES = 128;

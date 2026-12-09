@@ -25,4 +25,6 @@ final class GeneratorType{
 	public const FLAT = 2;
 	public const NETHER = 3;
 	public const THE_END = 4;
+	public const VOID = 5;
+	public const UNDEFINED = 6;
 }
